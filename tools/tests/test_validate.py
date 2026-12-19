@@ -97,7 +97,7 @@ class EntryForm(unittest.TestCase):
     def test_real_world_style_names_pass(self):
         names = {
             "kikki.K": "kikki-k", "Dan Murphy's": "dan-murphys", "4WD Supacentre": "4wd-supacentre",
-            "Arnold Thomas & Becker": "arnold-thomas-becker", "nib": "nib",
+            "Example Brothers & Co": "example-brothers-co", "nib": "nib",
             "Attorney-General's Department": "attorney-generals-department",
             "Nestlé Australia": "nestle-australia", "realestate.com.au": "realestate-com-au",
         }
