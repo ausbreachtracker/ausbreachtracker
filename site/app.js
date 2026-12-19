@@ -424,7 +424,7 @@
     // The same links go at the top, the bottom and in the side menu.
     var links = [];
     if (repo && branch) {
-      links.push(["Report a Breach", repo + "/tree/" + branch + "/entries"]);
+      links.push(["Report a Breach", repo + "/issues/new?template=report-a-breach.yml"]);
       links.push(["Readme", repo + "/blob/" + branch + "/README.md"]);
       links.push(["Breach Submission Guide", repo + "/blob/" + branch + "/CONTRIBUTING.md"]);
     }
