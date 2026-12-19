@@ -1,0 +1,19 @@
+{
+  "organisation": "Early Settler",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-18",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://earlysettler.com.au/pages/cyber-security"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "order history",
+    "phone numbers"
+  ],
+  "third_party": "Yotpo",
+  "summary": "Early Settler said Yotpo, which sent its product review requests, had a security incident. Online customers' names, email addresses, order numbers, order dates and products bought were involved, and phone numbers for a smaller group. Card or bank details, passwords and ID documents were not."
+}
