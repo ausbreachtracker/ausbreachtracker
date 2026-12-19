@@ -253,6 +253,22 @@ def organisation_reported(title: str, body: str, organisation: str,
     return mentioned_near_keyword(body, organisation, keywords)
 
 
+def named_with_organisation(title: str, body: str, name: str, organisation: str,
+                            window: int = KEYWORD_WINDOW) -> bool:
+    """True when a parent company or third party is named close to the organisation.
+
+    Either both are in the page title, or they sit within `window` characters
+    of each other in the text. A name that only appears somewhere else on the
+    page does not count: that could be a headline in a list of other stories,
+    or a reader's comment. All arguments already normalised.
+    """
+    if not name or not organisation:
+        return False
+    if mentions(title, name) and mentions(title, organisation):
+        return True
+    return mentioned_near_keyword(body, name, [f" {organisation} "], window)
+
+
 def check_sources(entry: dict, trusted: list[str], settings: dict,
                   get: Getter) -> list[Finding]:
     """Load every source page and compare it with the entry.
@@ -328,13 +344,14 @@ def check_sources(entry: dict, trusted: list[str], settings: dict,
                 "change `disclosed` and the file name to match the source."
             ))
         for label, name in extras.items():
-            if mentions(title, name) or mentions(body, name):
+            if named_with_organisation(title, body, name, organisation):
                 found_extras.add(label)
 
     if not findings:
         for label in extras:
             if label not in found_extras:
                 findings.append(review(
-                    f"None of the source pages mention the {label} given in the entry."
+                    f"None of the source pages mention the {label} given in the entry "
+                    "close to the organisation's name."
                 ))
     return findings

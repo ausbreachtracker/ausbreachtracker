@@ -307,6 +307,26 @@ class Holding(SweepCase):
         self.assertIn("You do not need to do anything", text)
         self.assertEqual(requested, [], "the source page is not loaded for an entry that waits anyway")
 
+    def test_name_with_a_listed_word(self):
+        # A made-up word stands in for the real list.
+        requested = []
+        self.web = type("Web", (dict,), {"get": lambda s, url, default: requested.append(url) or default})()
+        (self.root / "config" / "crude-words.txt").write_text("zorp\n", encoding="utf-8")
+        self.submit(entry=good_entry(organisation="Zorp Widgets"),
+                    path="entries/2026-12-17-zorp-widgets.json")
+        text = self.assert_held("crude-words list")
+        self.assertIn("You do not need to do anything", text)
+        self.assertNotIn("zorp", text.lower())
+        self.assertEqual(requested, [], "the source page is not loaded for an entry that waits anyway")
+
+    def test_parent_company_named_far_from_the_organisation(self):
+        self.web[URL] = Response(200, {"content-type": "text/html"}, (
+            "<title>Sample Widgets data breach</title><p>Sample Widgets was breached.</p><p>"
+            + "Nothing relevant here. " * 40 + "</p><aside>Other stories: Big Holdings "
+            "opens a new office.</aside>").encode())
+        self.submit(entry=good_entry(parent="Big Holdings"))
+        self.assert_held("parent company", "close to the organisation")
+
     def test_page_that_does_not_mention_the_organisation(self):
         self.web[URL] = Response(200, {"content-type": "text/html"}, b"<p>Weather report.</p>")
         self.submit()

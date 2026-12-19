@@ -93,8 +93,11 @@ Your entry is **accepted automatically** when all of these are true:
 - Every source link is the plain address of an article. Remove anything from a
   question mark onwards. Links to search pages are not accepted automatically.
 - The robot can open each source page, and the page names the organisation next
-  to words about a breach. A parent company or third party must appear in a
-  source page too.
+  to words about a breach. A parent company or third party must appear close to
+  the organisation's name on a source page.
+- None of the names in the entry contains a word from the tracker's list of
+  crude words. A real organisation whose name happens to contain one waits for
+  a person.
 - The disclosed date is not later than the day the source page was published.
   An old article cannot be used to report a breach as new.
 - The entry is not a duplicate of one already listed, and its file name was not

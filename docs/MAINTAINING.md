@@ -140,6 +140,7 @@ Open the pull request and read the robot's comment.
 | Trust another news site | Add its website name on a new line in `config/trusted-sources.txt`. |
 | Stop trusting a site | Delete its line from `config/trusted-sources.txt`. |
 | Stop a spammer | Add their GitHub username on a new line in `config/blocked-users.txt`. Their submissions then always wait for you, and the robot does not even download them. |
+| Hold names that contain a certain word | Add the word on a new line in `config/crude-words.txt`. To stop holding names for a word, delete its line. |
 | Pause the robot | Change the `TRACKER_AUTORUN` variable to `off`. |
 | Change the site title | Edit `title` or `tagline` in `config/settings.json`. |
 | Change the advice link | Edit `advice_link` in `config/settings.json`. It needs a short `label` and an `https` `url`. Delete `advice_link` to take the link off the page. |
@@ -189,6 +190,10 @@ Form of the submission:
 - Only the known fields are present. A submission cannot mark itself verified.
 - Names use plain letters, numbers and simple punctuation, with no web
   addresses, code or line breaks.
+- No name in the entry (organisation, parent company or third party) contains
+  a word or phrase listed in `config/crude-words.txt`. Only whole words count,
+  so a listed word inside a longer word does not hold a name. A real
+  organisation whose name happens to contain one waits for you.
 - The sector and the kinds of data exposed come from the fixed lists in
   `config/settings.json`.
 - The entry lists at least one kind of data exposed. One that lists none waits
@@ -212,7 +217,10 @@ Sources:
   the name sits within about 400 characters of a breach word in the text. The
   breach words are listed under `breach_keywords` in `config/settings.json`.
 - A parent company or third party given in the entry must appear on a source
-  page.
+  page close to the organisation's name: either both are in the page title, or
+  they sit within about 400 characters of each other in the text. A name that
+  only appears somewhere else on the page, such as in a list of other stories,
+  does not count.
 - If a page states the day it was published, the disclosed date in the entry
   may not be later than that day, with one day's leeway for time zones. This
   stops an old article being used to report a breach as if it were new.
@@ -375,6 +383,7 @@ Use these in order, stopping when the flood stops.
 | `notices/` | The wording of an organisation's notice, one text file per entry, with personal details taken out. Added by a maintainer only. |
 | `config/trusted-sources.txt` | Websites the robot will accept links from. |
 | `config/blocked-users.txt` | Accounts the robot never accepts from. |
+| `config/crude-words.txt` | Words that make a submission wait for a person when one of its names contains them. |
 | `config/settings.json` | Site title, advice link, sectors, data types, breach words and limits. |
 | `site/` | The web page. `site/fonts/` holds the Overpass typeface and its licence. |
 | `site/_headers` | For hosting on Cloudflare: the security rules Cloudflare sends with every file. They repeat the rules inside `site/index.html`. |
