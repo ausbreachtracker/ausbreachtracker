@@ -8,6 +8,7 @@ from tracker.linkcheck import Response
 
 from .helpers import GOOD_ID, NOW, FakeChecker, good_entry, make_root, write_entry
 
+REPO = "owner/tracker"
 PATH = f"entries/{GOOD_ID}.json"
 URL = good_entry()["sources"][0]
 GOOD_PAGE = Response(200, {"content-type": "text/html"},
@@ -16,15 +17,24 @@ GOOD_PAGE = Response(200, {"content-type": "text/html"},
 
 def pull(number, login="alice", sha=None, labels=(), association="NONE",
          created="2026-12-18T02:00:00Z", draft=False, state="open", merged_at=None,
-         user_type="User", updated=None):
+         user_type="User", updated=None, head_ref=None, head_repo=REPO, body=""):
     return {
         "number": number, "draft": draft, "state": state, "merged_at": merged_at,
         "created_at": created, "updated_at": updated or created,
         "author_association": association,
         "user": {"login": login, "type": user_type},
-        "head": {"sha": sha or f"{number:040x}"},
+        "head": {"sha": sha or f"{number:040x}", "ref": head_ref or f"change-{number}",
+                 "repo": {"full_name": head_repo}},
+        "body": body,
         "labels": [{"name": name} for name in labels],
     }
+
+
+def form_pull(number, issue, submitter="alice", **kwargs):
+    """A pull request the report form's workflow made from issue `issue`."""
+    kwargs.setdefault("head_ref", f"form/issue-{issue}")
+    kwargs.setdefault("body", sweep.INTAKE_MARKER.format(submitter=submitter, issue=issue))
+    return pull(number, login=BOT_NAME, user_type="Bot", **kwargs)
 
 
 def robot_comment(sha):
@@ -35,7 +45,7 @@ def robot_comment(sha):
 class FakeGitHub:
     """Records every action so tests can check exactly what the robot did."""
 
-    repo = "owner/tracker"
+    repo = REPO
 
     def __init__(self, root):
         self.root = root
@@ -191,6 +201,11 @@ class SweepCase(unittest.TestCase):
         self.gh.open.append(pull(number, **kwargs))
         self.gh.files[number] = [(status, path, mode, content)]
 
+    def submit_form(self, number=7, issue=12, submitter="alice", **kwargs):
+        """Submit a pull request made by the report form's workflow."""
+        self.gh.open.append(form_pull(number, issue, submitter, **kwargs))
+        self.gh.files[number] = [("A", PATH, "100644", json.dumps(good_entry()).encode())]
+
     def submit_distinct(self, number, **kwargs):
         """A valid submission about its own made-up organisation with its own article."""
         name = f"Sample Org {number}"
@@ -212,6 +227,17 @@ class SweepCase(unittest.TestCase):
 
     def comment_text(self):
         return "\n".join(action[2] for action in self.did("comment"))
+
+    def assert_held(self, *words):
+        changed, log = self.sweep()
+        self.assertFalse(changed)
+        self.assertEqual(self.did("merge"), [])
+        self.assertIn(("add_label", 7, "needs-review"), self.gh.actions)
+        text = self.comment_text()
+        for word in words:
+            self.assertIn(word, text)
+        self.assertIn(f"breach-tracker-bot checked:{7:040x}", text)
+        return text
 
 
 class Accepting(SweepCase):
@@ -284,17 +310,6 @@ class Accepting(SweepCase):
 
 
 class Holding(SweepCase):
-    def assert_held(self, *words):
-        changed, log = self.sweep()
-        self.assertFalse(changed)
-        self.assertEqual(self.did("merge"), [])
-        self.assertIn(("add_label", 7, "needs-review"), self.gh.actions)
-        text = self.comment_text()
-        for word in words:
-            self.assertIn(word, text)
-        self.assertIn(f"breach-tracker-bot checked:{7:040x}", text)
-        return text
-
     def test_untrusted_website(self):
         self.submit(entry=good_entry(sources=["https://blog.example.com/post"]))
         self.assert_held("`blog.example.com`", "not on the trusted list")
@@ -1124,3 +1139,99 @@ class CommandLine(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FormReports(SweepCase):
+    """Pull requests that the report form's workflow opens on a person's behalf.
+
+    The robot account types the file, so the account checks must fall on the
+    person who filled in the form, and that person hears back on their issue.
+    """
+
+    def issue_comments(self, issue=12):
+        return [action[2] for action in self.did("comment") if action[1] == issue]
+
+    def test_form_report_is_checked_and_published_like_any_other(self):
+        self.submit_form()
+        changed, log = self.sweep()
+        self.assertTrue(changed)
+        self.assertEqual([action[1] for action in self.did("merge")], [7])
+        self.assertEqual(len(self.issue_comments()), 1)
+        self.assertIn("UNVERIFIED", self.issue_comments()[0])
+
+    def test_the_person_who_filled_in_the_form_is_checked_not_the_robot(self):
+        self.gh.users["bob"] = {"created_at": "2026-12-17T12:00:00Z"}
+        self.submit_form(submitter="bob")
+        self.assert_held("less than 24 hours old")
+        (note,) = self.issue_comments()
+        self.assertIn("24 hours old", note)
+        self.assertIn("do not need to do anything", note)
+        self.assertNotIn("update this pull request", note)
+        self.assertNotIn("breach-tracker-bot checked", note)
+
+    def test_form_report_from_a_blocked_account_waits(self):
+        (self.root / "config" / "blocked-users.txt").write_text("Bob\n", encoding="utf-8")
+        self.gh.users["bob"] = {"created_at": "2020-01-01T00:00:00Z"}
+        self.submit_form(submitter="bob")
+        self.assert_held("always checked by a person")
+        self.assertEqual(self.gh.downloads, [])
+
+    def test_form_report_from_an_unknown_account_waits(self):
+        self.submit_form(submitter="ghost")
+        self.assert_held("could not be looked up")
+
+    def test_form_reports_count_towards_the_daily_limit_either_way(self):
+        for number in (1, 2):
+            self.gh.closed.append(form_pull(number, number, state="closed",
+                                            created="2026-12-17T20:00:00Z"))
+        self.gh.closed.append(pull(3, state="closed", created="2026-12-17T20:00:00Z"))
+        self.submit_form()
+        self.assert_held("several submissions")
+
+    def test_robot_pull_request_without_the_marker_waits(self):
+        self.submit_form(body="")
+        self.assert_held("not an ordinary user account")
+
+    def test_marker_must_name_the_issue_in_the_branch_name(self):
+        self.submit_form(body=sweep.INTAKE_MARKER.format(submitter="alice", issue=13))
+        self.assert_held("not an ordinary user account")
+
+    def test_marker_on_another_branch_does_not_count(self):
+        self.submit_form(head_ref="change-7")
+        self.assert_held("not an ordinary user account")
+
+    def test_marker_from_a_fork_does_not_count(self):
+        self.submit_form(head_repo="someone/tracker")
+        self.assert_held("not an ordinary user account")
+
+    def test_marker_pasted_into_an_ordinary_pull_request_changes_nothing(self):
+        self.gh.users["bob"] = {"created_at": "2026-12-17T12:00:00Z"}
+        self.submit(login="bob", head_ref="form/issue-12",
+                    body=sweep.INTAKE_MARKER.format(submitter="alice", issue=12))
+        self.assert_held("less than 24 hours old")
+
+    def test_marker_with_windows_line_ends_is_read(self):
+        self.submit_form(body="Report from the form.\r\n"
+                         + sweep.INTAKE_MARKER.format(submitter="alice", issue=12) + "\r\n")
+        self.sweep()
+        self.assertEqual([action[1] for action in self.did("merge")], [7])
+
+    def test_form_pull_request_is_never_a_maintainer_change(self):
+        self.submit_form(association="OWNER")
+        self.gh.files[7].append(("A", "junk.txt", "100644", b"x"))
+        self.assert_held("more than add a single new file")
+
+    def test_failed_issue_note_does_not_hide_a_held_report(self):
+        self.gh.users["bob"] = {"created_at": "2026-12-17T12:00:00Z"}
+        self.submit_form(submitter="bob")
+        real_comment = self.gh.comment
+
+        def comment(number, text):
+            if number == 12:
+                raise GitHubError("issue locked")
+            real_comment(number, text)
+
+        self.gh.comment = comment
+        changed, log = self.sweep()
+        self.assertIn(("add_label", 7, "needs-review"), self.gh.actions)
+        self.assertIn("held for a person", "\n".join(log))

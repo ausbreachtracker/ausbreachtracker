@@ -8,6 +8,9 @@
     opens with a warning in bold if either lists one as harmful.
   * Entries become VERIFIED when a maintainer merges the pull request
     themselves, or puts the "verified" label on it after the robot accepted it.
+  * A pull request that the report form's workflow opened is checked as if
+    the person who filled in the form had sent it, and that person is told
+    the outcome on their issue.
 
 Run with --dry-run to see the decisions without changing anything.
 
@@ -54,6 +57,20 @@ LABELS = {
 MAINTAINER_ROLES = {"OWNER", "MEMBER", "COLLABORATOR"}
 MARKER_START = "<!-- breach-tracker-bot checked:"
 MARKER = MARKER_START + "{sha} -->"
+
+# A pull request that the report form's workflow made from an issue. It is
+# authored by the repository's own robot account, its branch is in this
+# repository and named after the issue, and its text carries this line naming
+# the person who filled in the form. Only a workflow of this repository can
+# open a pull request as that account, and nobody outside can edit one, so the
+# line can be trusted. The account checks are then made on that person.
+INTAKE_BRANCH_RE = re.compile(r"^form/issue-(?P<issue>[1-9][0-9]{0,8})\Z")
+INTAKE_MARKER = "<!-- breach-tracker-intake: submitter={submitter} issue={issue} -->"
+INTAKE_MARKER_RE = re.compile(
+    r"^<!-- breach-tracker-intake: submitter=(?P<submitter>[A-Za-z0-9][A-Za-z0-9-]{0,38}) "
+    r"issue=(?P<issue>[1-9][0-9]{0,8}) -->\r?$",
+    re.MULTILINE,
+)
 
 # The first line of the commit the robot makes when it accepts an entry. The
 # daily limit is counted by finding these lines in the main branch's history.
@@ -158,21 +175,50 @@ def tidy(line: str) -> str:
     return re.sub(r"[\r\n\x00-\x1f\x7f]+", " ", line).replace("::", ": :")[:400]
 
 
+@dataclass(frozen=True)
+class Intake:
+    """Where a form report came from: the issue, and who filled in the form."""
+    submitter: str
+    issue: int
+
+
+def intake_of(pull: dict, ctx: Context) -> Intake | None:
+    """The form report behind a pull request, or None for an ordinary one."""
+    user = pull.get("user") or {}
+    if user.get("login") != BOT_NAME or user.get("type") != "Bot":
+        return None
+    head = pull.get("head") or {}
+    if (head.get("repo") or {}).get("full_name") != ctx.gh.repo:
+        return None
+    branch = INTAKE_BRANCH_RE.match(str(head.get("ref") or ""))
+    marker = INTAKE_MARKER_RE.search(str(pull.get("body") or ""))
+    if branch is None or marker is None or branch.group("issue") != marker.group("issue"):
+        return None
+    return Intake(marker.group("submitter"), int(marker.group("issue")))
+
+
+def submitter_login(pull: dict, ctx: Context) -> str:
+    """Who sent a pull request: the person behind a form report, else its author."""
+    intake = intake_of(pull, ctx)
+    if intake is not None:
+        return intake.submitter
+    return str((pull.get("user") or {}).get("login") or "")
+
+
 def account_gate(pull: dict, ctx: Context) -> list[Finding]:
     """Checks on the submitter that need no downloads and no look-ups."""
-    user = pull.get("user") or {}
-    if user.get("type") != "User":
+    if intake_of(pull, ctx) is None and (pull.get("user") or {}).get("type") != "User":
         return [review("The submitter is not an ordinary user account.")]
-    if str(user.get("login") or "").lower() in ctx.blocked:
+    if submitter_login(pull, ctx).lower() in ctx.blocked:
         return [review("Submissions from this account are always checked by a person.")]
     return []
 
 
 def author_findings(pull: dict, ctx: Context) -> list[Finding]:
     """Account age and how much this account has sent lately, to slow down spam."""
-    if pull.get("author_association") in MAINTAINER_ROLES:
+    if intake_of(pull, ctx) is None and pull.get("author_association") in MAINTAINER_ROLES:
         return []
-    login = str((pull.get("user") or {}).get("login") or "")
+    login = submitter_login(pull, ctx)
     limits = ctx.settings["limits"]
     findings = []
     try:
@@ -191,7 +237,7 @@ def author_findings(pull: dict, ctx: Context) -> list[Finding]:
     others = [
         other for other in ctx.recent_pulls
         if other.get("number") != pull.get("number")
-        and (other.get("user") or {}).get("login") == login
+        and submitter_login(other, ctx) == login
         and (parse_time(other.get("created_at")) or ctx.now) >= since
     ]
     if len(others) >= limits["max_submissions_per_author_per_day"]:
@@ -208,7 +254,8 @@ def evaluate(pull: dict, ctx: Context) -> Decision:
     if pull.get("draft"):
         return Decision(number, "skip", note="draft")
     decision = Decision(number, "hold", head_sha=listed_sha(pull))
-    maintainer = pull.get("author_association") in MAINTAINER_ROLES
+    maintainer = (intake_of(pull, ctx) is None
+                  and pull.get("author_association") in MAINTAINER_ROLES)
 
     # 1. Who is asking. Nothing has been downloaded yet.
     decision.findings = account_gate(pull, ctx)
@@ -323,13 +370,21 @@ def assess_download(pull: dict, decision: Decision, maintainer: bool, ctx: Conte
     return decision
 
 
-def held_comment(decision: Decision, last_check: bool = False) -> str:
+def held_comment(decision: Decision, last_check: bool = False,
+                 for_issue: bool = False) -> str:
+    """The comment on a held pull request, or (`for_issue`) the copy for the
+    issue a form report came from. That copy has no marker, and never asks
+    for a fix: the person who filled in the form cannot change the pull request.
+    """
     if decision.note == "not-an-entry":
         body = NOT_AN_ENTRY
     else:
         points = "\n".join(f"- {finding.message}" for finding in decision.findings)
         needs_fix = any(finding.kind == FIX for finding in decision.findings)
-        body = HELD_INTRO + points + (HELD_OUTRO_FIX if needs_fix else HELD_OUTRO_REVIEW)
+        outro = HELD_OUTRO_FIX if needs_fix and not for_issue else HELD_OUTRO_REVIEW
+        body = HELD_INTRO + points + outro
+    if for_issue:
+        return body
     if last_check:
         body += LAST_CHECK_NOTE
     return body + "\n\n" + MARKER.format(sha=decision.head_sha)
@@ -368,6 +423,7 @@ def apply(decision: Decision, pull: dict, ctx: Context, checks: int = 0) -> bool
     """
     number = decision.number
     labels = label_names(pull)
+    intake = intake_of(pull, ctx)
     if decision.action == "accept":
         # A "verified" label put on before the robot accepts does not count:
         # the pull request could have changed since the maintainer looked.
@@ -395,6 +451,8 @@ def apply(decision: Decision, pull: dict, ctx: Context, checks: int = 0) -> bool
             if LABEL_REVIEW in labels:
                 ctx.gh.remove_label(number, LABEL_REVIEW)
             ctx.gh.comment(number, ACCEPTED_COMMENT + (EARLY_LABEL_NOTE if early_label else ""))
+            if intake is not None:
+                ctx.gh.comment(intake.issue, ACCEPTED_COMMENT)
         except GitHubError:
             pass
         return True
@@ -402,6 +460,11 @@ def apply(decision: Decision, pull: dict, ctx: Context, checks: int = 0) -> bool
         ctx.gh.comment(number, held_comment(decision, checks + 1 >= MAX_CHECKS_PER_PULL))
         if LABEL_REVIEW not in labels:
             ctx.gh.add_label(number, LABEL_REVIEW)
+        if intake is not None:
+            try:  # the pull request holds the record; the issue is told as a courtesy
+                ctx.gh.comment(intake.issue, held_comment(decision, for_issue=True))
+            except GitHubError:
+                pass
     return False
 
 
