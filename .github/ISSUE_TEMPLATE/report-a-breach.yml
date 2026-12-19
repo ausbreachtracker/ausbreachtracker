@@ -1,0 +1,136 @@
+name: Report a breach
+description: Tell us about a hack or data leak affecting Australians. No technical knowledge needed.
+title: "Report: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## Thanks for helping
+
+        Fill in what you can. A person reads every report and checks it against the link you give before anything is added to the tracker. You don't need to get every box perfect.
+
+        ### ✅ What we can list
+        - A **hack or data leak** that affects people in Australia. For example: "Customer names and emails were taken from an online store", or "A hospital said someone got into its systems and accessed patient records".
+        - It must have a **public link** anyone can open: the organisation's own notice on its website, a news article, or a government or ASX announcement.
+
+        ### ❌ What we can't list
+        - **Outages only.** For example: "The website was down for a day" or "The app stopped working", with no data taken.
+        - **Rumours or hacker claims** with no public notice or news article backing them up.
+        - **Anything that only exists in your inbox.** If you got a breach email but can't find a public page about it yet, please check again in a day or two.
+
+        ### 🔒 Keep yourself safe
+        **Never upload, paste or link an email, a screenshot or a photo of a notice.** They show your name, email address and sometimes more, and everything on this page is public, permanently.
+
+        Want more detail? See the [Breach Submission Guide](https://github.com/ausbreachtracker/ausbreachtracker/blob/main/CONTRIBUTING.md).
+  - type: input
+    id: organisation
+    attributes:
+      label: Which organisation was breached?
+      description: |
+        The name as the notice or article writes it. Leave off endings like "Pty Ltd".
+        Examples: "Kmart", "Bunnings", "Australia Post", "NSW Police Force".
+      placeholder: Example Company
+    validations:
+      required: true
+  - type: input
+    id: parent
+    attributes:
+      label: Parent company (optional)
+      description: |
+        Only if the source names one. Example: Kathmandu and Rip Curl are owned by "KMD Brands". Leave blank if you're not sure.
+  - type: dropdown
+    id: sector
+    attributes:
+      label: What kind of organisation is it?
+      description: Pick the closest. "Other" is fine if none fit.
+      options:
+        - Shops and online stores (retail)
+        - Hotels, restaurants, travel and entertainment (hospitality)
+        - Banks, insurers, super, accountants and lenders (finance)
+        - Hospitals, clinics, pathology, aged care and health insurers (health)
+        - Software, internet, phone and tech companies (technology)
+        - Government departments, councils and police (government)
+        - Schools, universities and TAFE (education)
+        - Unions, charities and anything else (other)
+    validations:
+      required: true
+  - type: input
+    id: disclosed
+    attributes:
+      label: When did it become public?
+      description: |
+        The date the organisation first told people, or the date of the earliest news article. Please write it as year-month-day.
+        Example: 17 December 2026 is written 2026-12-17.
+      placeholder: 2026-12-17
+    validations:
+      required: true
+  - type: input
+    id: occurred
+    attributes:
+      label: When did the breach happen? (optional)
+      description: |
+        Only if the notice or article says. Write it the same way, for example 2026-12-01. If it went on for several days, put the first day. Leave blank if no date is given.
+      placeholder: 2026-12-01
+  - type: dropdown
+    id: occurred_is
+    attributes:
+      label: What does that date mean? (optional)
+      description: Skip this if you left the date above blank.
+      options:
+        - It's the exact day it happened
+        - It's approximate (the source says "on or about" or "around")
+        - It's the day the organisation found out about it
+  - type: textarea
+    id: sources
+    attributes:
+      label: Public link(s)
+      description: |
+        Paste one to three web addresses, one per line. Each must start with https://
+        ✅ Good: the organisation's own notice page, an ABC / SBS / Guardian / SMH / news.com.au article, an ASX announcement.
+        ❌ Not accepted: a link to a copy of an email, a screenshot, a Facebook or Reddit post, or a shared Google Drive file.
+      placeholder: |
+        https://www.abc.net.au/news/2026-12-17/example-article/123456
+        https://www.example.com.au/security-notice
+    validations:
+      required: true
+  - type: dropdown
+    id: data_exposed
+    attributes:
+      label: What information was involved? (optional)
+      description: Choose everything the notice or article mentions. You can pick more than one. Leave blank if it doesn't say.
+      multiple: true
+      options:
+        - Names
+        - Email addresses
+        - Phone numbers
+        - Home addresses
+        - Dates of birth
+        - Passwords
+        - ID documents (driver's licence, passport, Medicare card)
+        - Bank or card details
+        - Health information
+        - Tax file numbers
+        - Employment records
+        - Order or purchase history
+        - Account details (usernames, member numbers)
+        - Something else
+  - type: input
+    id: third_party
+    attributes:
+      label: Did it happen through another company? (optional)
+      description: |
+        Sometimes the breach happens at a supplier, not the organisation itself. Examples: "Yotpo" (a reviews app used by many online stores), "Bazaarvoice". Leave blank if the source doesn't say.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Short summary in your own words (optional)
+      description: |
+        One or two plain sentences, up to 300 characters. No web addresses.
+        Example: "The store said a supplier's system was accessed, exposing customer names, emails and order details. It said no payment details were taken."
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Before you submit
+      options:
+        - label: I've included a public link, and nothing I've written includes an email, screenshot or anyone's personal details (including mine).
+          required: true
