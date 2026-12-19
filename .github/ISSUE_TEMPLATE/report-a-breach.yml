@@ -61,7 +61,7 @@ body:
       description: |
         The date the organisation first told people, or the date of the earliest news article. Please write it as year-month-day.
         Example: 17 December 2026 is written 2026-12-17.
-      placeholder: 2026-12-17
+      placeholder: "2026-12-17"
     validations:
       required: true
   - type: input
@@ -70,7 +70,7 @@ body:
       label: When did the breach happen? (optional)
       description: |
         Only if the notice or article says. Write it the same way, for example 2026-12-01. If it went on for several days, put the first day. Leave blank if no date is given.
-      placeholder: 2026-12-01
+      placeholder: "2026-12-01"
   - type: dropdown
     id: occurred_is
     attributes:
