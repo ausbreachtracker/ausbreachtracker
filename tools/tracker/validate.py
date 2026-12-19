@@ -444,6 +444,22 @@ def check_trusted_sources(entry: dict, trusted: list[str]) -> list[Finding]:
     return findings
 
 
+def check_data_listed(entry: dict) -> list[Finding]:
+    """What automatic acceptance needs from the list of what was exposed.
+
+    The tracker is about hacks and leaked data. An outage on its own does not
+    belong, and the robot cannot tell one from the other by reading a page.
+    So an entry that names no kind of data waits for a person. The list is
+    not compared with the source page.
+    """
+    if entry.get("data_exposed"):
+        return []
+    return [review(
+        "The entry does not say what kind of data was exposed, so a person needs to "
+        "check that it reports a hack or a data leak, and not an outage alone."
+    )]
+
+
 def find_duplicates(entry: dict, entry_id: str, existing: dict[str, dict],
                     settings: dict) -> list[Finding]:
     """Look for an entry that already covers the same report."""

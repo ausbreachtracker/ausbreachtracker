@@ -71,7 +71,7 @@ visible in the project's history after it is deleted.
 | `occurred` | No | The date the breach happened, written `2026-12-01`. If it ran over several days, put the first day. If the source only says when the breach was found, put that date and set `occurred_is` to `found`. Leave as `""` only if the source gives no date at all. |
 | `occurred_is` | No | What kind of date `occurred` is. Leave as `""` for the exact date the breach happened. Put `about` if the source gives an approximate date, such as "on or about". Put `found` if it is the date the breach was found. |
 | `sources` | Yes | One to three links to pages that report this breach. Each must start with `https://`. Use the plain article address, with nothing after a question mark. |
-| `data_exposed` | No | Any of: `names`, `email addresses`, `phone numbers`, `home addresses`, `dates of birth`, `passwords`, `identity documents`, `financial details`, `health information`, `tax file numbers`, `employment records`, `order history`, `account details`, `other`. Use `[]` if the source does not say. |
+| `data_exposed` | No | Any of: `names`, `email addresses`, `phone numbers`, `home addresses`, `dates of birth`, `passwords`, `identity documents`, `financial details`, `health information`, `tax file numbers`, `employment records`, `order history`, `account details`, `other`. Use `[]` if the source does not say. An entry with `[]` is not accepted automatically. |
 | `third_party` | No | The outside supplier the breach came through, if the source names one. |
 | `summary` | No | One or two plain sentences, up to 300 characters, with no web addresses. It is only shown once a person has checked the entry. |
 
@@ -86,6 +86,9 @@ Your entry is **accepted automatically** when all of these are true:
 
 - The pull request adds exactly one new file in `entries`, and changes nothing else.
 - The file follows the template and the file name matches the date and organisation.
+- The entry lists at least one kind of data in `data_exposed`. An entry that
+  leaves it as `[]` waits for a person, who checks that it reports a hack or a
+  data leak and not an outage alone.
 - Every source link is on the [trusted source list](config/trusted-sources.txt).
 - Every source link is the plain address of an article. Remove anything from a
   question mark onwards. Links to search pages are not accepted automatically.

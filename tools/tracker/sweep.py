@@ -299,6 +299,7 @@ def assess_download(pull: dict, decision: Decision, maintainer: bool, ctx: Conte
             ))
     if not findings:
         findings += validate.check_trusted_sources(entry, ctx.trusted)
+        findings += validate.check_data_listed(entry)
         findings += validate.find_duplicates(entry, decision.entry_id, ctx.existing, ctx.settings)
         findings += author_findings(pull, ctx)
     if not findings and ctx.accepted_today >= ctx.settings["limits"]["max_auto_accepts_per_day"]:

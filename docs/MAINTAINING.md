@@ -129,6 +129,9 @@ Form of the submission:
   addresses, code or line breaks.
 - The sector and the kinds of data exposed come from the fixed lists in
   `config/settings.json`.
+- The entry lists at least one kind of data exposed. One that lists none waits
+  for a person, because the robot cannot tell an outage from a hack or a leak.
+  The robot does not compare the list with the article.
 - The date is real and not in the future, and the file name matches the date
   and organisation.
 

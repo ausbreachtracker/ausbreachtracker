@@ -299,6 +299,14 @@ class Holding(SweepCase):
         self.submit(entry=good_entry(sources=["https://blog.example.com/post"]))
         self.assert_held("`blog.example.com`", "not on the trusted list")
 
+    def test_entry_that_lists_no_data(self):
+        requested = []
+        self.web = type("Web", (dict,), {"get": lambda s, url, default: requested.append(url) or default})()
+        self.submit(entry=good_entry(data_exposed=[]))
+        text = self.assert_held("does not say what kind of data was exposed")
+        self.assertIn("You do not need to do anything", text)
+        self.assertEqual(requested, [], "the source page is not loaded for an entry that waits anyway")
+
     def test_page_that_does_not_mention_the_organisation(self):
         self.web[URL] = Response(200, {"content-type": "text/html"}, b"<p>Weather report.</p>")
         self.submit()

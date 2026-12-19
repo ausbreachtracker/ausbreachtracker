@@ -169,6 +169,15 @@ class Links(unittest.TestCase):
         self.assertEqual([finding.kind for finding in findings], [validate.REVIEW])
         self.assertEqual(validate.check_trusted_sources(good_entry(), TRUSTED), [])
 
+    def test_entry_that_lists_no_data_needs_review(self):
+        left_out = {key: value for key, value in good_entry().items() if key != "data_exposed"}
+        for entry in (good_entry(data_exposed=[]), good_entry(data_exposed=None), left_out):
+            self.assertEqual(validate.check_entry(entry, GOOD_ID, SETTINGS, NOW), [])
+            findings = validate.check_data_listed(entry)
+            self.assertEqual([finding.kind for finding in findings], [validate.REVIEW])
+        self.assertEqual(validate.check_data_listed(good_entry()), [])
+        self.assertEqual(validate.check_data_listed(good_entry(data_exposed=["other"])), [])
+
     def test_search_pages_and_question_mark_links_need_review(self):
         def kinds(link):
             return [finding.kind for finding in
