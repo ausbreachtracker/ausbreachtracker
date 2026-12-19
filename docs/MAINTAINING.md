@@ -159,13 +159,16 @@ What you may see:
 - **A held pull request from the form.** Review it as under "Reviewing a held
   pull request". The person cannot change this pull request, so fix the file
   on its branch yourself if it is nearly right, then merge. Closing the pull
-  request does not close the issue: close that too, with a line saying why.
+  request without merging closes the issue as well, with a note pointing at
+  the pull request, so put your reason on the pull request.
 - **An issue that is not a report**, such as someone pointing out a mistake.
   The workflow leaves those alone.
 
-The workflow runs only while `TRACKER_AUTORUN` is `on`, like the robot. A form
-report sent while it is off stays an ordinary issue; opening and closing it
-again does not re-run the workflow, so make such an entry yourself.
+The workflow turns reports into pull requests only while `TRACKER_AUTORUN` is
+`on`, like the robot. A form report sent while it is off stays an ordinary
+issue; opening and closing it again does not re-run the workflow, so make such
+an entry yourself. Closing a form pull request closes its issue whatever the
+switch says.
 
 ## Everyday jobs
 

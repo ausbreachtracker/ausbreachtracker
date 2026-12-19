@@ -15,6 +15,11 @@ read as data. The script:
     person had sent it. The pull request closes the issue when it is merged.
 
 Issues that are not form reports are left alone.
+
+With --closed-pull it does the opposite job: when a pull request made from a
+form report is closed without being merged, the report's issue is closed too,
+with a note pointing at the pull request. (A merged one closes its issue by
+itself, through the "Closes #N" line.)
 """
 
 from __future__ import annotations
@@ -26,10 +31,11 @@ import re
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from types import SimpleNamespace
 
 from . import validate
 from .github import LOGIN_RE, GitHub, GitHubError
-from .sweep import INTAKE_MARKER, LABEL_REVIEW, LABELS, parse_time, tidy
+from .sweep import INTAKE_MARKER, LABEL_REVIEW, LABELS, intake_of, parse_time, tidy
 from .validate import FIX, Finding, fix
 
 LABEL_FIX = "needs-fix"
@@ -108,6 +114,10 @@ HELD_EXISTS = (
     "Thanks for the report. The tracker already has an entry for this organisation on "
     "this date. A person will check whether this report adds anything."
 )
+CLOSED_NOTE = (
+    "The pull request made from this report (#{number}) was closed without being merged, "
+    "so this report is closed too. Any reason given is on the pull request."
+)
 
 
 @dataclass(frozen=True)
@@ -117,6 +127,22 @@ class Report:
     author: str
     author_type: str
     body: str
+
+
+def closed_pull_from_environment(env) -> tuple[dict, bool]:
+    """The closed pull request as the workflow hands it over: (details, was it merged)."""
+    number = str(env.get("PR_NUMBER") or "")
+    if not number.isdigit() or not 0 < int(number) < 10**9:
+        raise ValueError("PR_NUMBER is missing or is not a number")
+    pull = {
+        "number": int(number),
+        "user": {"login": str(env.get("PR_AUTHOR") or ""),
+                 "type": str(env.get("PR_AUTHOR_TYPE") or "")},
+        "head": {"ref": str(env.get("PR_HEAD_REF") or ""),
+                 "repo": {"full_name": str(env.get("PR_HEAD_REPO") or "")}},
+        "body": str(env.get("PR_BODY") or ""),
+    }
+    return pull, str(env.get("PR_MERGED") or "").lower() == "true"
 
 
 def report_from_environment(env) -> Report:
@@ -317,23 +343,42 @@ def process(report: Report, gh: GitHub, root: Path, now: datetime | None = None)
     return f"opened pull request #{number}"
 
 
+def close_report(pull: dict, merged: bool, gh: GitHub) -> str:
+    """A pull request was closed. If it came from a form report and was not
+    merged, close the report's issue with a note. Returns a short note."""
+    intake = intake_of(pull, SimpleNamespace(gh=gh))
+    if intake is None:
+        return "not a form report, left alone"
+    if merged:
+        return "merged, so GitHub closes the issue itself"
+    if gh.issue(intake.issue).get("state") != "open":
+        return f"issue #{intake.issue} was already closed"
+    gh.comment(intake.issue, CLOSED_NOTE.format(number=int(pull["number"])))
+    gh.close_issue(intake.issue)
+    return f"closed issue #{intake.issue}"
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY", ""))
     parser.add_argument("--root", default=str(Path(__file__).resolve().parents[2]))
+    parser.add_argument("--closed-pull", action="store_true",
+                        help="a pull request was closed: close its report's issue if the "
+                             "pull request came from the form and was not merged")
     args = parser.parse_args(argv)
-    try:
-        report = report_from_environment(os.environ)
-    except ValueError as err:
-        print(f"::error::{tidy(str(err))}")
-        return 1
     root = Path(args.root)
     try:
-        outcome = process(report, GitHub(args.repo, root), root)
-    except GitHubError as err:
+        if args.closed_pull:
+            pull, merged = closed_pull_from_environment(os.environ)
+            outcome = close_report(pull, merged, GitHub(args.repo, root))
+            print(f"Pull request #{pull['number']}: {outcome}")
+        else:
+            report = report_from_environment(os.environ)
+            outcome = process(report, GitHub(args.repo, root), root)
+            print(f"Issue #{report.issue}: {outcome}")
+    except (ValueError, GitHubError) as err:
         print(f"::error::{tidy(str(err))}")
         return 1
-    print(f"Issue #{report.issue}: {outcome}")
     return 0
 
 
