@@ -233,7 +233,7 @@ Duplicates and spam:
   7 days.
 - No entry with the same file name was published before and later removed.
   Otherwise a removed entry could be put back with different contents.
-- The submitting account is at least 14 days old.
+- The submitting account is at least 24 hours old.
 - The same account has sent no more than 3 submissions in the last day,
   counting this one.
 - No more than 30 entries are accepted automatically in any 24 hours. Past that,

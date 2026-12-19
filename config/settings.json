@@ -50,7 +50,7 @@
     "exposed"
   ],
   "limits": {
-    "min_account_age_days": 14,
+    "min_account_age_days": 1,
     "max_submissions_per_author_per_day": 3,
     "max_auto_accepts_per_day": 30,
     "duplicate_window_days": 7,

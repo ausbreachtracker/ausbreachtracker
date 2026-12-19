@@ -102,8 +102,9 @@ Your entry is **accepted automatically** when all of these are true:
   An old article cannot be used to report a breach as new.
 - The entry is not a duplicate of one already listed, and its file name was not
   used by an entry that was later removed.
-- Your GitHub account is at least 14 days old, and you have sent no more than
-  3 submissions in the last day, counting this one.
+- Your GitHub account is at least 24 hours old, and you have sent no more than
+  3 submissions in the last day, counting this one. A report from a newer
+  account is not refused. It waits for a person to check it.
 
 The tracker also accepts a limited number of entries automatically each day.
 If that limit is reached, a good submission simply waits and is accepted later.
