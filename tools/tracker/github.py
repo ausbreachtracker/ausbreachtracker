@@ -178,6 +178,15 @@ class GitHub:
     def comment(self, number: int, text: str) -> None:
         self.api(f"repos/{self.repo}/issues/{int(number)}/comments", "POST", {"body": text})
 
+    def pulls_for_branch(self, branch: str) -> list[dict]:
+        """Pull requests, open or closed, whose head is a branch of this repository."""
+        if not BRANCH_RE.match(branch):
+            raise GitHubError("unexpected branch name")
+        owner = self.repo.split("/")[0]
+        return self.api(
+            f"repos/{self.repo}/pulls?head={owner}:{branch}&state=all&per_page=10"
+        ) or []
+
     def create_pull(self, title: str, head: str, base: str, body: str) -> dict:
         for name in (head, base):
             if not BRANCH_RE.match(name):

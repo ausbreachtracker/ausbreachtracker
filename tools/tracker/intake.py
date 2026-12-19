@@ -81,9 +81,11 @@ DATA_TYPES = {
 }
 
 # GitHub writes each answer under a heading made of the question. An optional
-# box left empty appears as "_No response_".
+# box left empty appears as "_No response_", and a dropdown left unchosen as
+# "None".
 HEADING_RE = re.compile(r"^### (?P<label>\S.*?)[ \t]*$", re.MULTILINE)
 NO_RESPONSE = "_No response_"
+EMPTY_ANSWERS = (NO_RESPONSE, "None")
 
 THANKS = (
     "Thanks for the report. It is now pull request #{number} and is being checked. "
@@ -140,7 +142,7 @@ def parse_form(body: str) -> dict[str, str]:
     for index, match in enumerate(headings):
         end = headings[index + 1].start() if index + 1 < len(headings) else len(text)
         value = text[match.end():end].strip()
-        answers.setdefault(match.group("label"), "" if value == NO_RESPONSE else value)
+        answers.setdefault(match.group("label"), "" if value in EMPTY_ANSWERS else value)
     return answers
 
 
@@ -294,11 +296,14 @@ def process(report: Report, gh: GitHub, root: Path, now: datetime | None = None)
         hold(gh, report.issue, HELD_EXISTS)
         return "already listed, waiting for a person"
     branch = BRANCH.format(issue=report.issue)
-    if gh.branch_exists(branch):
+    pushed_earlier = gh.branch_exists(branch)
+    if pushed_earlier and gh.pulls_for_branch(branch):
         return "already turned into a pull request earlier"
-
-    (root / path).write_bytes(json.dumps(entry, indent=2, ensure_ascii=False).encode("utf-8") + b"\n")
-    gh.commit_and_push(branch, str(path), f"Report form: {entry_id} (issue #{report.issue})")
+    if not pushed_earlier:
+        (root / path).write_bytes(json.dumps(entry, indent=2, ensure_ascii=False).encode("utf-8") + b"\n")
+        gh.commit_and_push(branch, str(path), f"Report form: {entry_id} (issue #{report.issue})")
+    # Otherwise an earlier run pushed the file but could not open the pull
+    # request. The branch holds the same answers, so only that step is left.
     base = str(gh.repo_info()["default_branch"])
     body = (
         INTAKE_MARKER.format(submitter=report.author, issue=report.issue) + "\n\n"
