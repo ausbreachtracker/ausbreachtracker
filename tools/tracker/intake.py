@@ -55,7 +55,7 @@ QUESTIONS = {
     "occurred": "When did the breach happen? (optional)",
     "occurred_is": "What does that date mean? (optional)",
     "sources": "Public link(s)",
-    "data_exposed": "What information was involved? (optional)",
+    "data_exposed": "What information was leaked in the breach?",
     "third_party": "Did it happen through another company? (optional)",
     "summary": "Short summary in your own words (optional)",
 }
@@ -85,6 +85,9 @@ DATA_TYPES = {
     "Account details (usernames, member numbers)": "account details",
     "Something else": "other",
 }
+# The last choice on that question. It adds nothing to the entry, so the
+# report waits for a person, as a hand-made entry with an empty list does.
+UNKNOWN_DATA = "The notice or article doesn't say"
 
 # GitHub writes each answer under a heading made of the question. An optional
 # box left empty appears as "_No response_", and a dropdown left unchosen as
@@ -215,15 +218,16 @@ def read_data_types(answer: str) -> tuple[list[str], list[Finding]]:
     answer = answer.strip()
     if not answer:
         return [], []
+    known = {**DATA_TYPES, UNKNOWN_DATA: ""}
     pieces = answer.split(", ")
     codes: list[str] = []
     start = 0
     while start < len(pieces):
         for end in range(len(pieces), start, -1):
             choice = ", ".join(pieces[start:end])
-            if choice in DATA_TYPES:
-                if DATA_TYPES[choice] not in codes:
-                    codes.append(DATA_TYPES[choice])
+            if choice in known:
+                if known[choice] and known[choice] not in codes:
+                    codes.append(known[choice])
                 start = end
                 break
         else:

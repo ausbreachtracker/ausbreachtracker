@@ -104,6 +104,12 @@ class Translating(unittest.TestCase):
         self.assertEqual(problems, [])
         self.assertEqual(entry["data_exposed"], ["names", "identity documents", "other"])
 
+    def test_source_that_does_not_say_leaves_the_list_empty(self):
+        entry, problems = self.build(data_exposed=intake.UNKNOWN_DATA)
+        self.assertEqual((entry["data_exposed"], problems), ([], []))
+        entry, problems = self.build(data_exposed=f"Names, {intake.UNKNOWN_DATA}")
+        self.assertEqual((entry["data_exposed"], problems), (["names"], []))
+
     def test_repeated_information_type_is_listed_once(self):
         entry, _ = self.build(data_exposed="Names, Names")
         self.assertEqual(entry["data_exposed"], ["names"])
@@ -188,7 +194,7 @@ class InStepWithTheForm(unittest.TestCase):
 
     def test_information_choices_cover_every_data_type(self):
         _, options = form_fields()
-        self.assertEqual(options["data_exposed"], list(intake.DATA_TYPES))
+        self.assertEqual(options["data_exposed"], list(intake.DATA_TYPES) + [intake.UNKNOWN_DATA])
         self.assertEqual(sorted(set(intake.DATA_TYPES.values())), sorted(SETTINGS["data_types"]))
 
 
@@ -350,7 +356,8 @@ class ActingOnAReport(unittest.TestCase):
         self.assertEqual(self.did("comment"), [("comment", 12, intake.THANKS.format(number=40))])
 
     def test_dropdown_left_unchosen_arrives_as_the_word_none(self):
-        # Copied from a real test report (issue text as GitHub wrote it).
+        # The issue text as GitHub wrote it for a real test report, with the
+        # information question as it reads now.
         body = (
             "### Which organisation was breached?\n\nSample Widgets\n\n"
             "### Parent company (optional)\n\n_No response_\n\n"
@@ -359,7 +366,7 @@ class ActingOnAReport(unittest.TestCase):
             "### When did the breach happen? (optional)\n\n2026-12-01\n\n"
             "### What does that date mean? (optional)\n\nNone\n\n"
             "### Public link(s)\n\nhttps://www.abc.net.au/news/2026-12-17/sample-widgets-breach/1\n\n"
-            "### What information was involved? (optional)\n\n_No response_\n\n"
+            "### What information was leaked in the breach?\n\nThe notice or article doesn't say\n\n"
             "### Did it happen through another company? (optional)\n\n_No response_\n\n"
             "### Short summary in your own words (optional)\n\n_No response_\n\n"
             "### Before you submit\n\n[x] I've included a public link, and nothing I've written "
