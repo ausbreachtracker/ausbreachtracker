@@ -12,6 +12,7 @@ from .helpers import GOOD_ID, good_entry, write_entry
 from .test_build import BuildFixture
 
 SITE = "https://ausbreachtracker.com/"
+FEED_LINK = r'<link rel="alternate" type="application/rss\+xml" title="Breach Tracker" href="([^"]+)">'
 OTHER_ID = "2026-12-16-other-org"
 
 
@@ -113,6 +114,15 @@ class ReportPages(PagesFixture):
         self.assertIn("Disclosed 16 Dec 2026. Unverified.", listing)
         self.assertIn('<p class="masthead__counts">3 reports.</p>', listing)
 
+    def test_every_page_points_feed_readers_to_the_feed_from_its_head(self):
+        self.add_two()
+        self.build()
+        for page in (self.read("breaches", OTHER_ID, "index.html"),
+                     self.read("breaches", GOOD_ID, "index.html"),
+                     self.read("breaches", "index.html")):
+            self.assertEqual(re.findall(FEED_LINK, page), [f"{SITE}feed.xml"])
+            self.assertLess(page.index("application/rss+xml"), page.index("</head>"))
+
     def test_link_previews_carry_what_the_open_graph_protocol_requires(self):
         self.add_two()
         self.build()
@@ -148,6 +158,11 @@ class ReportPages(PagesFixture):
         # The link the page script draws on each card, and the folder it leads to.
         self.assertIn('ownLink.href = "breaches/" + entry.id + "/";', self.read("app.js"))
         self.assertTrue((self.out / "breaches" / GOOD_ID / "index.html").is_file())
+        # Feed readers look for the feed in the head. The main page names it
+        # in full, so it must match the address in settings.json.
+        settings = json.loads((self.root / "config" / "settings.json").read_text(encoding="utf-8"))
+        self.assertEqual(re.findall(FEED_LINK, main), [settings["site"]["url"] + "feed.xml"])
+        self.assertLess(main.index("application/rss+xml"), main.index("</head>"))
 
 
 class Feed(PagesFixture):
@@ -229,4 +244,5 @@ class SiteAddress(PagesFixture):
             page = self.read("breaches", OTHER_ID, "index.html")
             self.assertNotIn('property="og:', page, repr(value))
             self.assertNotIn("RSS feed", page, repr(value))
+            self.assertNotIn("application/rss+xml", page, repr(value))
             self.assertTrue((self.out / "breaches" / GOOD_ID / "index.html").is_file())

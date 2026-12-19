@@ -150,7 +150,7 @@ def report_card(record: dict, sectors: dict) -> str:
 def page(*, up: str, title: str, description: str, heading: str, intro: str,
          counts: str, top_links: list[tuple[str, str]], main: str,
          footer_links: list[tuple[str, str]], preview: dict | None,
-         listed: bool) -> str:
+         listed: bool, feed: dict | None) -> str:
     """One whole page. `up` leads from the page's folder back to the main page."""
     head = [
         "<!doctype html>",
@@ -167,6 +167,11 @@ def page(*, up: str, title: str, description: str, heading: str, intro: str,
         f"<title>{esc(title)}</title>",
         f'<meta name="description" content="{esc(description)}">',
     ]
+    if feed:
+        # Lets browsers and feed readers find the feed by themselves (RSS
+        # Autodiscovery). The spec asks for a full address.
+        head.append(f'<link rel="alternate" type="application/rss+xml" '
+                    f'title="{esc(feed["title"])}" href="{esc(feed["url"])}">')
     if preview:
         head += [
             f'<meta property="og:type" content="{preview["type"]}">',
@@ -223,6 +228,13 @@ def footer_links(up: str, here: str, site_url: str, repo_url: str) -> list[tuple
     return links
 
 
+def feed_link(settings: dict, site_url: str) -> dict | None:
+    """The feed's name and full address, for the link in a page's head."""
+    if not site_url:
+        return None
+    return {"title": settings["site"]["title"], "url": f"{site_url}feed.xml"}
+
+
 def report_page(record: dict, settings: dict, site_url: str, repo_url: str) -> str:
     site = settings["site"]
     written, _ = validate.parse_disclosed(record["disclosed"])
@@ -246,6 +258,7 @@ def report_page(record: dict, settings: dict, site_url: str, repo_url: str) -> s
         main=f'<section class="day">\n{report_card(record, settings["sectors"])}\n</section>',
         footer_links=footer_links("../../", "../", site_url, repo_url),
         preview=preview, listed=record["status"] == "verified",
+        feed=feed_link(settings, site_url),
     )
 
 
@@ -276,7 +289,7 @@ def list_page(records: list[dict], settings: dict, site_url: str, repo_url: str)
         top_links=[("All reports, newest first", "../")],
         main='<ul class="sitemap">\n' + "\n".join(items) + "\n</ul>",
         footer_links=footer_links("../", "./", site_url, repo_url),
-        preview=preview, listed=True,
+        preview=preview, listed=True, feed=feed_link(settings, site_url),
     )
 
 
