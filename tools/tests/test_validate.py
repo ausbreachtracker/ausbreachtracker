@@ -333,7 +333,9 @@ class Config(unittest.TestCase):
         self.assertIn("abc.net.au", TRUSTED)
         self.assertTrue(all(validate.HOST_RE.match(domain) for domain in TRUSTED))
         self.assertGreaterEqual(SETTINGS["limits"]["max_sources"], 1)
-        self.assertEqual(validate.load_verified(REPO_ROOT), [])
+        # Every line of the verified list has the form of an entry's name.
+        self.assertEqual(validate.load_verified(REPO_ROOT),
+                         validate.read_list(REPO_ROOT / "verified.txt"))
 
     def test_shipped_entries_are_all_valid(self):
         _, problems = validate.load_entries(REPO_ROOT, SETTINGS, datetime.now(timezone.utc))
