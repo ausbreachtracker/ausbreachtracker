@@ -263,6 +263,20 @@ class GitPlumbing(unittest.TestCase):
         self.assertIn("github-actions[bot]", log)
         self.assertIn("Mark verified", log)
 
+    def test_form_report_branch_is_pushed_and_then_seen(self):
+        self.assertFalse(self.gh.branch_exists("form/issue-12"))
+        (self.work / "entries" / f"{GOOD_ID}.json").write_text(json.dumps(good_entry()))
+        self.gh.commit_and_push("form/issue-12", f"entries/{GOOD_ID}.json",
+                                f"Report form: {GOOD_ID} (issue #12)")
+        self.assertTrue(self.gh.branch_exists("form/issue-12"))
+        self.assertFalse(self.gh.branch_exists("form/issue-13"))
+        git(self.author, "fetch", "-q", "origin")
+        self.assertIn("Sample Widgets", git(self.author, "show", f"origin/form/issue-12:entries/{GOOD_ID}.json"))
+        self.assertNotIn(GOOD_ID, git(self.author, "ls-tree", "--name-only", "origin/main", "entries/"),
+                         "main must be untouched")
+        with self.assertRaises(GitHubError):
+            self.gh.branch_exists("bad name")
+
     def test_interrupted_download_leftovers_are_removed(self):
         pack = self.work / ".git" / "objects" / "pack"
         pack.mkdir(parents=True, exist_ok=True)

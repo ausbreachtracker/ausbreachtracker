@@ -6,7 +6,9 @@ done on the GitHub website or in the GitHub phone app. No code is needed.
 ## How it fits together
 
 - Each breach is one small file in the `entries` folder.
-- People submit a breach by opening a pull request that adds one file.
+- People submit a breach by opening a pull request that adds one file, or by
+  filling in the "Report a breach" issue form. The "Report form" workflow turns
+  a form report into that pull request for them (see "Form reports" below).
 - A robot (the "Tracker" workflow on the Actions tab) checks open pull requests.
   One that passes every check is merged and published with a red **UNVERIFIED**
   marker. Anything else is left open with the label `needs-review` and a comment
@@ -133,6 +135,38 @@ Open the pull request and read the robot's comment.
 - If the submitter needs to fix something, they can update the pull request and
   the robot checks it again.
 
+## Form reports
+
+The "Report a Breach" button on the site opens a GitHub issue form. When the
+issue is opened, the "Report form" workflow (`tools/tracker/intake.py`) reads
+the answers, writes the entry file, pushes it on a branch named `form/issue-N`
+and opens a pull request as `github-actions[bot]`. The robot then checks that
+pull request like any other, with the blocked list, the 24-hour rule and the
+3-a-day rule applied to the person who filled in the form, and posts its
+accept or hold comment on their issue as well. Merging the pull request closes
+the issue.
+
+What you may see:
+
+- **An issue labelled `needs-fix`.** The answers could not be turned into an
+  entry, usually a date in the wrong shape or a missing link. The person was
+  told what to fix and asked to send the report again. Close the issue once a
+  corrected report arrives, or make the entry yourself if it is worth listing.
+- **An issue labelled `needs-review` with no pull request.** The account is on
+  the blocked list, has sent more than 3 reports in a day, or the organisation
+  is already listed for that date. Read the robot's note on the issue and
+  decide. Close the issue when you are done.
+- **A held pull request from the form.** Review it as under "Reviewing a held
+  pull request". The person cannot change this pull request, so fix the file
+  on its branch yourself if it is nearly right, then merge. Closing the pull
+  request does not close the issue: close that too, with a line saying why.
+- **An issue that is not a report**, such as someone pointing out a mistake.
+  The workflow leaves those alone.
+
+The workflow runs only while `TRACKER_AUTORUN` is `on`, like the robot. A form
+report sent while it is off stays an ordinary issue; opening and closing it
+again does not re-run the workflow, so make such an entry yourself.
+
 ## Everyday jobs
 
 | Job | How |
@@ -143,7 +177,7 @@ Open the pull request and read the robot's comment.
 | Stop trusting a site | Delete its line from `config/trusted-sources.txt`. |
 | Stop a spammer | Add their GitHub username on a new line in `config/blocked-users.txt`. Their submissions then always wait for you, and the robot does not even download them. |
 | Hold names that contain a certain word | Add the word on a new line in `config/crude-words.txt`. To stop holding names for a word, delete its line. |
-| Pause the robot | Change the `TRACKER_AUTORUN` variable to `off`. |
+| Pause the robot | Change the `TRACKER_AUTORUN` variable to `off`. This also pauses the "Report form" workflow. |
 | Change the site title | Edit `title` or `tagline` in `config/settings.json`. |
 | Change the advice link | Edit `advice_link` in `config/settings.json`. It needs a short `label` and an `https` `url`. Delete `advice_link` to take the link off the page. |
 | Show what a notice said | See "Adding the wording of a notice" below. |
@@ -305,6 +339,16 @@ ordinary website.
 
 - Code from a pull request is never run. Submitted files are only read as data,
   by tools that always come from `main`.
+- The text of a form report is handed to the "Report form" workflow through
+  the environment, never on a command line, and is only read as data. The
+  workflow checks out `main` only, and can do nothing but push one entry file
+  on a `form/` branch, open a pull request, and label and comment on issues.
+- The robot treats a pull request as a form report only when all three hold:
+  it was opened by `github-actions[bot]`, its branch is in this repository and
+  named `form/issue-N`, and its text carries the workflow's hidden line naming
+  the submitter and the same issue. Nobody outside can open a pull request as
+  that account or edit one, and a copy of the line in someone's own pull
+  request changes nothing: they are still checked as themselves.
 - The robot can only merge a pull request that adds one valid entry file. It
   cannot merge a change to the tools, the website, the settings or the
   workflow. Those always need a person.

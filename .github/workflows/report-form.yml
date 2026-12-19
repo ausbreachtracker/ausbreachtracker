@@ -1,0 +1,58 @@
+name: Report form
+
+# What this does
+#   When someone opens an issue with the "Report a breach" form, this turns
+#   their answers into a pull request that adds one entry file, so the
+#   "Tracker" workflow checks it like any other submission. The person is
+#   told on their issue what happened. Issues that are not form reports are
+#   left alone.
+#
+# When it runs
+#   Whenever an issue is opened, but ONLY when the repository variable
+#   TRACKER_AUTORUN is "on": the same switch as the robot.
+#
+# Safety notes
+#   - Only main is checked out. Nothing from the issue is run: its text goes
+#     to tools/tracker/intake.py through the environment, never on the command
+#     line, and is only read as data.
+#   - The action below is pinned to an exact commit, with the version beside.
+
+on:
+  issues:
+    types: [opened]
+
+permissions: {}
+
+concurrency:
+  group: report-form-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  intake:
+    name: Turn a form report into a pull request
+    if: vars.TRACKER_AUTORUN == 'on'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      # The sign-in stays available in this job because the next step pushes
+      # the entry file on a new branch. This job runs no submitted code.
+      - name: Get the main branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Read the form and open a pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
+          ISSUE_AUTHOR_TYPE: ${{ github.event.issue.user.type }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          PYTHONPATH: tools
+          # Only load Python code from the tools folder, never from the top folder.
+          PYTHONSAFEPATH: "1"
+        run: python3 -m tracker.intake

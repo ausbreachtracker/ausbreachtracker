@@ -7,7 +7,9 @@ body:
       value: |
         ## Thanks for helping
 
-        Fill in what you can. You don't need to get every box perfect. Every report is checked against the link you give. New reports show a red UNVERIFIED marker on the tracker until a person has checked them against the source.
+        Fill in what you can. You don't need to get every box perfect.
+
+        A robot checks every report against the link you give, usually within 15 minutes, and replies here. A report that passes is published with a red UNVERIFIED marker until a person has checked it. Anything the robot can't check waits for a person, and so does a report from a GitHub account less than 24 hours old.
 
         ### ✅ What we can list
         - A **hack or data leak** that affects people in Australia. For example: "Customer names and emails were taken from an online store", or "A hospital said someone got into its systems and accessed patient records".
