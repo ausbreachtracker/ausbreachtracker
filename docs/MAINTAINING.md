@@ -37,6 +37,68 @@ Until step 5 is done, the robot does nothing by itself. Scheduled runs are still
 listed on the Actions tab every 15 minutes, but their jobs are skipped. That is
 expected.
 
+To host the site on Cloudflare as well, see the next section.
+
+## Hosting the site on Cloudflare
+
+This is optional. Cloudflare can build the website from this repository and
+host it. The robot stays on GitHub, and nothing here needs a password or key to
+be kept in the repository.
+
+Do the one-time setup above first. The GitHub workflow still publishes a copy
+to GitHub Pages, and that step fails unless Pages is switched on. The site is
+then at two addresses: the GitHub Pages one and the Cloudflare one.
+
+You need a Cloudflare account. The free plan includes 3,000 build minutes a
+month and runs one build at a time.
+
+1. **Start a new Worker from the repository.** In the Cloudflare dashboard, open
+   **Workers & Pages**, press **Create application** and choose **GitHub**.
+   Sign in to GitHub when asked. When GitHub asks which repositories Cloudflare
+   may use, choose **Only select repositories** and pick this one.
+2. **Fill in the project settings.**
+
+   | Setting | What to enter |
+   | --- | --- |
+   | Name | `breach-tracker`. It must match `name` in `wrangler.jsonc`. |
+   | Git branch | `main` |
+   | Build command | `python3 -m tracker.build --out _site --repo OWNER/REPO --branch main` |
+   | Deploy command | `npx wrangler deploy`, which is already filled in. |
+   | Root directory | Leave empty. |
+
+   In the build command, put this repository's own name in place of
+   `OWNER/REPO`, as it appears in its address on GitHub.
+
+   Under **Build variables and secrets**, add two variables:
+
+   | Name | Value |
+   | --- | --- |
+   | `PYTHONPATH` | `tools` |
+   | `PYTHONSAFEPATH` | `1` |
+
+3. **Press Save and Deploy.** Cloudflare builds the site and shows a log. In
+   the log, look for the line saying how many entries were published, and the
+   line "Both safety services answered and passed their own test."
+4. **Build `main` only.** Open the Worker, then **Settings**, **Build**,
+   **Branch control**, and untick **Enable Preview Builds**. With it ticked,
+   Cloudflare also builds other branches, and a build runs the tools from the
+   branch it is building.
+5. **Find the address.** Open the Worker, then **Settings**, **Domains &
+   Routes**. The address looks like `breach-tracker.YOUR-SUBDOMAIN.workers.dev`.
+   The subdomain belongs to your Cloudflare account and is part of the public
+   address.
+
+From then on, Cloudflare rebuilds the site after each change to `main`.
+Cloudflare's GitHub app also adds a check to commits, and may comment on pull
+requests with the state of the build.
+
+Two things differ from the GitHub Pages copy:
+
+- Cloudflare sends the security rules in `site/_headers` with every file.
+- A report's "Added" time comes from the repository's history. If Cloudflare
+  builds from a copy that holds only part of the history, the builder leaves
+  the "Added" line off every report, and the build log says so.
+
 ## Turning an entry green
 
 Either of these marks an entry as checked by a person:

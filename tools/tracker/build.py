@@ -26,8 +26,30 @@ from . import sitecheck, validate
 from .github import BRANCH_RE, REPO_RE
 
 
+def history_is_partial(root: Path) -> bool:
+    """True when this copy of the repository holds only part of its history.
+
+    Some build services fetch just the newest commit. Git then shows every
+    file as added in that commit, so the times worked out below would all be
+    the time of the latest change, which is wrong.
+    """
+    try:
+        result = subprocess.run(["git", "rev-parse", "--is-shallow-repository"],
+                                capture_output=True, cwd=root, timeout=30)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return (result.returncode == 0
+            and result.stdout.decode("utf-8", errors="replace").strip() == "true")
+
+
 def added_times(root: Path) -> dict[str, str]:
-    """When each entry file first arrived in the repository, from git history."""
+    """When each entry file first arrived in the repository, from git history.
+
+    Gives no times at all when the history is partial. A missing time leaves
+    the "Added" line off a report. A wrong one would mislead.
+    """
+    if history_is_partial(root):
+        return {}
     try:
         result = subprocess.run(
             ["git", "log", "--diff-filter=A", "--name-only", "--format=%x00%cI", "--", "entries/"],
@@ -275,6 +297,9 @@ def main(argv: list[str] | None = None) -> int:
     if not result["branch"]:
         lines.append("- The branch name could not be worked out, so the links to the "
                      "guide, the readme and the entries folder are left off the page.")
+    if history_is_partial(root):
+        lines.append('- This copy of the repository holds only part of its history, so the '
+                     '"Added" times are left off the page.')
     for name in result["links_left_out"]:
         shown = "".join(ch if ch.isalnum() or ch in "._-/" else "?" for ch in name)[:120]
         print(f"::warning file={shown}::Not published. It is a link to another file.")
