@@ -19,8 +19,37 @@
   --field: #f1f2f4;
   --red: #c8102e;
   --green: #00693e;
+  --on-status: #fff;
   --gutter: 1rem;
   color-scheme: light;
+}
+
+/* Dark mode ----------------------------------------------------------
+   The same sign with its two colours swapped: pale bands on a dark page.
+   Red and green keep their meaning and their white lettering.
+
+   The page starts in whichever mode the device is set to. The button in the
+   menu switches it by writing data-theme on the <html> element (see app.js).
+   Nothing is saved in the browser, so the next visit starts from the device's
+   setting again. The two blocks below must hold the same values. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ink: #f1f1ef;
+    --paper: #121416;
+    --muted: #a7adb5;
+    --hairline: #3b4048;
+    --field: #1d2025;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --ink: #f1f1ef;
+  --paper: #121416;
+  --muted: #a7adb5;
+  --hairline: #3b4048;
+  --field: #1d2025;
+  color-scheme: dark;
 }
 
 *,
@@ -290,7 +319,7 @@ main:focus-visible {
 
 .status {
   margin: 0;
-  color: var(--paper);
+  color: var(--on-status);
 }
 
 .status__word {
@@ -320,7 +349,7 @@ main:focus-visible {
   display: block;
   height: 0.5rem;
   margin: 0.5rem -0.875rem 0;
-  background: repeating-linear-gradient(-45deg, var(--paper) 0 0.5rem, var(--red) 0.5rem 1rem);
+  background: repeating-linear-gradient(-45deg, var(--on-status) 0 0.5rem, var(--red) 0.5rem 1rem);
 }
 
 .status--verified {
@@ -503,6 +532,32 @@ main:focus-visible {
   padding: 0.5rem var(--gutter);
   border-bottom: 1px solid var(--hairline);
   font-weight: 700;
+}
+
+/* The dark and light switch: its own group at the foot of the menu. */
+.sidenav__theme {
+  border-top: 3px solid var(--ink);
+}
+
+.sidenav__button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.5rem var(--gutter);
+  border: 0;
+  border-bottom: 1px solid var(--hairline);
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sidenav__button:focus-visible {
+  outline-offset: -4px;
 }
 
 .sidetab {
