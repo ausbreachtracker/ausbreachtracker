@@ -89,6 +89,8 @@ Reports are crowdsourced. Anyone can send one in, and every report must link to 
 
 For now, sending in a report needs a GitHub account, which is free to create. A simple form on this website, with no account needed, is planned soon.
 
+If your GitHub account is less than 24 hours old, you can still send a report, but the robot will not publish it on its own. It waits for a person to check it, so it can take longer to appear.
+
 ### Reporting a breach
 
 1. Find a public page that reports the breach: the organisation's own notice, or a news article.

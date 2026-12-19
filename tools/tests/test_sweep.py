@@ -345,9 +345,9 @@ class Holding(SweepCase):
         self.assertEqual(requested, [])
 
     def test_new_account(self):
-        self.gh.users["alice"] = {"created_at": "2026-12-15T00:00:00Z"}
+        self.gh.users["alice"] = {"created_at": "2026-12-17T12:00:00Z"}
         self.submit()
-        self.assert_held("days old")
+        self.assert_held("24 hours old")
 
     def test_unknown_account(self):
         self.submit(login="ghost")

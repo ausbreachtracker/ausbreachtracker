@@ -179,11 +179,13 @@ def author_findings(pull: dict, ctx: Context) -> list[Finding]:
         created = parse_time(ctx.gh.user(login).get("created_at"))
     except GitHubError:
         return [review("The submitting account could not be looked up, so a person needs to check this.")]
-    minimum_age = timedelta(days=limits["min_account_age_days"])
+    days = limits["min_account_age_days"]
+    minimum_age = timedelta(days=days)
     if created is None or ctx.now - created < minimum_age:
+        age_text = "24 hours" if days == 1 else f"{days} days"
         findings.append(review(
-            f"The submitting GitHub account is less than {limits['min_account_age_days']} "
-            "days old, so a person needs to check this."
+            f"The submitting GitHub account is less than {age_text} old, "
+            "so a person needs to check this."
         ))
     since = ctx.now - timedelta(days=1)
     others = [
