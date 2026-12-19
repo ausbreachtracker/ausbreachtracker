@@ -1,0 +1,19 @@
+{
+  "organisation": "Pablo & Rusty's",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-18",
+  "occurred": "2026-12-10",
+  "occurred_is": "found",
+  "sources": [
+    "https://smbtech.au/news/sydney-coffee-roaster-pablo-rustys-swept-up-in-global-yotpo-data-breach/"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers",
+    "order history"
+  ],
+  "third_party": "Yotpo",
+  "summary": "Coffee roaster Pablo & Rusty's emailed customers that their details were caught up in the breach at Yotpo, SMBtech reported. Names, email addresses, phone numbers, order numbers and dates and products bought were involved. Yotpo said postal addresses, passwords and payment details were not."
+}
