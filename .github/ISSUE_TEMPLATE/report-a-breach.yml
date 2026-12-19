@@ -7,7 +7,7 @@ body:
       value: |
         ## Thanks for helping
 
-        Fill in what you can. A person reads every report and checks it against the link you give before anything is added to the tracker. You don't need to get every box perfect.
+        Fill in what you can. You don't need to get every box perfect. Every report is checked against the link you give. New reports show a red UNVERIFIED marker on the tracker until a person has checked them against the source.
 
         ### ✅ What we can list
         - A **hack or data leak** that affects people in Australia. For example: "Customer names and emails were taken from an online store", or "A hospital said someone got into its systems and accessed patient records".
