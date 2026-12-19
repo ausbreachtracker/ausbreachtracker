@@ -1,0 +1,7 @@
+[Part of the email to customers, copied from a screenshot that a recipient shared publicly. The rest of the email was not in the copy.]
+
+Hi [name removed],
+
+We're writing to inform you of a data security incident involving a third-party service provider that Quad Lock uses to support customer reviews.
+
+The provider has confirmed that certain Quad Lock customer information was accessed and downloaded without authorisation from its systems.

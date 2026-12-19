@@ -1,0 +1,19 @@
+{
+  "organisation": "Alpha-H",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-17",
+  "occurred": "2026-12-10",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.sbs.com.au/news/article/what-is-yotpo-australia-data-breaches/l9n34vacd",
+    "https://www.abc.net.au/news/2026-12-17/yotpo-data-breach-hits-major-retailers-kathmandu-ripcurl/107511614"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers"
+  ],
+  "third_party": "Yotpo",
+  "summary": "Alpha-H told customers that Yotpo, which holds its Alpha Collective loyalty account data, advised it on 13 December of unauthorised access to Yotpo's systems. SBS reported that Alpha-H said names, email addresses and phone numbers were accessed."
+}

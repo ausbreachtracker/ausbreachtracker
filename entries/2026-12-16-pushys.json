@@ -1,0 +1,16 @@
+{
+  "organisation": "Pushys",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-16",
+  "occurred": "2026-12-10",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.abc.net.au/news/2026-12-17/yotpo-data-breach-hits-major-retailers-kathmandu-ripcurl/107511614",
+    "https://thenightly.com.au/australia/listed-every-aussie-company-targeted-by-hacks-c-23282109",
+    "https://www.smartcompany.com.au/information-technology/yotpo-breach-exposes-customer-data-for-rip-curl-purebaby-antler-and-more/"
+  ],
+  "data_exposed": [],
+  "third_party": "Yotpo",
+  "summary": "Pushys, a bicycle retailer, emailed some customers to say historic data was exposed in the breach at Yotpo, SmartCompany reported. Pushys had stopped using Yotpo before the breach."
+}

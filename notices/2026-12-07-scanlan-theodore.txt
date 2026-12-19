@@ -1,0 +1,23 @@
+[Email to customers. The recipient's name, email addresses, web addresses and the footer have been removed.]
+
+Important information about a security incident.
+
+Hi,
+
+We are writing to let you know about a security incident at Triple Whale, a United States company that provides data analytics services to Scanlan Theodore, which may have involved your personal information.
+
+What happened
+On or about 30 October 2026, an unauthorised party accessed the Triple Whale platform and copied some customer records of our Australian online store. Triple Whale has since confirmed that a listing on an online forum, which advertised data linked to Triple Whale, relates to this incident. Triple Whale has not confirmed whether our customers' records are included in that data. Triple Whale is not able to identify which customers were affected, so we are writing to every customer of our Australian online store.
+
+What information was involved
+If your record was included, it contains your name and email address and may include your phone number, mailing address, the total amount you have spent with us and your number of orders. Your password, payment card details, bank account details and identity documents were not involved.
+
+What you can do
+Please be alert to emails, text messages and phone calls that appear to come from Scanlan Theodore or that refer to your purchases. We will never ask for your password or payment details by email, text message or phone. You can report a suspected scam to Scamwatch at [web address removed], and IDCARE provides free support on 1800 595 160 and at [web address removed].
+
+More information
+Triple Whale has advised that the vulnerability has been fixed, and we have notified the Office of the Australian Information Commissioner. Further information and answers to common questions are available at [web address removed]. If you have any questions, please contact us at [email address removed].
+
+We apologise for the concern this incident may cause you.
+
+Scanlan Theodore

@@ -1,0 +1,19 @@
+{
+  "organisation": "Miele",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-15",
+  "occurred": "2026-10-15",
+  "occurred_is": "",
+  "sources": [
+    "https://www.applianceretailer.com.au/miele-customer-information-accessed-in-cybersecurity-incident/",
+    "https://thenightly.com.au/australia/listed-every-aussie-company-targeted-by-hacks-c-23282109"
+  ],
+  "data_exposed": [
+    "email addresses",
+    "order history",
+    "other"
+  ],
+  "third_party": "Bazaarvoice",
+  "summary": "Miele said a cybersecurity incident at Bazaarvoice, which handles its product ratings and reviews, affected customers in Australia and New Zealand. The access ran from 15 to 22 October and was found on 24 November. Email addresses, order amounts, state and IP addresses were involved."
+}

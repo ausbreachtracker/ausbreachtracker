@@ -1,0 +1,19 @@
+{
+  "organisation": "World Nomads",
+  "parent": "",
+  "sector": "finance",
+  "disclosed": "2026-12-16",
+  "occurred": "2026-12-08",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.nib.com.au/wn-data-breach",
+    "https://www.cyberdaily.au/security/14592-nib-confirms-world-nomads-cyber-incident-service-taken-offline"
+  ],
+  "data_exposed": [
+    "names",
+    "dates of birth",
+    "email addresses"
+  ],
+  "third_party": "nib Travel",
+  "summary": "nib said it identified on 8 December unauthorised access to a nib Travel web service linked to past purchases of World Nomads travel insurance. First and last names, dates of birth and email addresses were involved. It said banking, card, medical, travel and claims details were not."
+}

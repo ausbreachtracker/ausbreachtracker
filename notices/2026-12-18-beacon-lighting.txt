@@ -1,0 +1,23 @@
+[Part of the email to customers, copied from a screenshot and text that a recipient shared publicly. The end of the email was not in the copy.]
+
+Dear Valued Customer,
+
+At Beacon Lighting, protecting our customers' personal information is extremely important. That's why we're contacting you directly to let you know about a recent cybersecurity incident involving one of our service providers,Yotpo, that manages product reviews on our behalf. They advised us that an unauthorised third party accessed one of its internal systems and downloaded customer information. Unfortunately, Beacon Lighting was among a number of brands affected by this incident.
+
+What information was involved?
+The information accessed included your name, email address and mobile number.
+
+What has been done?
+Yotpo has confirmed that it has contained the incident, removed the unauthorised access and engaged independent cybersecurity experts to investigate.
+
+We have notified the Office of the Australian Information Commissioner (OAIC), Australia's privacy regulator.
+
+What should you do?
+We encourage you to remain vigilant for suspicious emails or text messages that may appear to come from Beacon Lighting or reference a genuine order. Please remember that Beacon Lighting will never ask you to provide your password or payment details via email, text message or phone.
+
+If you're unsure about a communication, please visit [web address removed] directly or contact our team.
+
+You can also report suspicious activity to Scamwatch or seek free assistance from IDCARE on 1800 595 160.
+
+We're here to help
+We understand that receiving news like this may be concerning, and we sincerely apologise for any worry it may cause.

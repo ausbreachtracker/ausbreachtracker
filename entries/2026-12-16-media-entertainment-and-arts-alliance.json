@@ -1,0 +1,14 @@
+{
+  "organisation": "Media, Entertainment and Arts Alliance",
+  "parent": "",
+  "sector": "other",
+  "disclosed": "2026-12-16",
+  "occurred": "2026-12-15",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.cyberdaily.au/security/14601-exclusive-meaa-confirms-cyber-incident-impacting-technology-provider-some-member-details-impacted"
+  ],
+  "data_exposed": [],
+  "third_party": "",
+  "summary": "The MEAA told members it was investigating a cyber incident at a technology provider that connects some of its information systems. Some member details were affected and it was still assessing which. It said its membership database, member portals and payment systems were not affected."
+}

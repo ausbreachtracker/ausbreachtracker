@@ -1,0 +1,8 @@
+# Entries a person has checked. These show the green VERIFIED marker.
+#
+# One entry per line: the entry's file name without ".json".
+# Everything not listed here shows the red UNVERIFIED marker.
+#
+# The robot adds a line here when a maintainer puts the "verified" label on
+# an entry's pull request, or merges an entry's pull request themselves.
+# You can also add or remove lines by hand.

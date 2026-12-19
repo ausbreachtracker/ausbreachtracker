@@ -1,0 +1,17 @@
+{
+  "organisation": "Changi Airport Group",
+  "parent": "",
+  "sector": "technology",
+  "disclosed": "2026-12-10",
+  "occurred": "2026-12-06",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.changiairport.com/en/corporate/our-media-hub/newsroom/2026/cybersecurity-incident.html",
+    "https://www.malaymail.com/news/singapore/2026/12/15/singapore-changi-airport-data-leak-affected-17-million-passengers-on-flights-before-aug-1/247237"
+  ],
+  "data_exposed": [
+    "identity documents"
+  ],
+  "third_party": "",
+  "summary": "Changi Airport Group in Singapore said an unauthorised party accessed a cloud system hosting support systems, detected on 6 December. Malay Mail reported passport information of about 1.7 million passengers on flights completed before 1 August was involved. It does not say how many are Australians."
+}

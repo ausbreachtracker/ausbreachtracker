@@ -1,0 +1,19 @@
+{
+  "organisation": "Beacon Lighting",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-18",
+  "occurred": "2026-12-10",
+  "occurred_is": "found",
+  "sources": [
+    "https://eftm.com/2026/12/kmart-cyber-breach-yotpo-285255",
+    "https://www.abc.net.au/news/2026-12-17/yotpo-data-breach-hits-major-retailers-kathmandu-ripcurl/107511614"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers"
+  ],
+  "third_party": "Yotpo",
+  "summary": "Beacon Lighting told customers that Yotpo, which manages its product reviews, advised that an unauthorised party accessed one of its systems and downloaded customer information. Beacon Lighting said names, email addresses and mobile numbers were involved."
+}

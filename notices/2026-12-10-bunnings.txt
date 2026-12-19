@@ -1,0 +1,30 @@
+[Email to customers whose information was not affected. The recipient's name, email addresses, web addresses and the footer have been removed.]
+
+Important notice regarding your personal information
+
+Dear customer,
+
+You may have heard that on the 9th of December we became aware that some personal information held by Bunnings was accessed by a cyber-criminal. The data breach affects around 70,000 customers and suppliers. There is no disruption to services and you can continue to shop as normal across our stores and online.
+
+We are contacting you to let you know that your information is not impacted.
+
+We understand that Australia is facing a period of heightened cyber activity, and we wanted to confirm this with you directly.
+
+How the data breach occurred
+
+The data breach involved a system vulnerability related to accounts on [the Bunnings website], [the Bunnings Trade website], as well as the Bunnings Retail and PowerPass Apps and limited supplier systems.
+
+What we are doing
+
+As soon as we became aware of the issue we worked to remediate the vulnerability and immediately began investigating what had happened. We have notified the Office of the Australian Information Commissioner and Australian Signals Directorate and engaged with the Australian National Office of Cyber Security.
+
+Steps you can take to keep your information safe
+
+As always, please be alert to any unusual activity, such as phishing scams via suspicious emails, texts, phone calls or messages on social media. You should also use strong and unique passwords or passphrases to enhance safety across any online services that you use.
+
+You can report a suspected scam to Scamwatch at [web address removed].
+
+Yours sincerely,
+
+[name removed]
+Managing Director, Bunnings Group

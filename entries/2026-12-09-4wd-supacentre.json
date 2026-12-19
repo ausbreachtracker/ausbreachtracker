@@ -1,0 +1,20 @@
+{
+  "organisation": "4WD Supacentre",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-09",
+  "occurred": "2026-11-30",
+  "occurred_is": "",
+  "sources": [
+    "https://au.news.yahoo.com/popular-camping-store-4wd-supacentre-hit-by-cyber-attack-as-credit-card-details-stolen-213423464.html"
+  ],
+  "data_exposed": [
+    "financial details",
+    "names",
+    "home addresses",
+    "email addresses",
+    "phone numbers"
+  ],
+  "third_party": "",
+  "summary": "4WD Supacentre told customers on 9 December that it had found unauthorised access to customer data, taken between 30 November and 9 December. Names, postal and email addresses, phone numbers and card details were involved. It temporarily shut its online store."
+}

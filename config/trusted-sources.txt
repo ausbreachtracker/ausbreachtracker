@@ -1,0 +1,23 @@
+# Websites whose links can be accepted automatically.
+#
+# One website per line. Subdomains are covered too, so "abc.net.au" also
+# covers "www.abc.net.au". Lines starting with # are notes and are ignored.
+#
+# A submission is only accepted automatically when every one of its source
+# links is on a website listed here. Anything else waits for a person.
+
+abc.net.au
+sbs.com.au
+theguardian.com
+smh.com.au
+theage.com.au
+afr.com
+news.com.au
+9news.com.au
+7news.com.au
+itnews.com.au
+cyberdaily.au
+oaic.gov.au
+cyber.gov.au
+asx.com.au
+reuters.com

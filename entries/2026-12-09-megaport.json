@@ -1,0 +1,16 @@
+{
+  "organisation": "Megaport",
+  "parent": "",
+  "sector": "technology",
+  "disclosed": "2026-12-09",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://thenightly.com.au/australia/listed-every-aussie-company-targeted-by-hacks-c-23282109"
+  ],
+  "data_exposed": [
+    "other"
+  ],
+  "third_party": "",
+  "summary": "Megaport is on The Nightly's list of companies hit, which says five servers were compromised and limited customer information was accessed. The kinds of information have not been stated."
+}

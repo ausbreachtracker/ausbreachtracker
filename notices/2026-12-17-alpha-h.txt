@@ -1,0 +1,11 @@
+[Part of the email to customers, copied from a screenshot that a recipient shared publicly. The rest of the email was not in the copy.]
+
+Dear Customer,
+
+Alpha-H was made aware by our external partner, Yotpo, on Sunday, 13th December 2026 that a third party obtained unauthorised access to Yotpo's internal data system and downloaded data from it.
+
+Yotpo has confirmed that unauthorised access to its systems affected a number of its brand customers, including Alpha-H.
+
+Yotpo is the platform that stores data relating to Alpha Collective loyalty accounts and loyalty reward points.
+
+Yotpo promptly activated incident response procedures, took containment steps and engaged external cybersecurity experts to investigate the incident. They also disabled the affected access and implemented additional security measures across their systems.

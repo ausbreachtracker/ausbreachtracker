@@ -1,0 +1,20 @@
+{
+  "organisation": "Bulk Nutrients",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-18",
+  "occurred": "2026-12-10",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.smartcompany.com.au/information-technology/yotpo-breach-exposes-customer-data-for-rip-curl-purebaby-antler-and-more/",
+    "https://eftm.com/2026/12/kmart-cyber-breach-yotpo-285255",
+    "https://www.abc.net.au/news/2026-12-17/yotpo-data-breach-hits-major-retailers-kathmandu-ripcurl/107511614"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "order history"
+  ],
+  "third_party": "Yotpo",
+  "summary": "Bulk Nutrients told customers it learned on 14 December that Yotpo, which manages its product reviews, had been accessed. It said names and email addresses may be exposed, and order details for some customers, but no addresses, phone numbers, passwords or payment details."
+}

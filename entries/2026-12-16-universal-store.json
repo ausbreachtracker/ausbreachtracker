@@ -1,0 +1,16 @@
+{
+  "organisation": "Universal Store",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-16",
+  "occurred": "2026-12-11",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.reuters.com/legal/litigation/australias-universal-store-reports-cyber-breach-involving-customer-employee-data-2026-12-16",
+    "https://www.ragtrader.com.au/news/universal-store-reports-data-breach",
+    "https://www.smartcompany.com.au/information-technology/live-update-cybersecurity-incidents-and-breaches-december-16/"
+  ],
+  "data_exposed": [],
+  "third_party": "",
+  "summary": "Universal Store said an unauthorised external party accessed a database holding personal information of customers and team members, which it became aware of on 11 December. It has not said what kinds of information were involved or how many people are affected."
+}

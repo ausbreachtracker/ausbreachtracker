@@ -1,0 +1,19 @@
+{
+  "organisation": "Lorna Jane",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-11-30",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://thenightly.com.au/australia/listed-every-aussie-company-targeted-by-hacks-c-23282109",
+    "https://www.smartcompany.com.au/information-technology/biggest-australian-business-data-breaches-of-2026/"
+  ],
+  "data_exposed": [
+    "names",
+    "order history",
+    "other"
+  ],
+  "third_party": "",
+  "summary": "Lorna Jane said customer names, some contact details and purchase histories were accessed without authorisation through a third-party provider that stored customer information. Bank details were not accessed, SmartCompany reported."
+}

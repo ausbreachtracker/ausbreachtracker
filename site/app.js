@@ -1,0 +1,464 @@
+/* Breach Tracker page.
+ *
+ * Reads data.json and draws the list. Every piece of text is placed with
+ * textContent, never as HTML, so nothing in an entry can run as code. Links
+ * are only drawn when they are plain https addresses.
+ */
+(function () {
+  "use strict";
+
+  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  var DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  var ZONES = {
+    "+11:00": "AEDT", "+10:00": "AEST", "+10:30": "ACDT", "+09:30": "ACST",
+    "+08:00": "AWST", "+00:00": "UTC", "Z": "UTC"
+  };
+  var WRITTEN = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::\d{2})?(Z|[+-]\d{2}:\d{2}))?$/;
+
+  var DAY = /^\d{4}-\d{2}-\d{2}$/;
+  var BRANCH = /^[A-Za-z0-9._\/-]{1,200}$/;
+
+  var state = { data: null, q: "", from: "", to: "", sector: "", status: "", sort: "newest" };
+  var feed = document.getElementById("feed");
+
+  // Refuse to draw inside another website's frame. A page that wraps this
+  // one could lay its own buttons or forms over the list.
+  if (window.top !== window.self) {
+    document.body.textContent = "";
+    var framed = el("p", "notice",
+      "This page is being shown inside another website. Open it on its own to use it: ");
+    var direct = el("a", "", window.location.href);
+    direct.href = window.location.href;
+    direct.target = "_blank";
+    direct.rel = "noopener noreferrer";
+    framed.appendChild(direct);
+    document.body.appendChild(framed);
+    return;
+  }
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) { node.className = className; }
+    if (text !== undefined && text !== null) { node.textContent = String(text); }
+    return node;
+  }
+
+  function fold(text) {
+    return String(text || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  }
+
+  function parseWritten(value) {
+    var m = WRITTEN.exec(String(value || ""));
+    if (!m) { return null; }
+    return {
+      key: m[1] + "-" + m[2] + "-" + m[3],
+      year: Number(m[1]), month: Number(m[2]), day: Number(m[3]),
+      hour: m[4] === undefined ? null : Number(m[4]),
+      minute: m[5] === undefined ? null : Number(m[5]),
+      zone: m[6] === undefined ? null : m[6]
+    };
+  }
+
+  function dateLabel(when, withWeekday) {
+    var text = when.day + " " + MONTHS[when.month - 1] + " " + when.year;
+    if (!withWeekday) { return text; }
+    var weekday = new Date(Date.UTC(when.year, when.month - 1, when.day)).getUTCDay();
+    return DAYS[weekday] + " " + text;
+  }
+
+  function timeLabel(when) {
+    if (when.hour === null) { return ""; }
+    var hour = when.hour % 12 === 0 ? 12 : when.hour % 12;
+    var minute = when.minute < 10 ? "0" + when.minute : String(when.minute);
+    var zone = ZONES[when.zone] || ("UTC" + when.zone);
+    return hour + ":" + minute + (when.hour < 12 ? " am " : " pm ") + zone;
+  }
+
+  function stampLabel(iso) {
+    var moment = new Date(iso);
+    if (!iso || isNaN(moment.getTime())) { return ""; }
+    try {
+      return moment.toLocaleString("en-AU", {
+        day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit"
+      });
+    } catch (err) {
+      return moment.toISOString().slice(0, 16).replace("T", " ") + " UTC";
+    }
+  }
+
+  function safeLink(url) {
+    try {
+      var parsed = new URL(String(url));
+      return parsed.protocol === "https:" ? parsed.href : null;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function plural(count, word) {
+    return count + " " + word + (count === 1 ? "" : "s");
+  }
+
+  function addFact(list, term, value) {
+    list.appendChild(el("dt", "", term));
+    var cell = el("dd");
+    if (value instanceof Node) { cell.appendChild(value); } else { cell.textContent = String(value); }
+    list.appendChild(cell);
+    return cell;
+  }
+
+  function sectorLabel(key) {
+    var sectors = (state.data && state.data.sectors) || {};
+    if (typeof key === "string" && Object.prototype.hasOwnProperty.call(sectors, key)) {
+      return String(sectors[key]);
+    }
+    return typeof key === "string" ? key : "";
+  }
+
+  function drawEntry(entry, showDate) {
+    var verified = entry.status === "verified";
+    var when = parseWritten(entry.disclosed);
+    var article = el("article", "entry " + (verified ? "entry--verified" : "entry--unverified"));
+
+    var status = el("p", "status " + (verified ? "status--verified" : "status--unverified"));
+    status.appendChild(el("span", "status__word", verified ? "VERIFIED" : "UNVERIFIED"));
+    status.appendChild(el("span", "status__note", verified
+      ? "Checked by a person."
+      : "Auto-accepted. Not yet checked by a person."));
+    article.appendChild(status);
+
+    var body = el("div", "entry__body");
+    if (when && showDate) {
+      body.appendChild(el("p", "entry__when entry__when--date", "Disclosed " + dateLabel(when, false)));
+    }
+    if (when && when.hour !== null) {
+      body.appendChild(el("p", "entry__when", (showDate ? "" : "Disclosed ") + timeLabel(when)));
+    }
+    body.appendChild(el("h3", "entry__name", entry.organisation));
+    if (entry.parent) {
+      body.appendChild(el("p", "entry__parent", "Part of " + entry.parent));
+    }
+    if (entry.summary) {
+      body.appendChild(el("p", "entry__summary", entry.summary));
+    }
+    if (entry.notice) {
+      // The organisation's own wording, with personal details, links and
+      // email addresses taken out. Drawn as plain text like everything else.
+      var notice = el("details", "entry__notice");
+      notice.appendChild(el("summary", "", "What the notice said"));
+      notice.appendChild(el("p", "entry__notice-text", entry.notice));
+      body.appendChild(notice);
+    }
+
+    var facts = el("dl", "facts");
+    addFact(facts, "Sector", sectorLabel(entry.sector));
+    if (Array.isArray(entry.data_exposed) && entry.data_exposed.length) {
+      addFact(facts, "Exposed", entry.data_exposed.join(", "));
+    }
+    if (entry.third_party) {
+      addFact(facts, "Through", entry.third_party + " (a third party)");
+    }
+    var occurred = parseWritten(entry.occurred);
+    if (occurred) {
+      // "found": the source only says when the breach was found.
+      // "about": the source gives an approximate date.
+      if (entry.occurred_is === "found") {
+        addFact(facts, "Found", dateLabel(occurred, false));
+      } else {
+        addFact(facts, "Happened",
+          (entry.occurred_is === "about" ? "about " : "") + dateLabel(occurred, false));
+      }
+    }
+    var links = document.createDocumentFragment();
+    (Array.isArray(entry.sources) ? entry.sources : []).forEach(function (source) {
+      var href = safeLink(source && source.url);
+      if (!href) { return; }
+      var link = el("a", "", source.site || "source");
+      link.href = href;
+      link.rel = "noopener noreferrer nofollow";
+      link.target = "_blank";
+      links.appendChild(link);
+    });
+    if (links.childNodes.length) {
+      var count = links.childNodes.length;
+      addFact(facts, count > 1 ? "Sources" : "Source", links)
+        .previousSibling.className = "facts__link-term";
+    }
+    var added = stampLabel(entry.added);
+    if (added) {
+      facts.appendChild(el("dt", "facts__small", "Added"));
+      facts.appendChild(el("dd", "facts__small", added));
+    }
+    body.appendChild(facts);
+    article.appendChild(body);
+    return article;
+  }
+
+  function drawSafely(entry, showDate) {
+    try {
+      return drawEntry(entry, showDate);
+    } catch (err) {
+      return document.createComment("entry skipped");
+    }
+  }
+
+  function matches(entry) {
+    if (state.sector && entry.sector !== state.sector) { return false; }
+    if (state.status && entry.status !== state.status) { return false; }
+    if (state.from || state.to) {
+      var day = String(entry.disclosed || "").slice(0, 10);
+      if (!DAY.test(day)) { return false; }
+      if (state.from && day < state.from) { return false; }
+      if (state.to && day > state.to) { return false; }
+    }
+    if (state.q) {
+      var haystack = fold([entry.organisation, entry.parent, entry.third_party,
+        sectorLabel(entry.sector)].join(" "));
+      var words = fold(state.q).split(/\s+/).filter(Boolean);
+      for (var i = 0; i < words.length; i += 1) {
+        if (haystack.indexOf(words[i]) === -1) { return false; }
+      }
+    }
+    return true;
+  }
+
+  function filtersOn() {
+    return Boolean(state.q || state.from || state.to || state.sector || state.status);
+  }
+
+  function draw() {
+    var all = state.data.entries || [];
+    var shown = all.filter(matches);
+    var result = document.getElementById("result");
+    feed.textContent = "";
+
+    result.hidden = !filtersOn();
+    document.getElementById("result-text").textContent =
+      "Showing " + shown.length + " of " + plural(all.length, "report") + ".";
+
+    if (!all.length) {
+      feed.appendChild(el("p", "notice", "No reports yet."));
+      return;
+    }
+    if (!shown.length) {
+      feed.appendChild(el("p", "notice", "No reports match. Clear the search and filters to see everything."));
+      return;
+    }
+
+    if (state.sort === "az") {
+      shown = shown.slice().sort(function (a, b) {
+        var byName = fold(a.organisation).localeCompare(fold(b.organisation));
+        return byName !== 0 ? byName : String(b.disclosed).localeCompare(String(a.disclosed));
+      });
+      var flat = el("section", "day");
+      shown.forEach(function (entry) { flat.appendChild(drawSafely(entry, true)); });
+      feed.appendChild(flat);
+      return;
+    }
+
+    // Newest first: one black band per day, then that day's reports.
+    var section = null;
+    var currentKey = null;
+    var heading = null;
+    var count = 0;
+    shown.forEach(function (entry) {
+      var when = parseWritten(entry.disclosed);
+      var key = when ? when.key : "";
+      if (key !== currentKey) {
+        if (heading) { heading.lastChild.textContent = plural(count, "report"); }
+        section = el("section", "day");
+        heading = el("h2", "day__date");
+        heading.appendChild(el("span", "", when ? dateLabel(when, true) : "Date not given"));
+        heading.appendChild(el("span", "day__count", ""));
+        section.appendChild(heading);
+        feed.appendChild(section);
+        currentKey = key;
+        count = 0;
+      }
+      count += 1;
+      section.appendChild(drawSafely(entry, false));
+    });
+    if (heading) { heading.lastChild.textContent = plural(count, "report"); }
+  }
+
+  function setUpControls() {
+    var q = document.getElementById("q");
+    var from = document.getElementById("from");
+    var to = document.getElementById("to");
+    var sector = document.getElementById("sector");
+    var status = document.getElementById("status");
+    var sort = document.getElementById("sort");
+    var timer = null;
+
+    Object.keys(state.data.sectors || {}).forEach(function (key) {
+      var option = el("option", "", sectorLabel(key));
+      option.value = key;
+      sector.appendChild(option);
+    });
+
+    document.getElementById("finder-form").addEventListener("submit", function (event) {
+      event.preventDefault();
+    });
+    q.addEventListener("input", function () {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(function () { state.q = q.value.trim(); draw(); }, 120);
+    });
+    function readDates() {
+      state.from = DAY.test(from.value) ? from.value : "";
+      state.to = DAY.test(to.value) ? to.value : "";
+      // Stop the two pickers offering an end before the start.
+      to.min = state.from;
+      from.max = state.to;
+      draw();
+    }
+    from.addEventListener("change", readDates);
+    to.addEventListener("change", readDates);
+    sector.addEventListener("change", function () { state.sector = sector.value; draw(); });
+    status.addEventListener("change", function () { state.status = status.value; draw(); });
+    sort.addEventListener("change", function () { state.sort = sort.value; draw(); });
+    document.getElementById("clear").addEventListener("click", function () {
+      q.value = ""; from.value = ""; to.value = ""; sector.value = ""; status.value = "";
+      from.max = ""; to.min = "";
+      state.q = ""; state.from = ""; state.to = ""; state.sector = ""; state.status = "";
+      draw();
+    });
+  }
+
+  function setUpPage() {
+    var site = state.data.site || {};
+    var entries = state.data.entries || [];
+    var unverified = entries.filter(function (entry) { return entry.status !== "verified"; }).length;
+
+    if (site.title) {
+      document.title = site.title;
+      document.getElementById("site-title").textContent = site.title;
+    }
+    document.getElementById("site-tagline").textContent = site.tagline || "";
+    document.getElementById("site-counts").textContent = entries.length
+      ? plural(entries.length, "report") + ". " + unverified + " unverified, " +
+        (entries.length - unverified) + " verified."
+      : "";
+
+    var repo = safeLink(site.repo_url);
+    var branch = typeof site.branch === "string" && BRANCH.test(site.branch) ? site.branch : "";
+    if (repo) {
+      var mistake = document.getElementById("mistake-link");
+      mistake.href = repo + "/issues";
+      mistake.hidden = false;
+    }
+    // The same links go at the top, the bottom and in the side menu.
+    var links = [];
+    if (repo && branch) {
+      links.push(["Report a Breach", repo + "/tree/" + branch + "/entries"]);
+      links.push(["Readme", repo + "/blob/" + branch + "/README.md"]);
+      links.push(["Breach Submission Guide", repo + "/blob/" + branch + "/CONTRIBUTING.md"]);
+    }
+    // Advice for people caught in a breach. It is on another website, so it
+    // opens in its own tab.
+    var advice = site.advice || {};
+    var adviceLink = safeLink(advice.url);
+    if (adviceLink && typeof advice.label === "string" && advice.label) {
+      links.push([advice.label, adviceLink, true]);
+    }
+    var top = document.getElementById("links-top");
+    var bottom = document.getElementById("links-bottom");
+    var side = document.getElementById("links-side");
+    function pageLink(pair) {
+      var link = el("a", "", pair[0]);
+      link.href = pair[1];
+      if (pair[2]) {
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+      }
+      return link;
+    }
+    links.forEach(function (pair) {
+      top.appendChild(pageLink(pair));
+      bottom.appendChild(pageLink(pair));
+      var item = el("li");
+      item.appendChild(pageLink(pair));
+      side.appendChild(item);
+    });
+    var updated = stampLabel(state.data.generated);
+    document.getElementById("updated").textContent = updated ? "List updated " + updated + "." : "";
+  }
+
+  function setUpMenu() {
+    var root = document.documentElement;
+    var nav = document.getElementById("sidenav");
+    var tab = document.getElementById("sidetab");
+    var scrim = document.getElementById("scrim");
+    var page = document.getElementById("page");
+    var closeButton = document.getElementById("sidenav-close");
+    var wide = window.matchMedia("(min-width: 64em)");
+
+    function isOpen() { return root.classList.contains("nav-open"); }
+
+    function open() {
+      root.classList.add("nav-open");
+      scrim.hidden = false;
+      page.inert = true;          // the page behind cannot be reached while the menu is open
+      tab.setAttribute("aria-expanded", "true");
+      closeButton.focus();
+    }
+
+    function close(returnFocus) {
+      if (!isOpen()) { return; }
+      root.classList.remove("nav-open");
+      scrim.hidden = true;
+      page.inert = false;
+      tab.setAttribute("aria-expanded", "false");
+      if (returnFocus) { tab.focus(); }
+    }
+
+    tab.addEventListener("click", function () { if (isOpen()) { close(true); } else { open(); } });
+    closeButton.addEventListener("click", function () { close(true); });
+    scrim.addEventListener("click", function () { close(true); });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") { close(true); }
+    });
+    var onResize = function () { close(false); };
+    if (wide.addEventListener) { wide.addEventListener("change", onResize); } else { wide.addListener(onResize); }
+
+    nav.addEventListener("click", function (event) {
+      var link = event.target instanceof Element ? event.target.closest("a") : null;
+      if (!link) { return; }
+      var action = link.getAttribute("data-menu");
+      close(false);
+      if (action === "top") {
+        event.preventDefault();
+        window.scrollTo(0, 0);
+        document.getElementById("site-title").focus({ preventScroll: true });
+      } else if (action === "finder") {
+        event.preventDefault();
+        var finder = document.getElementById("finder");
+        finder.open = true;
+        finder.scrollIntoView();
+        finder.querySelector("summary").focus({ preventScroll: true });
+      }
+    });
+  }
+
+  function start(data) {
+    if (!data || !Array.isArray(data.entries)) { throw new Error("unexpected data"); }
+    state.data = data;
+    setUpPage();
+    setUpControls();
+    setUpMenu();
+    draw();
+  }
+
+  function fail() {
+    feed.textContent = "";
+    feed.appendChild(el("p", "notice",
+      "The list could not be loaded. Check your connection, then reload the page."));
+  }
+
+  fetch("data.json", { cache: "no-cache" })
+    .then(function (response) {
+      if (!response.ok) { throw new Error("HTTP " + response.status); }
+      return response.json();
+    })
+    .then(start)
+    .catch(fail);
+}());

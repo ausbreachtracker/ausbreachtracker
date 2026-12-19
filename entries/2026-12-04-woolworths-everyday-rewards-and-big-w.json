@@ -1,0 +1,22 @@
+{
+  "organisation": "Woolworths, Everyday Rewards and BIG W",
+  "parent": "Woolworths Group",
+  "sector": "retail",
+  "disclosed": "2026-12-04",
+  "occurred": "2026-12-03",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.woolworthsgroup.com.au/au/en/our-newsroom/media-releases/latest-news/2026/woolworths-group-cyber-incident-update.html",
+    "https://www.abc.net.au/news/2026-12-05/woolworths-warns-of-scam-attacks-after-customers-data-leaked/107465300"
+  ],
+  "data_exposed": [
+    "names",
+    "home addresses",
+    "email addresses",
+    "phone numbers",
+    "dates of birth",
+    "account details"
+  ],
+  "third_party": "",
+  "summary": "Woolworths Group said a criminal cyber attack led it to shut down online services for Woolworths, BIG W and Everyday Rewards. It said details of Australian Everyday Rewards members were compromised, and that it did not believe card, bank or password details were accessed."
+}

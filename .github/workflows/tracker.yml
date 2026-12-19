@@ -1,0 +1,101 @@
+name: Tracker
+
+# What this does
+#   1. "Check submissions" looks at the open pull requests. One that adds a
+#      single new entry and passes every check is merged and published as
+#      UNVERIFIED. It also records entries a person has verified.
+#   2. "Publish the website" rebuilds the page and puts it on GitHub Pages.
+#
+# When it runs
+#   - By itself every 15 minutes, and after each change to main, but ONLY
+#     when the repository variable TRACKER_AUTORUN is set to "on".
+#     (Settings > Secrets and variables > Actions > Variables.)
+#   - Whenever someone presses "Run workflow" on the Actions tab.
+#
+# Safety notes
+#   - Pull request code is never checked out or run. Submitted files are only
+#     read as data by tools/tracker/sweep.py, which always runs from main.
+#   - The actions below are pinned to exact commits, with the version beside.
+
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: tracker
+  cancel-in-progress: false
+
+jobs:
+  sweep:
+    name: Check submissions
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'schedule' && vars.TRACKER_AUTORUN == 'on')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    outputs:
+      changed: ${{ steps.sweep.outputs.changed }}
+    steps:
+      # The sign-in stays available in this job because the next step downloads
+      # pull request data and saves verified.txt. This job uploads nothing and
+      # runs no submitted code.
+      - name: Get the main branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Check open pull requests
+        id: sweep
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONPATH: tools
+          # Only load Python code from the tools folder, never from the top folder.
+          PYTHONSAFEPATH: "1"
+        run: python3 -m tracker.sweep
+
+  publish:
+    name: Publish the website
+    needs: sweep
+    if: >-
+      always() && (
+        github.event_name == 'workflow_dispatch' ||
+        (github.event_name == 'push' && vars.TRACKER_AUTORUN == 'on') ||
+        needs.sweep.outputs.changed == 'true'
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Get the main branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Build the website
+        env:
+          PYTHONPATH: tools
+          PYTHONSAFEPATH: "1"
+        run: python3 -m tracker.build --out _site
+      - name: Package the website
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+      - name: Put it on GitHub Pages
+        id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

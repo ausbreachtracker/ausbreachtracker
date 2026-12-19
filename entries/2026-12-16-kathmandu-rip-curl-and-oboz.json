@@ -1,0 +1,22 @@
+{
+  "organisation": "Kathmandu, Rip Curl and Oboz",
+  "parent": "KMD Brands",
+  "sector": "retail",
+  "disclosed": "2026-12-16",
+  "occurred": "2026-12-10",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.sbs.com.au/news/article/what-is-yotpo-australia-data-breaches/l9n34vacd",
+    "https://www.smartcompany.com.au/information-technology/live-update-cybersecurity-incidents-and-breaches-december-16/",
+    "https://www.abc.net.au/news/2026-12-17/yotpo-data-breach-hits-major-retailers-kathmandu-ripcurl/107511614"
+  ],
+  "data_exposed": [
+    "names",
+    "phone numbers",
+    "email addresses",
+    "home addresses",
+    "order history"
+  ],
+  "third_party": "Yotpo",
+  "summary": "KMD Brands, owner of Kathmandu, Rip Curl and Oboz, told customers it learned on 13 December that Yotpo, which manages its online reviews, had been compromised. It listed full names, phone numbers, email and postal addresses and order details. It said payment details and passwords were not involved."
+}

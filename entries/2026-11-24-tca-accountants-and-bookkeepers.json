@@ -1,0 +1,14 @@
+{
+  "organisation": "TCA Accountants and Bookkeepers",
+  "parent": "",
+  "sector": "finance",
+  "disclosed": "2026-11-24",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.cyberdaily.au/security/14487-exclusive-darwin-based-accountancy-firm-listed-by-hyflock-ransomware"
+  ],
+  "data_exposed": [],
+  "third_party": "",
+  "summary": "TCA, a Darwin accounting firm, confirmed that an unauthorised party accessed part of its systems, after an extortion group claimed to have published its client data. TCA said it was investigating the claims and would contact people if personal information was confirmed as affected."
+}

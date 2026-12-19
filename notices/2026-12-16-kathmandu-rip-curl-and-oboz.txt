@@ -1,0 +1,23 @@
+[Part of the email to Kathmandu customers, copied from a screenshot that a recipient shared publicly. The rest of the email was not in the copy.]
+
+Dear Customer,
+
+We're writing to let you know about a data security incident that may have involved some of your personal information.
+
+We are sorry that this has happened and understand that receiving a notice like this can be concerning. This email explains what happened, the personal information that may have been involved, the steps KMD Brands (owner of Kathmandu, Rip Curl, and Oboz) has taken, and the practical things you can do to protect yourself.
+
+What happened
+
+On Sunday 13th December KMD Brands was made aware that Yotpo (a third party that manages online reviews for our websites), had been compromised by an unauthorised third party who gained access to your information and may have taken a copy. We immediately commenced an investigation.
+
+Information that may have been collected
+
+- Full name
+- Phone number
+- Email address
+- Postal address
+- Order details
+
+What is not affected
+
+At this stage, we can confirm that payment details and passwords were not involved. Our retail stores and online sales are unaffected and continue to operate as normal.

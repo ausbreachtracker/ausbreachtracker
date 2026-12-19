@@ -1,0 +1,16 @@
+{
+  "organisation": "kikki.K",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-18",
+  "occurred": "2026-12-10",
+  "occurred_is": "found",
+  "sources": [
+    "https://thenightly.com.au/australia/listed-every-aussie-company-targeted-by-hacks-c-23282109",
+    "https://www.smartcompany.com.au/information-technology/yotpo-breach-exposes-customer-data-for-rip-curl-purebaby-antler-and-more/",
+    "https://www.abc.net.au/news/2026-12-17/yotpo-data-breach-hits-major-retailers-kathmandu-ripcurl/107511614"
+  ],
+  "data_exposed": [],
+  "third_party": "Yotpo",
+  "summary": "kikki.K notified customers that it was affected by the breach at Yotpo, a provider of product reviews and loyalty programs for online stores, according to The Nightly's list. The list says kikki.K had not confirmed which details were involved."
+}

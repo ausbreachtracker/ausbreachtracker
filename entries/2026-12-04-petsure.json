@@ -1,0 +1,20 @@
+{
+  "organisation": "PetSure",
+  "parent": "",
+  "sector": "finance",
+  "disclosed": "2026-12-04",
+  "occurred": "2026-12-02",
+  "occurred_is": "found",
+  "sources": [
+    "https://petsure.com.au/petsure-cyber-incident/",
+    "https://www.abc.net.au/news/2026-12-05/woolworths-warns-of-scam-attacks-after-customers-data-leaked/107465300"
+  ],
+  "data_exposed": [
+    "names",
+    "home addresses",
+    "email addresses",
+    "phone numbers"
+  ],
+  "third_party": "",
+  "summary": "PetSure, a pet insurance administrator, said it identified on 2 December unauthorised access to cloud storage behind its Customer Service Portal, where customers send veterinary documents. Most affected documents held names and contact details. It said a limited number of customers were affected."
+}

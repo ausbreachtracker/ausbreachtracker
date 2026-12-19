@@ -1,0 +1,23 @@
+[Part of the notice that Moorup Technology sent to customers, copied from a screenshot that a recipient shared publicly. Only this part was in the copy.]
+
+We provide important information regarding a cyber incident experienced by Moorup Technology Pty Ltd (Moorup).
+
+Recently, Moorup identified unauthorised access to its IT environment (Incident). Based on our investigations, we are disappointed to have identified that some of your personal information may have been involved in the Incident.
+
+Actions we have taken
+
+Upon becoming aware of the Incident, we took immediate steps to contain it and commence forensic investigations with the assistance of forensic experts and cyber security advisors.
+
+Moorup has reported the Incident to the Office of the Australian Information Commissioner, the Australian Cyber Security Centre and Victorian Police.
+
+In addition, we have implemented, and continue to implement, internal measures to reduce the risk of a similar incident from reoccurring. This includes reviewing and enhancing our cybersecurity posture and data retention policies and procedures.
+
+Information Accessed
+
+We are informing you of your personal information that may have been subject to unauthorised access and outline steps you can take to minimise any potential harm.
+
+Based on our investigations, the following personal information supplied to us in association with your transaction(s) may have been impacted:
+
+- Full name;
+- Contact information, being phone number, residential address or email address; and
+- Identity information, being your driver licence number only.

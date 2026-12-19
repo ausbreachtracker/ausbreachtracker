@@ -1,0 +1,21 @@
+{
+  "organisation": "Australia Post",
+  "parent": "",
+  "sector": "government",
+  "disclosed": "2026-12-08",
+  "occurred": "2026-12-04",
+  "occurred_is": "found",
+  "sources": [
+    "https://auspost.com.au/disruptions-and-updates/domestic-service-updates/cyber-security-incident"
+  ],
+  "data_exposed": [
+    "names",
+    "home addresses",
+    "email addresses",
+    "phone numbers",
+    "dates of birth",
+    "employment records"
+  ],
+  "third_party": "",
+  "summary": "Australia Post said it identified unauthorised access to customer and team member data on 4 December. For customers it involved names, addresses and email addresses. For current and former team members it also involved phone numbers, dates of birth and, in some cases, employment details."
+}

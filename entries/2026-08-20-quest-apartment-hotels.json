@@ -1,0 +1,23 @@
+{
+  "organisation": "Quest Apartment Hotels",
+  "parent": "",
+  "sector": "hospitality",
+  "disclosed": "2026-08-20",
+  "occurred": "2026-08-17",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.cyberdaily.au/security/14070-faulty-towers-quest-hotel-chain-discloses-third-party-customer-data-breach",
+    "https://www.smartcompany.com.au/information-technology/biggest-australian-business-data-breaches-of-2026/"
+  ],
+  "data_exposed": [
+    "names",
+    "home addresses",
+    "email addresses",
+    "phone numbers",
+    "dates of birth",
+    "identity documents",
+    "financial details"
+  ],
+  "third_party": "",
+  "summary": "Quest said that on 17 August it found unauthorised access to a database, through a weakness at a third-party provider. SmartCompany later reported that 1.9 million customers were affected, mostly names and contact details, with some passport, licence and credit card numbers."
+}

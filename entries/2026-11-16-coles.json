@@ -1,0 +1,15 @@
+{
+  "organisation": "Coles",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-11-16",
+  "occurred": "2026-11-13",
+  "occurred_is": "about",
+  "sources": [
+    "https://www.abc.net.au/news/2026-12-18/coles-supermarket-ai-cyber-attack-bigger-than-reported/107512394",
+    "https://www.abc.net.au/news/2026-11-16/coles-investigates-cybersecurity-breach-but-little-detail/107390824"
+  ],
+  "data_exposed": [],
+  "third_party": "",
+  "summary": "Coles told the stock exchange on 16 November it was investigating a cybersecurity incident and had found no evidence that customer, team or supplier data was compromised. The ABC later reported the attack began late on 13 November, took three supermarkets offline and disrupted distribution centres."
+}

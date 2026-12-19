@@ -1,0 +1,18 @@
+{
+  "organisation": "Regis Healthcare",
+  "parent": "",
+  "sector": "health",
+  "disclosed": "2026-12-04",
+  "occurred": "2026-12-01",
+  "occurred_is": "",
+  "sources": [
+    "https://www.regis.com.au/newsroom-important-message-about-a-cyber-security-incident-affecting-regis-healthcare/",
+    "https://www.cyberdaily.au/security/14553-exclusive-estia-health-regis-healthcare-investigating-data-breaches-as-cyber-extortionist-lists-8-aussie-healthcare-providers"
+  ],
+  "data_exposed": [
+    "employment records",
+    "other"
+  ],
+  "third_party": "",
+  "summary": "Regis Healthcare told the ASX on 4 December of a cyber security incident that Cyber Daily reported took place on 1 December. Regis said some limited employee, resident and visitor data was affected, and that it had found no impact on resident clinical information, identity documents or bank details."
+}

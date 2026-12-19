@@ -1,0 +1,23 @@
+{
+  "organisation": "Kinatico",
+  "parent": "",
+  "sector": "technology",
+  "disclosed": "2026-11-27",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://kalkine.com.au/news/announcements/kinatico-discloses-cyber-incident-affecting-cited-platform-personal-details-of-320-individuals-accessed"
+  ],
+  "data_exposed": [
+    "names",
+    "dates of birth",
+    "home addresses",
+    "identity documents",
+    "email addresses",
+    "phone numbers",
+    "employment records",
+    "other"
+  ],
+  "third_party": "",
+  "summary": "Kinatico told the ASX that personal details of 320 people were accessed through its legacy Cited platform. For 32 of them this included date of birth, address and employer, and for 19 of those a passport or driver licence number. Kinatico took Cited offline and said it would contact those affected."
+}

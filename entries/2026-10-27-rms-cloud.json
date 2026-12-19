@@ -1,0 +1,17 @@
+{
+  "organisation": "RMS Cloud",
+  "parent": "",
+  "sector": "technology",
+  "disclosed": "2026-10-27",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.abc.net.au/news/2026-10-27/rms-holiday-booking-software-hacked/107315194"
+  ],
+  "data_exposed": [
+    "names",
+    "other"
+  ],
+  "third_party": "",
+  "summary": "RMS Cloud, a booking software provider for hotels and holiday parks, said it was investigating a breach after guests received scam messages by WhatsApp, text and email that used genuine booking details. RMS said no payment card information was exposed."
+}

@@ -1,0 +1,16 @@
+{
+  "organisation": "Quiksilver and Roxy",
+  "parent": "Authentic Brands Group",
+  "sector": "retail",
+  "disclosed": "2026-12-16",
+  "occurred": "2026-12-10",
+  "occurred_is": "found",
+  "sources": [
+    "https://thenightly.com.au/australia/listed-every-aussie-company-targeted-by-hacks-c-23282109",
+    "https://eftm.com/2026/12/kmart-cyber-breach-yotpo-285255",
+    "https://www.abc.net.au/news/2026-12-17/yotpo-data-breach-hits-major-retailers-kathmandu-ripcurl/107511614"
+  ],
+  "data_exposed": [],
+  "third_party": "Yotpo",
+  "summary": "Customers of Quiksilver and Roxy reported receiving breach notices linked to the Yotpo breach, according to The Nightly's list, which says both brands are part of Authentic Brands Group. The exposed information has not been stated."
+}

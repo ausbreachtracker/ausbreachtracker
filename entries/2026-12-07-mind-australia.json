@@ -1,0 +1,15 @@
+{
+  "organisation": "Mind Australia",
+  "parent": "",
+  "sector": "health",
+  "disclosed": "2026-12-07",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://thenightly.com.au/australia/listed-every-aussie-company-targeted-by-hacks-c-23282109",
+    "https://www.smartcompany.com.au/information-technology/live-update-cybersecurity-incidents-and-breaches-december-15/"
+  ],
+  "data_exposed": [],
+  "third_party": "",
+  "summary": "Mind Australia, a community mental health provider, confirmed unauthorised access to its system after claims were made online by a third party. It said it was working with specialists to establish the extent, and would contact anyone whose personal information was found to be compromised."
+}

@@ -1,0 +1,23 @@
+{
+  "organisation": "Flight Centre Travel Group",
+  "parent": "",
+  "sector": "hospitality",
+  "disclosed": "2026-11-26",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://announcements.asx.com.au/asxpdf/20261126/pdf/07731r59zrz6zd.pdf",
+    "https://www.smartcompany.com.au/information-technology/biggest-australian-business-data-breaches-of-2026/"
+  ],
+  "data_exposed": [
+    "names",
+    "identity documents",
+    "email addresses",
+    "phone numbers",
+    "dates of birth",
+    "health information",
+    "other"
+  ],
+  "third_party": "",
+  "summary": "Flight Centre told the ASX it was investigating unusual activity in a third-party accommodation booking system used by some of its leisure brands. Most records held names and basic travel details. A very small share may include passport details, contact details, dates of birth or health information."
+}

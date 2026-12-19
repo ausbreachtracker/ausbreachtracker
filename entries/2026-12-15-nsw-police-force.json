@@ -1,0 +1,16 @@
+{
+  "organisation": "NSW Police Force",
+  "parent": "",
+  "sector": "government",
+  "disclosed": "2026-12-15",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.smh.com.au/national/nsw/nsw-police-shut-down-sex-assault-firearm-portals-amid-cyberattacks-20261216-p61mv5.html",
+    "https://www.abc.net.au/news/2026-12-15/nsw-tafe-cyber-security-saga-unauthorised-information-accessed/107503112",
+    "https://thenightly.com.au/australia/listed-every-aussie-company-targeted-by-hacks-c-23282109"
+  ],
+  "data_exposed": [],
+  "third_party": "",
+  "summary": "Data from a NSW Police website was accessed after a third-party service provider was breached, the ABC reported. The Cybercrime Squad was alerted on 13 December. Initial investigations indicate the details accessed relate to insurance matters."
+}

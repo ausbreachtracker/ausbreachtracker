@@ -1,0 +1,22 @@
+{
+  "organisation": "Bunnings",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-10",
+  "occurred": "2026-12-09",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.bunnings.com.au/data-breach",
+    "https://www.bunnings.com.au/media-centre/media-releases/2026/notice-regarding-bunnings-data-breach",
+    "https://www.stuff.co.nz/nz-news/361069707/bunnings-hit-cyber-attack-70000-customers-and-suppliers-affected"
+  ],
+  "data_exposed": [
+    "names",
+    "home addresses",
+    "email addresses",
+    "phone numbers",
+    "order history"
+  ],
+  "third_party": "",
+  "summary": "Bunnings said it found unauthorised access on 9 December to records of about 70,000 customers and suppliers, through a flaw in website and app accounts. Names, contact and order details were involved. It later found further access to customer data on its e-commerce platforms, from the same cause."
+}

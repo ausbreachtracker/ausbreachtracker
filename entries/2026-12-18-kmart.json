@@ -1,0 +1,20 @@
+{
+  "organisation": "Kmart",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-18",
+  "occurred": "2026-12-10",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.abc.net.au/news/2026-12-19/kmart-yotpo-data-breach/107519640",
+    "https://eftm.com/2026/12/kmart-cyber-breach-yotpo-285255",
+    "https://www.abc.net.au/news/2026-12-17/yotpo-data-breach-hits-major-retailers-kathmandu-ripcurl/107511614"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "order history"
+  ],
+  "third_party": "Yotpo",
+  "summary": "Kmart told customers their details were accessed in the breach at Yotpo, which runs its product reviews. Kmart said names, email addresses, order numbers and products purchased were involved, and that phone numbers, addresses, passwords and payment details were not."
+}

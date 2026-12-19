@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Breach Tracker</title>
+<meta name="description" content="A crowdsourced tracker of Australian data breaches, newest first.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/overpass-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#feed">Skip to the list</a>
+<div class="layout">
+
+  <nav class="sidenav" id="sidenav" aria-label="Menu">
+    <div class="sidenav__head">
+      <span class="sidenav__title">Menu</span>
+      <button type="button" class="sidenav__close" id="sidenav-close">Close</button>
+    </div>
+    <ul class="sidenav__list">
+      <li><a href="#top" data-menu="top">Top of page</a></li>
+      <li><a href="#finder" data-menu="finder">Search and filter</a></li>
+    </ul>
+    <ul class="sidenav__list sidenav__list--links" id="links-side"></ul>
+  </nav>
+
+  <div class="page" id="page">
+
+    <header class="masthead" id="top">
+      <h1 id="site-title" tabindex="-1">Breach Tracker</h1>
+      <p id="site-tagline" class="masthead__tagline"></p>
+      <p id="site-counts" class="masthead__counts"></p>
+      <nav class="toplinks" id="links-top" aria-label="Contribute"></nav>
+    </header>
+
+    <details class="finder" id="finder">
+      <summary>Search and filter</summary>
+      <form class="finder__form" id="finder-form" role="search" aria-label="Search and filter reports">
+        <label class="field">
+          <span class="field__label">Organisation</span>
+          <input id="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+        </label>
+        <div class="finder__dates">
+          <label class="field">
+            <span class="field__label">Date from</span>
+            <input id="from" type="date" placeholder="yyyy-mm-dd">
+          </label>
+          <label class="field">
+            <span class="field__label">Date to</span>
+            <input id="to" type="date" placeholder="yyyy-mm-dd">
+          </label>
+        </div>
+        <label class="field">
+          <span class="field__label">Sector</span>
+          <select id="sector"><option value="">All sectors</option></select>
+        </label>
+        <div class="finder__pair">
+          <label class="field">
+            <span class="field__label">Status</span>
+            <select id="status">
+              <option value="">All reports</option>
+              <option value="unverified">Unverified only</option>
+              <option value="verified">Verified only</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field__label">Order</span>
+            <select id="sort">
+              <option value="newest">Newest first</option>
+              <option value="az">A to Z</option>
+            </select>
+          </label>
+        </div>
+      </form>
+    </details>
+
+    <p class="result" id="result" aria-live="polite" hidden>
+      <span id="result-text"></span>
+      <button type="button" id="clear" class="result__clear">Clear search and filters</button>
+    </p>
+
+    <main id="feed" tabindex="-1">
+      <p class="notice" id="loading">Loading the list.</p>
+    </main>
+    <noscript><p class="notice">This page needs JavaScript switched on to show the list.</p></noscript>
+
+    <footer class="footer">
+      <p>Each report repeats what the linked source says. Open the source to read the details.</p>
+      <p>A crowdsourced tracker run by one volunteer, with AI oversight and curation. These pages set no cookies and use no trackers.</p>
+      <p class="footer__links" id="links-bottom"></p>
+      <p class="footer__links">
+        <a id="mistake-link" hidden>Report a mistake</a>
+      </p>
+      <p id="updated" class="footer__updated"></p>
+    </footer>
+
+  </div>
+</div>
+
+<button type="button" class="sidetab" id="sidetab" aria-controls="sidenav" aria-expanded="false">Menu</button>
+<div class="scrim" id="scrim" hidden></div>
+</body>
+</html>

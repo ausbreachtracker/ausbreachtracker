@@ -1,0 +1,20 @@
+{
+  "organisation": "Scanlan Theodore",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-07",
+  "occurred": "2026-10-30",
+  "occurred_is": "about",
+  "sources": [
+    "https://www.scanlantheodore.com/au/customer-statement"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers",
+    "home addresses",
+    "order history"
+  ],
+  "third_party": "Triple Whale",
+  "summary": "Scanlan Theodore said an unauthorised party copied records of its Australian online store customers from Triple Whale, a US data analytics provider, on or about 30 October. Names and email addresses were involved and, for some, phone numbers, mailing addresses, total spend and order counts."
+}

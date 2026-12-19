@@ -1,0 +1,20 @@
+{
+  "organisation": "Who Gives A Crap",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-11-07",
+  "occurred": "2026-10-30",
+  "occurred_is": "",
+  "sources": [
+    "https://www.abc.net.au/news/2026-11-08/who-gives-a-crap-hack/107359858"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers",
+    "home addresses",
+    "order history"
+  ],
+  "third_party": "",
+  "summary": "Who Gives A Crap said an unauthorised party accessed customer data held by a US marketing software provider from 30 October. Names, email addresses, phone numbers, mailing addresses and total amount spent were involved. It said payment details and passwords were not."
+}
