@@ -514,12 +514,41 @@
     });
   }
 
+  // Dark and light. The page starts in whichever the device is set to (the
+  // style sheet does that by itself). The button in the menu switches it for
+  // this visit only: nothing is saved in the browser, so the next visit starts
+  // from the device's setting again.
+  function setUpTheme() {
+    var root = document.documentElement;
+    var button = document.getElementById("theme-button");
+    var device = window.matchMedia("(prefers-color-scheme: dark)");
+
+    function isDark() {
+      var chosen = root.getAttribute("data-theme");
+      return chosen ? chosen === "dark" : device.matches;
+    }
+
+    function label() {
+      button.textContent = isDark() ? "Switch to light mode" : "Switch to dark mode";
+    }
+
+    button.addEventListener("click", function () {
+      root.setAttribute("data-theme", isDark() ? "light" : "dark");
+      label();
+    });
+    // The device itself can change mode while the page is open.
+    if (device.addEventListener) { device.addEventListener("change", label); } else { device.addListener(label); }
+    label();
+    document.getElementById("theme-row").hidden = false;
+  }
+
   function start(data) {
     if (!data || !Array.isArray(data.entries)) { throw new Error("unexpected data"); }
     state.data = data;
     setUpPage();
     setUpControls();
     setUpMenu();
+    setUpTheme();
     draw();
   }
 
