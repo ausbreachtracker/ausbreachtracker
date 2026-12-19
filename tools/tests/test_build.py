@@ -1,10 +1,37 @@
 import json
+import os
 import shutil
+import subprocess
+import tempfile
 import unittest
+from pathlib import Path
 
 from tracker import build, sitecheck
 
 from .helpers import GOOD_ID, NOW, FakeChecker, good_entry, make_root, write_entry
+
+GIT_ENV = {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.com",
+           "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.com",
+           "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_SYSTEM": "/dev/null",
+           "PATH": os.environ["PATH"]}
+
+
+def commit_all(root, subject, when, init=False):
+    """Commit everything in a throwaway tracker, dated as given."""
+    env = dict(GIT_ENV, GIT_AUTHOR_DATE=when, GIT_COMMITTER_DATE=when)
+    commands = ([["git", "init", "-q", "-b", "main"]] if init else []) + [
+        ["git", "add", "-A"], ["git", "commit", "-q", "--allow-empty", "-m", subject]]
+    for command in commands:
+        subprocess.run(command, cwd=root, env=env, check=True, capture_output=True)
+
+
+def shallow_copy(case):
+    """A copy of the test's tracker that holds only its newest commit."""
+    copy = Path(tempfile.mkdtemp(prefix="tracker-shallow-")) / "copy"
+    case.addCleanup(shutil.rmtree, copy.parent, True)
+    subprocess.run(["git", "clone", "-q", "--depth", "1", case.root.as_uri(), str(copy)],
+                   env=GIT_ENV, check=True, capture_output=True)
+    return copy
 
 
 class BuildFixture(unittest.TestCase):
@@ -143,6 +170,30 @@ class BuildCase(BuildFixture):
                        check=True, capture_output=True)
         _, data = self.build(branch=None)
         self.assertEqual(data["site"]["branch"], "")
+
+    def test_added_times_come_from_history_and_are_left_off_when_it_is_partial(self):
+        other_id = "2026-12-16-other-co"
+        other = good_entry(organisation="Other Co", disclosed="2026-12-16",
+                           sources=["https://www.abc.net.au/news/2026-12-16/other-co-breach/2"])
+        first, second = "2026-12-16T01:00:00+00:00", "2026-12-17T02:30:00+00:00"
+        commit_all(self.root, "start", first, init=True)
+        write_entry(self.root, other_id, other)
+        commit_all(self.root, "one report", first)
+        write_entry(self.root, GOOD_ID, good_entry())
+        commit_all(self.root, "another report", second)
+
+        self.assertFalse(build.history_is_partial(self.root))
+        _, data = self.build()
+        self.assertEqual({entry["id"]: entry["added"] for entry in data["entries"]},
+                         {other_id: first, GOOD_ID: second})
+
+        # A copy holding only the newest commit: git would call both files new in it.
+        copy = shallow_copy(self)
+        self.assertTrue(build.history_is_partial(copy))
+        self.assertEqual(build.added_times(copy), {})
+        build.build(copy, copy / "_site", "owner/tracker", NOW, branch="main", checker=self.checker)
+        data = json.loads((copy / "_site" / "data.json").read_text(encoding="utf-8"))
+        self.assertEqual([entry["added"] for entry in data["entries"]], ["", ""])
 
     def test_links_to_other_files_are_never_published(self):
         import os
@@ -430,6 +481,17 @@ class CommandLine(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn(f"- NOTICE LEFT OUT `notices/{GOOD_ID}.txt`: The notice contains an @ sign.",
                       printed)
+
+    def test_report_says_when_added_times_are_left_off(self):
+        write_entry(self.root, GOOD_ID, good_entry())
+        commit_all(self.root, "start", "2026-12-17T02:30:00+00:00", init=True)
+        code, printed = self.run_main(FakeChecker())
+        self.assertEqual(code, 0)
+        self.assertNotIn("only part of its history", printed)
+        self.root = shallow_copy(self)
+        code, printed = self.run_main(FakeChecker())
+        self.assertEqual(code, 0)
+        self.assertIn('"Added" times are left off the page', printed)
 
     def test_service_not_working_ends_with_an_error_and_writes_nothing(self):
         checker = FakeChecker()
