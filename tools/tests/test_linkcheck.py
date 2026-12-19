@@ -154,6 +154,53 @@ class SourcePages(unittest.TestCase):
         findings, _ = self.run_check({URL: good}, third_party="Rude Words Ltd")
         self.assertIn("third party", messages(findings))
 
+    def test_parent_and_third_party_far_from_the_organisation_do_not_count(self):
+        # The names are on the page, but only in a list of other stories.
+        far = page("Sample Widgets data breach",
+                   "<p>Sample Widgets was breached.</p><p>" + "Nothing relevant here. " * 40
+                   + "</p><aside>Other stories: Big Holdings opens a new office. "
+                     "Formco wins an award.</aside>")
+        findings, _ = self.run_check({URL: far}, parent="Big Holdings")
+        self.assertIn("parent company", messages(findings))
+        self.assertIn("close to the organisation", messages(findings))
+        findings, _ = self.run_check({URL: far}, third_party="Formco")
+        self.assertIn("third party", messages(findings))
+        self.assertEqual(self.run_check({URL: far})[0], [])
+
+    def test_parent_in_the_title_counts_only_beside_the_organisation(self):
+        both = page("Sample Widgets owner Big Holdings confirms data breach",
+                    "<p>Customer records were stolen.</p>")
+        findings, _ = self.run_check({URL: both}, parent="Big Holdings")
+        self.assertEqual(findings, [])
+        # A page about something else, with the breach only in a list of other stories.
+        alone = page("Big Holdings wins an award",
+                     "<p>" + "Nothing relevant here. " * 40 + "</p>"
+                     "<aside>Other stories: Sample Widgets data breach.</aside>")
+        self.assertEqual(self.run_check({URL: alone})[0], [])
+        findings, _ = self.run_check({URL: alone}, parent="Big Holdings")
+        self.assertIn("parent company", messages(findings))
+
+    def test_parent_close_to_the_organisation_on_one_page_is_enough(self):
+        second = "https://www.itnews.com.au/news/sample-widgets-1"
+        pages = {
+            URL: page("Sample Widgets data breach", "<p>Sample Widgets was breached.</p>"),
+            second: page("Retail group hacked",
+                         "<p>Sample Widgets, part of Big Holdings, was hacked.</p>"),
+        }
+        findings, _ = self.run_check(pages, sources=[URL, second], parent="Big Holdings")
+        self.assertEqual(findings, [])
+
+    def test_closeness_is_judged_on_whole_names(self):
+        near = linkcheck.named_with_organisation
+        self.assertTrue(near("", "sample widgets is owned by big holdings",
+                             "big holdings", "sample widgets"))
+        self.assertFalse(near("", "sample widgetsmiths is owned by big holdings",
+                              "big holdings", "sample widgets"))
+        self.assertFalse(near("", "sample widgets is owned by big holdingsworth",
+                              "big holdings", "sample widgets"))
+        self.assertFalse(near("big holdings", "big holdings", "big holdings", ""))
+        self.assertFalse(near("sample widgets", "sample widgets", "", "sample widgets"))
+
     def test_every_source_is_checked(self):
         second = "https://www.itnews.com.au/news/sample-widgets-1"
         pages = {

@@ -110,6 +110,16 @@ def load_blocked(root: Path) -> set[str]:
     return {item.lstrip("@").lower() for item in read_list(root / "config" / "blocked-users.txt")}
 
 
+def load_crude(root: Path) -> list[str]:
+    """The crude-words list, each line reduced the same way names are for matching."""
+    words = []
+    for item in read_list(root / "config" / "crude-words.txt"):
+        item = normalise(item)
+        if item and item not in words:
+            words.append(item)
+    return words
+
+
 def load_verified(root: Path) -> list[str]:
     return [item for item in read_list(root / "verified.txt") if ENTRY_ID_RE.match(item)]
 
@@ -458,6 +468,29 @@ def check_data_listed(entry: dict) -> list[Finding]:
         "The entry does not say what kind of data was exposed, so a person needs to "
         "check that it reports a hack or a data leak, and not an outage alone."
     )]
+
+
+def check_crude_words(entry: dict, crude: list[str]) -> list[Finding]:
+    """What automatic acceptance needs from the names.
+
+    A name the robot accepts goes on the page before a person has seen it. So
+    an entry waits for a person when its organisation, parent company or third
+    party contains a word or phrase from `config/crude-words.txt`. Only whole
+    words count: a listed word inside a longer word does not hold a name.
+    `crude` is the list as `load_crude` returns it. The message does not
+    repeat the word.
+    """
+    for key in ("organisation", "parent", "third_party"):
+        value = entry.get(key)
+        if not value:
+            continue
+        text = f" {normalise(value)} "
+        if any(f" {word} " in text for word in crude):
+            return [review(
+                "A name in the entry contains a word on the tracker's crude-words list, "
+                "so a person needs to check it."
+            )]
+    return []
 
 
 def find_duplicates(entry: dict, entry_id: str, existing: dict[str, dict],

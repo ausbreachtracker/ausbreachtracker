@@ -1,10 +1,11 @@
 import json
+import shutil
 import unittest
 from datetime import datetime, timezone
 
 from tracker import validate
 
-from .helpers import GOOD_ID, NOW, REPO_ROOT, good_entry
+from .helpers import GOOD_ID, NOW, REPO_ROOT, good_entry, make_root
 
 SETTINGS = validate.load_settings(REPO_ROOT)
 TRUSTED = validate.load_trusted(REPO_ROOT)
@@ -177,6 +178,35 @@ class Links(unittest.TestCase):
             self.assertEqual([finding.kind for finding in findings], [validate.REVIEW])
         self.assertEqual(validate.check_data_listed(good_entry()), [])
         self.assertEqual(validate.check_data_listed(good_entry(data_exposed=["other"])), [])
+
+    def test_name_with_a_listed_word_needs_review(self):
+        # Made-up words stand in for the real list.
+        crude = ["zorp", "blarg fnord"]
+        held = (good_entry(organisation="Zorp Widgets"), good_entry(parent="The ZORP Group"),
+                good_entry(third_party="Blarg-Fnord Ltd"), good_entry(organisation="Zörp's"))
+        for entry in held:
+            entry_id = validate.expected_id(entry)
+            self.assertEqual(validate.check_entry(entry, entry_id, SETTINGS, NOW), [])
+            findings = validate.check_crude_words(entry, crude)
+            self.assertEqual([finding.kind for finding in findings], [validate.REVIEW])
+            self.assertNotIn("zorp", messages(findings).lower())
+            self.assertNotIn("blarg", messages(findings).lower())
+        passed = (good_entry(), good_entry(organisation="Zorpington Widgets"),
+                  good_entry(parent="Blarg Holdings"), good_entry(third_party="Fnord Blarg"),
+                  good_entry(summary="Zorp was here."))
+        for entry in passed:
+            self.assertEqual(validate.check_crude_words(entry, crude), [])
+        self.assertEqual(validate.check_crude_words(good_entry(organisation="Zorp"), []), [])
+
+    def test_crude_list_is_read_in_matching_form(self):
+        root = make_root()
+        self.addCleanup(shutil.rmtree, root, True)
+        listed = root / "config" / "crude-words.txt"
+        listed.write_text("# a note\nZorp\n\nzorp  # again\nBlarg-Fnord\n!!!\n", encoding="utf-8")
+        self.assertEqual(validate.load_crude(root), ["zorp", "blarg fnord"])
+        listed.unlink()
+        self.assertEqual(validate.load_crude(root), [])
+        self.assertTrue(validate.load_crude(REPO_ROOT), "the repository's own list has words in it")
 
     def test_search_pages_and_question_mark_links_need_review(self):
         def kinds(link):
