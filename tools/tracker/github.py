@@ -143,6 +143,13 @@ class GitHub:
             raise GitHubError("unexpected username")
         return self.api(f"users/{login}")
 
+    def issue(self, number: int) -> dict:
+        return self.api(f"repos/{self.repo}/issues/{int(number)}")
+
+    def close_issue(self, number: int) -> None:
+        self.api(f"repos/{self.repo}/issues/{int(number)}", "PATCH",
+                 {"state": "closed", "state_reason": "not_planned"})
+
     def list_issues_by(self, login: str, since: datetime) -> list[dict]:
         """Issues (not pull requests) a login opened, among those touched since a moment.
 

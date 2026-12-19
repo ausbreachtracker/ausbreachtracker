@@ -206,7 +206,14 @@ class FakeGitHub:
         self.issues = []       # what list_issues_by returns
         self.branches = set()
         self.pulls = {}        # branch -> pull requests GitHub knows for it
+        self.issue_states = {} # number -> "open" or "closed"
         self.next_pull = 40
+
+    def issue(self, number):
+        return {"number": number, "state": self.issue_states.get(number, "open")}
+
+    def close_issue(self, number):
+        self.actions.append(("close_issue", number))
 
     def repo_info(self):
         return {"default_branch": "main"}
@@ -383,3 +390,54 @@ class ActingOnAReport(unittest.TestCase):
                 intake.report_from_environment(broken)
         self.assertEqual(intake.report_from_environment({"ISSUE_NUMBER": "3", "ISSUE_AUTHOR": "bob"}),
                          intake.Report(3, "bob", "", ""))
+
+
+class ClosingAReport(unittest.TestCase):
+    """A form-made pull request closed without merging closes its issue."""
+
+    def setUp(self):
+        self.gh = FakeGitHub()
+
+    def closed_pull(self, **changes):
+        env = {"PR_NUMBER": "40", "PR_MERGED": "false", "PR_AUTHOR": "github-actions[bot]",
+               "PR_AUTHOR_TYPE": "Bot", "PR_HEAD_REF": "form/issue-12",
+               "PR_HEAD_REPO": "owner/tracker",
+               "PR_BODY": sweep.INTAKE_MARKER.format(submitter="alice", issue=12) + "\n\nCloses #12"}
+        env.update(changes)
+        return intake.closed_pull_from_environment(env)
+
+    def test_closing_a_form_pull_request_closes_the_issue_with_a_note(self):
+        pull, merged = self.closed_pull()
+        self.assertEqual(intake.close_report(pull, merged, self.gh), "closed issue #12")
+        self.assertEqual(self.gh.actions, [
+            ("comment", 12, intake.CLOSED_NOTE.format(number=40)),
+            ("close_issue", 12),
+        ])
+
+    def test_a_merged_one_is_left_to_github(self):
+        pull, merged = self.closed_pull(PR_MERGED="true")
+        self.assertIn("merged", intake.close_report(pull, merged, self.gh))
+        self.assertEqual(self.gh.actions, [])
+
+    def test_an_issue_already_closed_is_left_alone(self):
+        self.gh.issue_states[12] = "closed"
+        pull, merged = self.closed_pull()
+        self.assertIn("already closed", intake.close_report(pull, merged, self.gh))
+        self.assertEqual(self.gh.actions, [])
+
+    def test_other_pull_requests_are_left_alone(self):
+        for changes in ({"PR_AUTHOR": "alice", "PR_AUTHOR_TYPE": "User"},
+                        {"PR_HEAD_REF": "change-40"},
+                        {"PR_HEAD_REPO": "someone/tracker"},
+                        {"PR_BODY": "no marker here"},
+                        {"PR_BODY": sweep.INTAKE_MARKER.format(submitter="alice", issue=13)}):
+            pull, merged = self.closed_pull(**changes)
+            self.assertIn("left alone", intake.close_report(pull, merged, self.gh), changes)
+        self.assertEqual(self.gh.actions, [])
+
+    def test_environment_is_checked(self):
+        with self.assertRaises(ValueError):
+            self.closed_pull(PR_NUMBER="forty")
+        pull, merged = intake.closed_pull_from_environment({"PR_NUMBER": "40"})
+        self.assertEqual((pull["number"], merged), (40, False))
+        self.assertIn("left alone", intake.close_report(pull, merged, self.gh))
