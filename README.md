@@ -9,6 +9,8 @@ This tracker is currently run and maintained by a single volunteer, with AI over
 
 Reports are crowdsourced. Anyone can send one in, and every report must link to a public page that reports the breach. A report is marked UNVERIFIED until a person has checked it against its source, and VERIFIED once they have.
 
+For now, sending in a report needs a GitHub account, which is free to create. A simple form on this website, with no account needed, is planned soon.
+
 ## Your privacy
 
 - The tracker's pages set no cookies and store nothing in your browser.
