@@ -1,0 +1,23 @@
+{
+  "organisation": "Workforce Health Assessors",
+  "parent": "",
+  "sector": "health",
+  "disclosed": "2026-12-15",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://theregisterau.substack.com/p/breaking-workplace-health-checker",
+    "https://www.yourlifechoices.com.au/health/medicare-details-exposed-in-another-australian-cyberattack/"
+  ],
+  "data_exposed": [
+    "names",
+    "dates of birth",
+    "home addresses",
+    "email addresses",
+    "health information",
+    "identity documents",
+    "other"
+  ],
+  "third_party": "Metabase",
+  "summary": "Workforce Health Assessors said an attacker used a flaw in Metabase, an analytics tool, to copy data. Health check results and personal details were taken, and for some people Medicare, passport or licence numbers and signatures. It reported the breach to privacy regulators."
+}

@@ -1,0 +1,19 @@
+{
+  "organisation": "Bondi Sands",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-15",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://bondisands.com.au/pages/bazaarvoice-data-breach"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "order history",
+    "other"
+  ],
+  "third_party": "Bazaarvoice",
+  "summary": "Bondi Sands said a breach at Bazaarvoice, which runs its ratings and reviews, exposed customer names, email addresses, order numbers, order values and a shortened IP address. It said no payment details, passwords or postal addresses were involved."
+}
