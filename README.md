@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/logo.png" width="160" height="160" alt="Logo: a shield with a castle battlement along the top, cracked in two">
+  <img src="docs/logo.png" width="160" height="160" alt="Logo: a shield with a castle battlement along the top, cracked in two, with a seven-pointed star">
 </p>
 
 <h1 align="center">Australian Breach Tracker</h1>
