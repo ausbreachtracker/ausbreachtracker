@@ -1,0 +1,17 @@
+{
+  "organisation": "Corrective Services NSW",
+  "parent": "",
+  "sector": "government",
+  "disclosed": "2026-12-16",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.nsw.gov.au/ministerial-releases/corrective-services-nsw-cyber-security-update",
+    "https://www.cyberdaily.au/security/14608-corrective-services-nsw-visitor-system-impacted-by-data-breach-major-incident-declared"
+  ],
+  "data_exposed": [
+    "other"
+  ],
+  "third_party": "",
+  "summary": "The NSW Government said its Just Connect system, used to book prison visits and appointments, was accessed without authorisation. About 550,000 records about current and former offenders may have been compromised. It said no visitor, victim or staff information was involved."
+}

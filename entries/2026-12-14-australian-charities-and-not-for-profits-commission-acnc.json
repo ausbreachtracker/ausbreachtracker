@@ -1,0 +1,18 @@
+{
+  "organisation": "Australian Charities and Not-for-profits Commission (ACNC)",
+  "parent": "",
+  "sector": "government",
+  "disclosed": "2026-12-14",
+  "occurred": "2026-12-02",
+  "occurred_is": "",
+  "sources": [
+    "https://www.acnc.gov.au/media/news/unauthorised-access-names-and-email-addresses-352-acnc-charity-portal-records",
+    "https://www.smartcompany.com.au/information-technology/live-update-cybersecurity-incidents-and-breaches-december-15/"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses"
+  ],
+  "third_party": "",
+  "summary": "The ACNC said login names and email addresses in 352 Charity Portal records were accessed through a third-party service provider between 2 and 5 December. It said no other information was accessed and it had contacted the people affected."
+}
