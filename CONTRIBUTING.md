@@ -1,7 +1,10 @@
 # Reporting a breach
 
-Anyone can add a breach to the tracker. You do it by opening a pull request that
-adds one small file to the `entries` folder.
+Anyone can add a breach to the tracker. The easiest way is the
+[report form](https://github.com/ausbreachtracker/ausbreachtracker/issues/new?template=report-a-breach.yml):
+answer its questions and the tracker makes the submission for you. This guide is
+for making it yourself, by opening a pull request that adds one small file to
+the `entries` folder. The checks below are the same either way.
 
 ## What belongs here
 
@@ -80,7 +83,10 @@ code in the text lines are not accepted.
 
 ## What happens next
 
-A robot looks at new pull requests every 15 minutes.
+A robot looks at new pull requests every 15 minutes. A report sent through the
+form becomes a pull request opened by the tracker's own robot account, and the
+rules about your account below apply to you, the person who filled in the form.
+The robot replies on your report as well as on the pull request.
 
 Your entry is **accepted automatically** when all of these are true:
 

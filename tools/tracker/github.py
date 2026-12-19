@@ -16,7 +16,7 @@ import os
 import re
 import signal
 import subprocess
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 REPO_RE = re.compile(r"^[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}\Z")
@@ -143,6 +143,21 @@ class GitHub:
             raise GitHubError("unexpected username")
         return self.api(f"users/{login}")
 
+    def list_issues_by(self, login: str, since: datetime) -> list[dict]:
+        """Issues (not pull requests) a login opened, among those touched since a moment.
+
+        One page of 100, newest first. GitHub's `since` goes by the time an
+        issue was last touched, so the caller still checks when each was opened.
+        """
+        if not LOGIN_RE.match(login):
+            raise GitHubError("unexpected username")
+        stamp = since.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        items = self.api(
+            f"repos/{self.repo}/issues?creator={login}&state=all&since={stamp}"
+            "&sort=created&direction=desc&per_page=100"
+        ) or []
+        return [item for item in items if "pull_request" not in item]
+
     def ensure_labels(self, labels: dict[str, tuple[str, str]]) -> None:
         existing = {item["name"] for item in
                     self.api(f"repos/{self.repo}/labels?per_page=100") or []}
@@ -162,6 +177,13 @@ class GitHub:
 
     def comment(self, number: int, text: str) -> None:
         self.api(f"repos/{self.repo}/issues/{int(number)}/comments", "POST", {"body": text})
+
+    def create_pull(self, title: str, head: str, base: str, body: str) -> dict:
+        for name in (head, base):
+            if not BRANCH_RE.match(name):
+                raise GitHubError("unexpected branch name")
+        return self.api(f"repos/{self.repo}/pulls", "POST",
+                        {"title": title, "head": head, "base": base, "body": body})
 
     def merge(self, number: int, sha: str, title: str, message: str) -> None:
         self.api(f"repos/{self.repo}/pulls/{int(number)}/merge", "PUT", {
@@ -191,6 +213,22 @@ class GitHub:
 
     def current_branch(self) -> str:
         return self.git("rev-parse", "--abbrev-ref", "HEAD").strip()
+
+    def branch_exists(self, branch: str) -> bool:
+        """Whether origin already has a branch of this name."""
+        if not BRANCH_RE.match(branch):
+            raise GitHubError("unexpected branch name")
+        env = dict(os.environ, GIT_TERMINAL_PROMPT="0")
+        code, _, errors = run_limited(
+            ["git", "ls-remote", "--exit-code", "--heads", "origin", f"refs/heads/{branch}"],
+            self.root, GIT_SECONDS, env=env,
+        )
+        if code == 0:
+            return True
+        if code == 2:    # ls-remote's own code for "no such branch"
+            return False
+        detail = errors.decode("utf-8", errors="replace").strip()[:300]
+        raise GitHubError(f"git ls-remote: {detail}")
 
     def fast_forward(self, base: str) -> None:
         self.update_base(base)

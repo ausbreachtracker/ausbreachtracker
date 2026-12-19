@@ -94,8 +94,10 @@ If your GitHub account is less than 24 hours old, you can still send a report, b
 ### Reporting a breach
 
 1. Find a public page that reports the breach: the organisation's own notice, or a news article.
-2. Follow the [Breach Submission Guide](CONTRIBUTING.md). You add one small file and open a pull request.
-3. A robot looks at new pull requests every 15 minutes and replies on yours.
+2. Press **Report a Breach** on the site, or open the [report form](https://github.com/ausbreachtracker/ausbreachtracker/issues/new?template=report-a-breach.yml), and fill it in. The tracker turns your answers into a submission for you.
+3. A robot checks new submissions every 15 minutes and replies on your report.
+
+If you would rather make the submission yourself, the [Breach Submission Guide](CONTRIBUTING.md) explains the file and the pull request. The checks are the same either way.
 
 > [!WARNING]
 > Never upload an email or a screenshot. They show your name and email address, and pull requests are public.
