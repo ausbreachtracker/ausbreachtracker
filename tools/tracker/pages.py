@@ -1,0 +1,374 @@
+"""The pages written beside the main page, from the same records.
+
+  * breaches/<entry name>/ : one page per report. It is plain HTML, so it
+    can be read without JavaScript, linked to on its own, and found by
+    searching for the organisation.
+  * breaches/ : every report by organisation, A to Z. This is the site map
+    for people. It links to each report's page.
+  * feed.xml : the newest reports as an RSS feed.
+  * sitemap.xml and robots.txt : tell search engines where the pages are.
+
+Each page shows what the main page shows for that report. A summary, or the
+wording of a notice, is in the records only once a person has verified the
+report, so it reaches these pages and the feed only then. The page of a
+report that is not verified yet asks search engines not to list it, and the
+report is left out of the sitemap until it is verified.
+
+Every piece of text is escaped before it is written.
+"""
+
+from __future__ import annotations
+
+import html
+import unicodedata
+from datetime import date, datetime, timezone
+from email.utils import format_datetime
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from . import validate
+
+FEED_SIZE = 50
+PREVIEW_IMAGE = "preview.png"
+PREVIEW_ALT = ("The Breach Tracker logo: a shield cracked in two, with a castle battlement "
+               "along the top and a seven-pointed star")
+
+# The same security rules as the main page, site/index.html. A test keeps
+# the two in step.
+SECURITY_RULES = ("default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; "
+                  "img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'")
+
+MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+LONG_MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August",
+               "September", "October", "November", "December")
+# Time zone names, as the main page shows them.
+ZONES = {"+11:00": "AEDT", "+10:00": "AEST", "+10:30": "ACDT", "+09:30": "ACST",
+         "+08:00": "AWST", "+00:00": "UTC"}
+
+STATUS = {
+    "verified": ("VERIFIED", "Checked by a person."),
+    "unverified": ("UNVERIFIED", "Auto-accepted. Not yet checked by a person."),
+}
+
+
+def esc(text) -> str:
+    return html.escape(str(text), quote=True)
+
+
+def site_address(settings: dict) -> tuple[str, str]:
+    """The website's own address, from `url` in settings.json.
+
+    The feed, the sitemap and link previews need full addresses. Returns
+    (the address, or "") and why it was left out.
+    """
+    url = settings["site"].get("url")
+    if url is None:
+        return "", "there is no site `url` in settings.json"
+    host, problems = validate.check_url(url)
+    if host is None or problems or not urlsplit(url).path.endswith("/") or urlsplit(url).query:
+        return "", "the site `url` in settings.json must be a plain https address ending in /"
+    return url, ""
+
+
+def day_text(day: date, long: bool = False) -> str:
+    months = LONG_MONTHS if long else MONTHS
+    return f"{day.day} {months[day.month - 1]} {day.year}"
+
+
+def time_text(moment: datetime) -> str:
+    """A time as written in the entry, such as "3:30 pm AEDT"."""
+    minutes = int(moment.utcoffset().total_seconds() // 60)
+    offset = f"{'-' if minutes < 0 else '+'}{abs(minutes) // 60:02d}:{abs(minutes) % 60:02d}"
+    hour = moment.hour % 12 or 12
+    half = "am" if moment.hour < 12 else "pm"
+    return f"{hour}:{moment.minute:02d} {half} {ZONES.get(offset, 'UTC' + offset)}"
+
+
+def fold(text: str) -> str:
+    """A name as the A to Z order compares it: accents taken off, lower case."""
+    decomposed = unicodedata.normalize("NFKD", text)
+    return "".join(ch for ch in decomposed if not unicodedata.combining(ch)).lower()
+
+
+def sector_label(key: str, sectors: dict) -> str:
+    return str(sectors.get(key, key))
+
+
+def happened(record: dict) -> tuple[str, str] | None:
+    """The breach date line, as ("Found" or "Happened", the date)."""
+    if not record["occurred"]:
+        return None
+    day = day_text(date.fromisoformat(record["occurred"]))
+    if record["occurred_is"] == "found":
+        return "Found", day
+    return "Happened", ("about " if record["occurred_is"] == "about" else "") + day
+
+
+def report_card(record: dict, sectors: dict) -> str:
+    """The same card the main page draws for a report, with its date on it."""
+    written, moment = validate.parse_disclosed(record["disclosed"])
+    word, note = STATUS[record["status"]]
+    lines = [
+        f'<article class="entry entry--{record["status"]}">',
+        f'<p class="status status--{record["status"]}"><span class="status__word">{word}</span>'
+        f'<span class="status__note">{note}</span></p>',
+        '<div class="entry__body">',
+        f'<p class="entry__when entry__when--date">Disclosed {day_text(written)}</p>',
+    ]
+    if moment is not None:
+        lines.append(f'<p class="entry__when">{time_text(moment)}</p>')
+    lines.append(f'<h2 class="entry__name">{esc(record["organisation"])}</h2>')
+    if record["parent"]:
+        lines.append(f'<p class="entry__parent">Part of {esc(record["parent"])}</p>')
+    if record["summary"]:
+        lines.append(f'<p class="entry__summary">{esc(record["summary"])}</p>')
+    if record["notice"]:
+        lines.append('<details class="entry__notice"><summary>What the notice said</summary>'
+                     f'<p class="entry__notice-text">{esc(record["notice"])}</p></details>')
+    lines.append('<dl class="facts">')
+    lines.append(f'<dt>Sector</dt><dd>{esc(sector_label(record["sector"], sectors))}</dd>')
+    if record["data_exposed"]:
+        lines.append(f'<dt>Exposed</dt><dd>{esc(", ".join(record["data_exposed"]))}</dd>')
+    if record["third_party"]:
+        lines.append(f'<dt>Through</dt><dd>{esc(record["third_party"])} (a third party)</dd>')
+    when = happened(record)
+    if when:
+        lines.append(f"<dt>{when[0]}</dt><dd>{esc(when[1])}</dd>")
+    links = "".join(
+        f'<a href="{esc(source["url"])}" rel="noopener noreferrer nofollow" target="_blank">'
+        f'{esc(source["site"])}</a>'
+        for source in record["sources"]
+    )
+    term = "Sources" if len(record["sources"]) > 1 else "Source"
+    lines.append(f'<dt class="facts__link-term">{term}</dt><dd>{links}</dd>')
+    lines.append("</dl>")
+    lines.append("</div>")
+    lines.append("</article>")
+    return "\n".join(lines)
+
+
+def page(*, up: str, title: str, description: str, heading: str, intro: str,
+         counts: str, top_links: list[tuple[str, str]], main: str,
+         footer_links: list[tuple[str, str]], preview: dict | None,
+         listed: bool) -> str:
+    """One whole page. `up` leads from the page's folder back to the main page."""
+    head = [
+        "<!doctype html>",
+        '<html lang="en-AU">',
+        "<head>",
+        '<meta charset="utf-8">',
+        '<meta name="viewport" content="width=device-width, initial-scale=1">',
+        f'<meta http-equiv="Content-Security-Policy" content="{SECURITY_RULES}">',
+        '<meta name="referrer" content="no-referrer">',
+    ]
+    if not listed:
+        head.append('<meta name="robots" content="noindex">')
+    head += [
+        f"<title>{esc(title)}</title>",
+        f'<meta name="description" content="{esc(description)}">',
+    ]
+    if preview:
+        head += [
+            f'<meta property="og:type" content="{preview["type"]}">',
+            f'<meta property="og:site_name" content="{esc(preview["site_name"])}">',
+            f'<meta property="og:title" content="{esc(preview["title"])}">',
+            f'<meta property="og:description" content="{esc(description)}">',
+            f'<meta property="og:url" content="{esc(preview["url"])}">',
+            f'<meta property="og:image" content="{esc(preview["image"])}">',
+            f'<meta property="og:image:alt" content="{esc(PREVIEW_ALT)}">',
+        ]
+    head += [
+        f'<link rel="icon" href="{up}icon.svg" type="image/svg+xml">',
+        f'<link rel="preload" href="{up}fonts/overpass-latin-wght-normal.woff2" as="font" '
+        'type="font/woff2" crossorigin>',
+        f'<link rel="stylesheet" href="{up}style.css">',
+        "</head>",
+    ]
+    links_html = "".join(f'<a href="{esc(href)}">{esc(label)}</a>' for label, href in top_links)
+    body = [
+        "<body>",
+        '<a class="skip" href="#main">Skip to the content</a>',
+        '<div class="page">',
+        '<header class="masthead">',
+        f"<h1>{esc(heading)}</h1>",
+        f'<p class="masthead__tagline">{esc(intro)}</p>',
+    ]
+    if counts:
+        body.append(f'<p class="masthead__counts">{esc(counts)}</p>')
+    body += [
+        f'<nav class="toplinks" aria-label="Pages">{links_html}</nav>',
+        "</header>",
+        f'<main id="main" tabindex="-1">\n{main}\n</main>',
+        '<footer class="footer">',
+        "<p>Each report repeats what the linked source says. Open the source to read the details.</p>",
+        "<p>A crowdsourced tracker run by one volunteer, with AI oversight and curation. "
+        "These pages set no cookies and use no trackers.</p>",
+        '<p class="footer__links">'
+        + "".join(f'<a href="{esc(href)}">{esc(label)}</a>' for label, href in footer_links)
+        + "</p>",
+        "</footer>",
+        "</div>",
+        "</body>",
+        "</html>",
+    ]
+    return "\n".join(head + body) + "\n"
+
+
+def footer_links(up: str, here: str, site_url: str, repo_url: str) -> list[tuple[str, str]]:
+    links = [("All reports", up), ("Site map", here)]
+    if site_url:
+        links.append(("RSS feed", f"{up}feed.xml"))
+    if repo_url:
+        links.append(("Report a mistake", f"{repo_url}/issues"))
+    return links
+
+
+def report_page(record: dict, settings: dict, site_url: str, repo_url: str) -> str:
+    site = settings["site"]
+    written, _ = validate.parse_disclosed(record["disclosed"])
+    name = record["organisation"]
+    title = f"{name} data breach, disclosed {day_text(written, long=True)}"
+    if record["summary"]:
+        description = record["summary"]
+    else:
+        description = f"A report of a data breach at {name}, disclosed {day_text(written, long=True)}."
+        if record["data_exposed"]:
+            description += f" Exposed: {', '.join(record['data_exposed'])}."
+    preview = None
+    if site_url:
+        preview = {"type": "article", "site_name": site["title"], "title": title,
+                   "url": f"{site_url}breaches/{record['id']}/",
+                   "image": f"{site_url}{PREVIEW_IMAGE}"}
+    return page(
+        up="../../", title=f"{title} | {site['title']}", description=description,
+        heading=f"{name} data breach", intro=f"From {site['title']}. {site['tagline']}",
+        counts="", top_links=[("All reports", "../../"), ("Site map", "../")],
+        main=f'<section class="day">\n{report_card(record, settings["sectors"])}\n</section>',
+        footer_links=footer_links("../../", "../", site_url, repo_url),
+        preview=preview, listed=record["status"] == "verified",
+    )
+
+
+def list_page(records: list[dict], settings: dict, site_url: str, repo_url: str) -> str:
+    site = settings["site"]
+    # Newest first already, so reports with the same name stay newest first.
+    ordered = sorted(records, key=lambda record: fold(record["organisation"]))
+    items = []
+    for record in ordered:
+        written, _ = validate.parse_disclosed(record["disclosed"])
+        status = "Verified." if record["status"] == "verified" else "Unverified."
+        items.append(
+            f'<li><a href="{record["id"]}/">{esc(record["organisation"])}</a>'
+            f'<span class="sitemap__meta">Disclosed {day_text(written)}. {status}</span></li>'
+        )
+    count = len(records)
+    preview = None
+    if site_url:
+        preview = {"type": "website", "site_name": site["title"], "title": "All reports, A to Z",
+                   "url": f"{site_url}breaches/", "image": f"{site_url}{PREVIEW_IMAGE}"}
+    return page(
+        up="../", title=f"All reports, A to Z | {site['title']}",
+        description=(f"Every report on {site['title']} by organisation, "
+                     "each with a link to its own page."),
+        heading="All reports, A to Z",
+        intro=f"Every report on {site['title']}, by organisation. Each name opens that report's own page.",
+        counts=f"{count} report{'' if count == 1 else 's'}.",
+        top_links=[("All reports, newest first", "../")],
+        main='<ul class="sitemap">\n' + "\n".join(items) + "\n</ul>",
+        footer_links=footer_links("../", "./", site_url, repo_url),
+        preview=preview, listed=True,
+    )
+
+
+def published(record: dict) -> str:
+    """When a report was made public, as a feed gives dates.
+
+    A report with only a date counts from the start of that day, in UTC.
+    """
+    written, moment = validate.parse_disclosed(record["disclosed"])
+    if moment is None:
+        moment = datetime(written.year, written.month, written.day, tzinfo=timezone.utc)
+    return format_datetime(moment)
+
+
+def feed_text(record: dict, sectors: dict) -> str:
+    """The body of one feed item, as HTML."""
+    word, note = STATUS[record["status"]]
+    parts = [f"<p><strong>{word}.</strong> {note}</p>"]
+    if record["summary"]:
+        parts.append(f"<p>{esc(record['summary'])}</p>")
+    facts = [f"Sector: {esc(sector_label(record['sector'], sectors))}"]
+    if record["parent"]:
+        facts.append(f"Part of: {esc(record['parent'])}")
+    if record["data_exposed"]:
+        facts.append(f"Exposed: {esc(', '.join(record['data_exposed']))}")
+    if record["third_party"]:
+        facts.append(f"Through: {esc(record['third_party'])} (a third party)")
+    when = happened(record)
+    if when:
+        facts.append(f"{when[0]}: {esc(when[1])}")
+    parts.append("<p>" + "<br>".join(facts) + "</p>")
+    links = ", ".join(f'<a href="{esc(source["url"])}">{esc(source["site"])}</a>'
+                      for source in record["sources"])
+    parts.append(f"<p>{'Sources' if len(record['sources']) > 1 else 'Source'}: {links}</p>")
+    return "".join(parts)
+
+
+def feed(records: list[dict], settings: dict, site_url: str, now: datetime) -> str:
+    """The newest reports as an RSS 2.0 feed, newest first."""
+    site = settings["site"]
+    lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<rss version="2.0">',
+        "<channel>",
+        f"<title>{esc(site['title'])}</title>",
+        f"<link>{esc(site_url)}</link>",
+        f"<description>{esc(site['tagline'])}</description>",
+        "<language>en-AU</language>",
+        f"<lastBuildDate>{format_datetime(now.astimezone(timezone.utc))}</lastBuildDate>",
+    ]
+    for record in records[:FEED_SIZE]:
+        link = f"{site_url}breaches/{record['id']}/"
+        lines += [
+            "<item>",
+            f"<title>{esc(record['organisation'])} data breach</title>",
+            f"<link>{esc(link)}</link>",
+            f'<guid isPermaLink="true">{esc(link)}</guid>',
+            f"<pubDate>{published(record)}</pubDate>",
+            f"<category>{esc(sector_label(record['sector'], settings['sectors']))}</category>",
+            f"<description>{esc(feed_text(record, settings['sectors']))}</description>",
+            "</item>",
+        ]
+    lines += ["</channel>", "</rss>"]
+    return "\n".join(lines) + "\n"
+
+
+def sitemap(records: list[dict], site_url: str) -> str:
+    """The main page, the A to Z page and every verified report's page."""
+    addresses = [site_url, f"{site_url}breaches/"] + [
+        f"{site_url}breaches/{record['id']}/" for record in records
+        if record["status"] == "verified"
+    ]
+    lines = ['<?xml version="1.0" encoding="UTF-8"?>',
+             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    lines += [f"<url><loc>{esc(address)}</loc></url>" for address in addresses]
+    lines.append("</urlset>")
+    return "\n".join(lines) + "\n"
+
+
+def write(out: Path, records: list[dict], settings: dict, site_url: str,
+          repo_url: str, now: datetime) -> None:
+    """Write every page, and the feed, sitemap and robots file when the
+    site's address is known."""
+    folder = out / "breaches"
+    folder.mkdir()
+    for record in records:
+        (folder / record["id"]).mkdir()
+        (folder / record["id"] / "index.html").write_text(
+            report_page(record, settings, site_url, repo_url), encoding="utf-8")
+    (folder / "index.html").write_text(
+        list_page(records, settings, site_url, repo_url), encoding="utf-8")
+    if site_url:
+        (out / "feed.xml").write_text(feed(records, settings, site_url, now), encoding="utf-8")
+        (out / "sitemap.xml").write_text(sitemap(records, site_url), encoding="utf-8")
+        (out / "robots.txt").write_text(f"Sitemap: {site_url}sitemap.xml\n", encoding="utf-8")

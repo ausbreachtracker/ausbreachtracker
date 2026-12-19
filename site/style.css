@@ -459,6 +459,46 @@ main:focus-visible {
   font-size: 0.9375rem;
 }
 
+/* The link to a report's own page, under its facts. */
+.entry__page {
+  margin: 0.25rem 0 0;
+  font-size: 0.9375rem;
+}
+
+.entry__page a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 700;
+}
+
+/* The site map page: every report by name, each linking to its own page. */
+.sitemap {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sitemap li {
+  padding: 0.25rem var(--gutter) 0.625rem;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.sitemap a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: 1.25rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.sitemap__meta {
+  display: block;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
 /* Side menu ---------------------------------------------------------
    Phone: a black "Menu" tab stays on the right edge. Pressing it slides the
    menu in over the page. Wide screen: the menu is always showing beside the

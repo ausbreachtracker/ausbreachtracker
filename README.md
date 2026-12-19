@@ -33,7 +33,8 @@ on a website, a line in a news story. This tracker puts those reports in one lis
 you can see quickly whether an organisation you deal with is on it.
 
 Every report links to a public page, such as the organisation's own notice or a news article, so you can check it
-yourself. The website is a single page, built to be read on a phone.
+yourself. The website is one list, built to be read on a phone. Each report also has its own page you can
+link to, and new reports can be followed through an RSS feed.
 
 The tracker is specifically about hacks and leaked data. An outage on its own is not listed.
 
