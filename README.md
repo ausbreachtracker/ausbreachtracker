@@ -1,15 +1,106 @@
-# torment-nexus
-fresh new horrors beyond our comprehension! Tracking Australian data breaches and cybersecurity fails. Coded and managed by Claude AI (for extra irony.)
+<p align="center">
+  <img src="docs/logo.png" width="160" height="160" alt="Logo: a shield with a castle battlement along the top, cracked in two">
+</p>
 
-## Who runs this
+<h1 align="center">Australian Breach Tracker</h1>
 
-This tracker is currently run and maintained by a single volunteer, with AI oversight and curation. An AI assistant (Claude) wrote the code and helps find, check and write up the reports.
+<p align="center">
+  <strong>A crowdsourced list of hacks and data leaks affecting Australians, newest first.</strong>
+</p>
+
+> [!NOTE]
+> The tracker is new and is run by one volunteer. A report marked UNVERIFIED has passed the automatic checks but has
+> not yet been checked by a person. Open the linked source before you rely on any report.
+
+### Contents
+
+- [What is this?](#what-is-this)
+- [What you can do](#what-you-can-do)
+- [How it works](#how-it-works)
+- [Where the reports come from](#where-the-reports-come-from)
+  - [Reporting a breach](#reporting-a-breach)
+- [Who runs this](#who-runs-this)
+- [Your privacy](#your-privacy)
+- [For maintainers and developers](#for-maintainers-and-developers)
+- [Reporting a security problem](#reporting-a-security-problem)
+
+---
+
+## What is this?
+
+When an Australian organisation is hacked or leaks data, the news arrives in pieces: an email to customers, a notice
+on a website, a line in a news story. This tracker puts those reports in one list, with the newest at the top, so
+you can see quickly whether an organisation you deal with is on it.
+
+Every report links to a public page, such as the organisation's own notice or a news article, so you can check it
+yourself. The website is a single page, built to be read on a phone.
+
+The tracker is specifically about hacks and leaked data. An outage on its own is not listed.
+
+## What you can do
+
+- **See the newest reports first.** Reports are ordered by the date each breach was made public. Where the source
+  says so, a report also shows when the breach happened or was found, what kinds of data were exposed, and the
+  outside supplier it came through.
+- **Search and filter.** Search by organisation, parent company or supplier, and narrow the list by date, by sector,
+  or to checked or unchecked reports. The search forgives punctuation and small spelling slips.
+- **Check the source.** Each report links to between one and three public pages.
+- **Report a breach.** See [Reporting a breach](#reporting-a-breach).
+- **Find out what to do next.** The site links to
+  [Protecting Your Personal Information](https://www.nsw.gov.au/departments-and-agencies/id-support-nsw/learn/news/your-personal-information-has-been-exposed-a-data-breach-now-what),
+  advice from ID Support NSW for people whose details were in a breach.
+
+## How it works
+
+### A robot checks first, then a person
+
+A robot checks every report that is sent in. The file must follow the template, every link must be on the
+[trusted source list](config/trusted-sources.txt), and each linked page must name the organisation next to words
+about a breach. A report that passes every check is published with a red UNVERIFIED marker. Anything else waits for
+a person.
+
+| Marker | What it means |
+|---|---|
+| **UNVERIFIED** (red) | Accepted by the robot. Not yet checked by a person. |
+| **VERIFIED** (green) | A person has checked the report against its source. |
+
+A short summary, and the wording of the organisation's notice where the tracker has it, are shown only on verified
+reports.
+
+### Links are checked before they are published
+
+Before a link is shown on the site, its website is looked up with two safety services that list known harmful
+websites. A link that is flagged, or that could not be checked, is left out.
+
+### What a report shows
+
+| Line | What it means |
+|---|---|
+| **Disclosed** | The date the breach was made public, with the time where the source gives one. |
+| **Happened** or **Found** | When the breach happened, or when it was found, if the source says. |
+| **Sector** | The kind of organisation, such as retail, health or government. |
+| **Exposed** | The kinds of data the source says were involved. |
+| **Through** | The outside supplier the breach came through, if there was one. |
+| **Sources** | Links to the public pages the report is based on. |
 
 ## Where the reports come from
 
 Reports are crowdsourced. Anyone can send one in, and every report must link to a public page that reports the breach. A report is marked UNVERIFIED until a person has checked it against its source, and VERIFIED once they have.
 
 For now, sending in a report needs a GitHub account, which is free to create. A simple form on this website, with no account needed, is planned soon.
+
+### Reporting a breach
+
+1. Find a public page that reports the breach: the organisation's own notice, or a news article.
+2. Follow the [Breach Submission Guide](CONTRIBUTING.md). You add one small file and open a pull request.
+3. A robot looks at new pull requests every 15 minutes and replies on yours.
+
+> [!WARNING]
+> Never upload an email or a screenshot. They show your name and email address, and pull requests are public.
+
+## Who runs this
+
+This tracker is currently run and maintained by a single volunteer, with AI oversight and curation. An AI assistant (Claude) wrote the code and helps find, check and write up the reports.
 
 ## Your privacy
 
@@ -19,3 +110,29 @@ For now, sending in a report needs a GitHub account, which is free to create. A 
 - Links to sources open other websites, which have their own privacy rules. The tracker does not tell them where you came from.
 - Like any website, the company that hosts these pages receives the internet address (IP address) of each device that asks for them, and may log it for security. Depending on its security settings, the host may also set a security cookie of its own to tell visitors from attack traffic.
 - If you report a breach, you do it through GitHub with your own GitHub account, and your username is shown publicly on your report.
+
+## For maintainers and developers
+
+| Path | What it holds |
+|---|---|
+| `site/` | The web page. |
+| `entries/` | The reports, one small file each. |
+| `notices/` | The wording of organisations' notices, with personal details, links and email addresses taken out. |
+| `tools/tracker/` | The robot that checks submissions, and the site builder. |
+| `tools/tests/` | The tests. |
+| `config/` | The trusted source list and the settings. |
+| `.github/workflows/tracker.yml` | When the robot runs and how the site is published. |
+| `wrangler.jsonc` and `site/_headers` | Only used if the site is hosted on Cloudflare. |
+
+The guide for whoever looks after the tracker is [docs/MAINTAINING.md](docs/MAINTAINING.md).
+
+The tools are plain Python, with nothing extra to install. To run the tests:
+
+```bash
+cd tools
+python3 -m unittest discover -t . -s tests
+```
+
+## Reporting a security problem
+
+If you find a way to break the tracker or misuse it, please report it privately. See [SECURITY.md](SECURITY.md).
