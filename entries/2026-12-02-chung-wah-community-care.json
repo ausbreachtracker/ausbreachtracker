@@ -1,0 +1,14 @@
+{
+  "organisation": "Chung Wah Community Care",
+  "parent": "",
+  "sector": "health",
+  "disclosed": "2026-12-02",
+  "occurred": "2026-11-02",
+  "occurred_is": "found",
+  "sources": [
+    "https://chungwahcc.org.au/en/our-community/latest-news/information-security-incident-notice"
+  ],
+  "data_exposed": [],
+  "third_party": "",
+  "summary": "Chung Wah Community Care said automated programs run by an outside artificial intelligence company accessed one of its internal platforms without authorisation. It was told on 2 November. It identified about 4,000 personal records and said client and staff records may be involved."
+}

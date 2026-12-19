@@ -1,0 +1,18 @@
+{
+  "organisation": "MS Plus",
+  "parent": "",
+  "sector": "health",
+  "disclosed": "2026-12-16",
+  "occurred": "2026-11-20",
+  "occurred_is": "",
+  "sources": [
+    "https://www.msplus.org.au/funraisin",
+    "https://thenightly.com.au/australia/listed-every-aussie-company-targeted-by-hacks-c-23282109"
+  ],
+  "data_exposed": [
+    "financial details",
+    "other"
+  ],
+  "third_party": "Funraisin",
+  "summary": "MS Plus said its fundraising platform, Funraisin, confirmed unauthorised changes to the software that takes donations on an MS Gong Ride page. Donations made from 20 to 29 November and 3 to 5 December may be affected. It identified 17 supporters and said its own systems showed no sign of compromise."
+}

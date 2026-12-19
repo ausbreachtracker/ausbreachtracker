@@ -3,6 +3,17 @@
 Anyone can add a breach to the tracker. You do it by opening a pull request that
 adds one small file to the `entries` folder.
 
+## What belongs here
+
+This tracker is specifically about hacks and leaked data, for public awareness.
+Report a breach when a public page says that someone got into an organisation's
+systems without permission, or that information it holds was exposed or stolen.
+
+An outage on its own does not belong here. If a website, an app or a service
+went down, and no public page reports unauthorised access or exposed
+information, do not report it. If a later page does report either of those, it
+can be listed then.
+
 ## Steps
 
 1. On GitHub, open the `entries` folder and create a new file there. If you have

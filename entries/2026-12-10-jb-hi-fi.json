@@ -1,0 +1,21 @@
+{
+  "organisation": "JB Hi-Fi",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-10",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.smartcompany.com.au/information-technology/one-week-18-businesses-customer-records-list-of-australia-cyber-breach-attack/",
+    "https://techau.com.au/australias-worst-cyber-month-on-record-more-than-25-organisations-hit-in-just-10-days/"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "home addresses",
+    "phone numbers",
+    "financial details"
+  ],
+  "third_party": "",
+  "summary": "SmartCompany and techAU reported that JB Hi-Fi told customers of unauthorised activity at the company hosting its Commercial and Education Portal. Names, email and delivery addresses, phone numbers and partial payment information may be involved. Stores and the retail website were not affected."
+}

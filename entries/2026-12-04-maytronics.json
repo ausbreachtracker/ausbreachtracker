@@ -1,0 +1,23 @@
+{
+  "organisation": "Maytronics",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-04",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.maytronics.com.au/public-notice-dec-2026/"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers",
+    "home addresses",
+    "account details",
+    "passwords",
+    "order history",
+    "other"
+  ],
+  "third_party": "",
+  "summary": "Maytronics said it found unauthorised access to systems behind its mobile apps, online warranty registration and customer records. Contact details, product details, usernames, passwords stored in scrambled form and order history were accessed. It said no card or bank information was involved."
+}

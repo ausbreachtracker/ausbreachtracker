@@ -1,0 +1,18 @@
+{
+  "organisation": "Queensland Department of Justice",
+  "parent": "",
+  "sector": "government",
+  "disclosed": "2026-12-10",
+  "occurred": "2026-12-09",
+  "occurred_is": "",
+  "sources": [
+    "https://www.abc.net.au/news/2026-12-12/victims-witnesses-information-accessed-justice-dept-scam/107492478",
+    "https://www.justice.qld.gov.au/about-us/privacy/cyber-security-incident",
+    "https://statements.qld.gov.au/statements/106626"
+  ],
+  "data_exposed": [
+    "other"
+  ],
+  "third_party": "",
+  "summary": "A caller posing as IT staff tricked an employee on 9 December into sharing their screen and log-on details. The Queensland Government said about 11,300 documents were accessed, including court records, and at least 12 hold confidential information about victims or witnesses of crime."
+}

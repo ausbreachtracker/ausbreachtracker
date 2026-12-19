@@ -1,0 +1,18 @@
+{
+  "organisation": "Murdoch University",
+  "parent": "",
+  "sector": "education",
+  "disclosed": "2026-12-02",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.murdoch.edu.au/mymurdoch/announcements/cybersecurity-incident--turnitin",
+    "https://thenightly.com.au/australia/listed-every-aussie-company-targeted-by-hacks-c-23282109"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses"
+  ],
+  "third_party": "Turnitin",
+  "summary": "Murdoch University said some of its data was compromised in a cybersecurity incident at Turnitin, whose software it uses. It said there was no evidence its networks were compromised, and account passwords were not. The Nightly reported names and email addresses of students and staff were taken."
+}
