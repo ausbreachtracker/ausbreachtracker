@@ -706,12 +706,19 @@ main:focus-visible {
   max-width: 38rem;
 }
 
+/* Close enough together that three links fit on one line on a phone.
+   The last link needs no space after it, or that space alone can push it
+   onto a second line. */
 .footer__links a {
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
-  margin-right: 1.25rem;
+  margin-right: 1rem;
   font-weight: 700;
+}
+
+.footer__links a:last-child {
+  margin-right: 0;
 }
 
 /* The three links added to the footer sit in a row like the ones at the top. */
