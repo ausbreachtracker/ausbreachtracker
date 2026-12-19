@@ -1,6 +1,7 @@
 {
   "site": {
     "title": "Breach Tracker",
+    "url": "https://ausbreachtracker.com/",
     "tagline": "A crowdsourced tracker of Australian data breaches and cybersecurity fails.",
     "advice_link": {
       "label": "Protecting Your Personal Information",

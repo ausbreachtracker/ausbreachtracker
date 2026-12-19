@@ -1,0 +1,248 @@
+"""The report pages, the site map page, the feed and the sitemap (pages.py)."""
+
+import json
+import re
+import xml.etree.ElementTree as ET
+from datetime import date, timedelta
+from email.utils import parsedate_to_datetime
+
+from tracker import pages
+
+from .helpers import GOOD_ID, good_entry, write_entry
+from .test_build import BuildFixture
+
+SITE = "https://ausbreachtracker.com/"
+FEED_LINK = r'<link rel="alternate" type="application/rss\+xml" title="Breach Tracker" href="([^"]+)">'
+OTHER_ID = "2026-12-16-other-org"
+
+
+class PagesFixture(BuildFixture):
+    def add_two(self):
+        """One report not verified yet, and one verified, each with a summary."""
+        write_entry(self.root, GOOD_ID, good_entry(summary="Names and emails were taken."))
+        write_entry(self.root, OTHER_ID, good_entry(
+            organisation="Other Org", disclosed="2026-12-16T15:30+11:00",
+            occurred="2026-12-01", occurred_is="about", third_party="Supplier Co",
+            sources=["https://www.abc.net.au/news/other/2"],
+            summary="Phone numbers were taken."))
+        (self.root / "verified.txt").write_text(OTHER_ID + "\n", encoding="utf-8")
+
+    def read(self, *parts):
+        return self.out.joinpath(*parts).read_text(encoding="utf-8")
+
+    def set_url(self, value):
+        """Change the site address in the throwaway tracker's settings. None takes it out."""
+        path = self.root / "config" / "settings.json"
+        settings = json.loads(path.read_text(encoding="utf-8"))
+        if value is None:
+            settings["site"].pop("url", None)
+        else:
+            settings["site"]["url"] = value
+        path.write_text(json.dumps(settings), encoding="utf-8")
+
+
+class ReportPages(PagesFixture):
+    def test_each_report_gets_a_page_named_like_its_file(self):
+        self.add_two()
+        self.build()
+        folders = sorted(path.name for path in (self.out / "breaches").iterdir() if path.is_dir())
+        self.assertEqual(folders, [OTHER_ID, GOOD_ID])
+        page = self.read("breaches", OTHER_ID, "index.html")
+        self.assertIn("<title>Other Org data breach, disclosed 16 December 2026 | Breach Tracker</title>",
+                      page)
+        self.assertIn('<h2 class="entry__name">Other Org</h2>', page)
+        self.assertIn('<p class="entry__when entry__when--date">Disclosed 16 Dec 2026</p>', page)
+        self.assertIn('<p class="entry__when">3:30 pm AEDT</p>', page)
+        self.assertIn("<dt>Happened</dt><dd>about 1 Dec 2026</dd>", page)
+        self.assertIn("<dt>Through</dt><dd>Supplier Co (a third party)</dd>", page)
+        self.assertIn('<a href="https://www.abc.net.au/news/other/2" rel="noopener noreferrer nofollow" '
+                      'target="_blank">abc.net.au</a>', page)
+        self.assertIn('<link rel="stylesheet" href="../../style.css">', page)
+
+    def test_a_report_not_verified_yet_shows_no_summary_and_asks_not_to_be_listed(self):
+        self.add_two()
+        self.build()
+        waiting = self.read("breaches", GOOD_ID, "index.html")
+        checked = self.read("breaches", OTHER_ID, "index.html")
+        self.assertIn('<meta name="robots" content="noindex">', waiting)
+        self.assertIn("UNVERIFIED", waiting)
+        self.assertNotIn("Names and emails were taken", waiting)
+        self.assertNotIn('name="robots"', checked)
+        self.assertIn("Phone numbers were taken.", checked)
+
+    def test_pages_carry_the_same_security_rules_as_the_main_page(self):
+        self.add_two()
+        self.build()
+
+        def rules(page):
+            return (re.search(r'http-equiv="Content-Security-Policy" content="([^"]+)"', page).group(1),
+                    re.search(r'<meta name="referrer" content="([^"]+)"', page).group(1))
+
+        main = self.read("index.html")
+        for page in (self.read("breaches", GOOD_ID, "index.html"), self.read("breaches", "index.html")):
+            self.assertEqual(rules(page), rules(main))
+            self.assertNotIn("<script", page)
+
+    def test_text_is_escaped_on_pages_and_in_the_feed(self):
+        entry_id = "2026-12-17-smith-sons"
+        write_entry(self.root, entry_id, good_entry(
+            organisation="Smith & Sons", parent="O'Brien Group",
+            summary='They said "names" & emails were taken.'))
+        (self.root / "verified.txt").write_text(entry_id + "\n", encoding="utf-8")
+        self.build()
+        page = self.read("breaches", entry_id, "index.html")
+        self.assertIn("<h1>Smith &amp; Sons data breach</h1>", page)
+        self.assertIn("Part of O&#x27;Brien Group", page)
+        self.assertIn("They said &quot;names&quot; &amp; emails were taken.", page)
+        self.assertIn("<a href=\"2026-12-17-smith-sons/\">Smith &amp; Sons</a>",
+                      self.read("breaches", "index.html"))
+        item = ET.fromstring(self.read("feed.xml")).find("channel/item")
+        self.assertEqual(item.find("title").text, "Smith & Sons data breach")
+        self.assertIn("They said &quot;names&quot; &amp; emails were taken.", item.find("description").text)
+
+    def test_the_site_map_page_lists_every_report_a_to_z(self):
+        for entry_id, name in (("2026-12-15-zeta-co", "Zeta Co"), ("2026-12-16-alpha", "Alpha"),
+                               ("2026-12-17-eclair", "Éclair")):
+            write_entry(self.root, entry_id, good_entry(
+                organisation=name, disclosed=entry_id[:10],
+                sources=[f"https://www.abc.net.au/news/{entry_id}"]))
+        self.build()
+        listing = self.read("breaches", "index.html")
+        self.assertEqual(re.findall(r'<li><a href="[^"]+/">([^<]+)</a>', listing),
+                         ["Alpha", "Éclair", "Zeta Co"])
+        self.assertIn('<a href="2026-12-16-alpha/">Alpha</a>', listing)
+        self.assertIn("Disclosed 16 Dec 2026. Unverified.", listing)
+        self.assertIn('<p class="masthead__counts">3 reports.</p>', listing)
+
+    def test_every_page_points_feed_readers_to_the_feed_from_its_head(self):
+        self.add_two()
+        self.build()
+        for page in (self.read("breaches", OTHER_ID, "index.html"),
+                     self.read("breaches", GOOD_ID, "index.html"),
+                     self.read("breaches", "index.html")):
+            self.assertEqual(re.findall(FEED_LINK, page), [f"{SITE}feed.xml"])
+            self.assertLess(page.index("application/rss+xml"), page.index("</head>"))
+
+    def test_link_previews_carry_what_the_open_graph_protocol_requires(self):
+        self.add_two()
+        self.build()
+        page = self.read("breaches", OTHER_ID, "index.html")
+        for prop in ("og:title", "og:type", "og:image", "og:url", "og:image:alt"):
+            self.assertIn(f'<meta property="{prop}" content="', page)
+        self.assertIn(f'<meta property="og:url" content="{SITE}breaches/{OTHER_ID}/">', page)
+        self.assertIn(f'<meta property="og:image" content="{SITE}preview.png">', page)
+        self.assertTrue((self.out / "preview.png").is_file())
+
+    def test_a_report_left_out_of_the_site_gets_no_page(self):
+        write_entry(self.root, GOOD_ID, good_entry(sources=["https://bad.example.com/notice"]))
+        self.checker.verdicts["bad.example.com"] = "flagged"
+        self.build()
+        self.assertFalse((self.out / "breaches" / GOOD_ID).exists())
+        for name in (("breaches", "index.html"), ("feed.xml",), ("sitemap.xml",)):
+            self.assertNotIn("bad.example.com", self.read(*name))
+
+    def test_a_removed_report_loses_its_page_on_the_next_build(self):
+        self.add_two()
+        self.build()
+        (self.root / "entries" / f"{GOOD_ID}.json").unlink()
+        self.build()
+        self.assertFalse((self.out / "breaches" / GOOD_ID).exists())
+        self.assertNotIn(GOOD_ID, self.read("feed.xml"))
+
+    def test_main_page_links_to_the_report_pages_the_site_map_and_the_feed(self):
+        self.add_two()
+        self.build()
+        main = self.read("index.html")
+        self.assertIn('<a href="breaches/">Site map</a>', main)
+        self.assertIn('<a href="feed.xml">RSS feed</a>', main)
+        # The link the page script draws on each card, and the folder it leads to.
+        self.assertIn('ownLink.href = "breaches/" + entry.id + "/";', self.read("app.js"))
+        self.assertTrue((self.out / "breaches" / GOOD_ID / "index.html").is_file())
+        # Feed readers look for the feed in the head. The main page names it
+        # in full, so it must match the address in settings.json.
+        settings = json.loads((self.root / "config" / "settings.json").read_text(encoding="utf-8"))
+        self.assertEqual(re.findall(FEED_LINK, main), [settings["site"]["url"] + "feed.xml"])
+        self.assertLess(main.index("application/rss+xml"), main.index("</head>"))
+
+
+class Feed(PagesFixture):
+    def channel(self):
+        rss = ET.fromstring(self.read("feed.xml"))
+        self.assertEqual((rss.tag, rss.get("version")), ("rss", "2.0"))
+        return rss.find("channel")
+
+    def test_feed_has_the_newest_reports_first(self):
+        self.add_two()
+        self.build()
+        channel = self.channel()
+        for tag in ("title", "link", "description"):
+            self.assertTrue(channel.find(tag).text, tag)
+        self.assertEqual(channel.find("link").text, SITE)
+        items = channel.findall("item")
+        self.assertEqual([item.find("title").text for item in items],
+                         ["Sample Widgets data breach", "Other Org data breach"])
+        first = items[0]
+        self.assertEqual(first.find("link").text, f"{SITE}breaches/{GOOD_ID}/")
+        self.assertEqual(first.find("guid").text, first.find("link").text)
+        self.assertEqual(parsedate_to_datetime(first.find("pubDate").text).isoformat(),
+                         "2026-12-17T00:00:00+00:00")
+        self.assertEqual(parsedate_to_datetime(items[1].find("pubDate").text).isoformat(),
+                         "2026-12-16T15:30:00+11:00")
+
+    def test_summary_reaches_the_feed_only_once_verified(self):
+        self.add_two()
+        self.build()
+        text = {item.find("title").text: item.find("description").text
+                for item in self.channel().findall("item")}
+        self.assertIn("UNVERIFIED", text["Sample Widgets data breach"])
+        self.assertNotIn("Names and emails were taken", self.read("feed.xml"))
+        self.assertIn("Phone numbers were taken.", text["Other Org data breach"])
+
+    def test_feed_holds_the_newest_fifty(self):
+        for number in range(1, 56):
+            day = date(2026, 10, 1) + timedelta(days=number)
+            write_entry(self.root, f"{day.isoformat()}-org-{number}", good_entry(
+                organisation=f"Org {number}", disclosed=day.isoformat(),
+                sources=[f"https://www.abc.net.au/news/org-{number}"]))
+        self.build()
+        items = self.channel().findall("item")
+        self.assertEqual(len(items), pages.FEED_SIZE)
+        self.assertEqual(items[0].find("title").text, "Org 55 data breach")
+        self.assertEqual(items[-1].find("title").text, "Org 6 data breach")
+        self.assertIn('<p class="masthead__counts">55 reports.</p>', self.read("breaches", "index.html"))
+
+
+class Sitemap(PagesFixture):
+    def test_sitemap_lists_verified_pages_and_the_robots_file_points_to_it(self):
+        self.add_two()
+        self.build()
+        urlset = ET.fromstring(self.read("sitemap.xml"))
+        space = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+        self.assertEqual([loc.text for loc in urlset.findall("s:url/s:loc", space)],
+                         [SITE, f"{SITE}breaches/", f"{SITE}breaches/{OTHER_ID}/"])
+        # Nothing else. A page blocked here could not be read, so a search
+        # engine would never see that it asks not to be listed.
+        self.assertEqual(self.read("robots.txt"), f"Sitemap: {SITE}sitemap.xml\n")
+
+
+class SiteAddress(PagesFixture):
+    def test_shipped_settings_carry_a_usable_site_address(self):
+        result, _ = self.build()
+        self.assertEqual(result["address_problem"], "")
+        self.assertTrue((self.out / "feed.xml").is_file())
+
+    def test_odd_or_missing_address_leaves_out_the_feed_sitemap_and_previews(self):
+        self.add_two()
+        for value in (None, "http://ausbreachtracker.com/", "https://ausbreachtracker.com",
+                      "https://ausbreachtracker.com/?x=1", "https://user@ausbreachtracker.com/",
+                      "javascript:alert(1)", 5, ["x"]):
+            self.set_url(value)
+            result, _ = self.build()
+            self.assertTrue(result["address_problem"], repr(value))
+            for name in ("feed.xml", "sitemap.xml", "robots.txt"):
+                self.assertFalse((self.out / name).exists(), (name, value))
+            page = self.read("breaches", OTHER_ID, "index.html")
+            self.assertNotIn('property="og:', page, repr(value))
+            self.assertNotIn("RSS feed", page, repr(value))
+            self.assertNotIn("application/rss+xml", page, repr(value))
+            self.assertTrue((self.out / "breaches" / GOOD_ID / "index.html").is_file())

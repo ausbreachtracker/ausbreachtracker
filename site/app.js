@@ -17,6 +17,7 @@
 
   var DAY = /^\d{4}-\d{2}-\d{2}$/;
   var BRANCH = /^[A-Za-z0-9._\/-]{1,200}$/;
+  var ENTRY_ID = /^\d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
   var state = { data: null, q: "", from: "", to: "", sector: "", status: "", sort: "newest" };
   var feed = document.getElementById("feed");
@@ -200,6 +201,14 @@
       facts.appendChild(el("dd", "facts__small", added));
     }
     body.appendChild(facts);
+    // Each report also has a page of its own, to share or find by searching.
+    if (typeof entry.id === "string" && ENTRY_ID.test(entry.id)) {
+      var own = el("p", "entry__page");
+      var ownLink = el("a", "", "Link to this report");
+      ownLink.href = "breaches/" + entry.id + "/";
+      own.appendChild(ownLink);
+      body.appendChild(own);
+    }
     article.appendChild(body);
     return article;
   }

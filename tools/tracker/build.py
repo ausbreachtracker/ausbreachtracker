@@ -1,6 +1,8 @@
 """Turns the entry files into the folder that is published as the website.
 
-Copies everything in `site/` and adds `data.json`, which the page reads.
+Copies everything in `site/` and adds `data.json`, which the page reads. It
+also writes a page for each report, a site map page, an RSS feed and a
+sitemap for search engines (see pages.py).
 Every entry is checked again here. An entry that breaks the rules is left
 out of the site and reported, so one bad file cannot break the page.
 
@@ -22,7 +24,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from . import sitecheck, validate
+from . import pages, sitecheck, validate
 from .github import BRANCH_RE, REPO_RE
 
 
@@ -229,9 +231,12 @@ def build(root: Path, out: Path, repo: str = "", now: datetime | None = None,
     (out / "data.json").write_text(
         json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
     )
+    site_url, address_problem = pages.site_address(settings)
+    pages.write(out, records, settings, site_url, data["site"]["repo_url"], now)
     return {"records": records, "problems": problems, "branch": branch,
             "links_left_out": sorted(left_out), "withheld": withheld,
-            "notice_problems": notice_problems, "advice_problem": advice_problem}
+            "notice_problems": notice_problems, "advice_problem": advice_problem,
+            "address_problem": address_problem}
 
 
 def write_report(lines: list[str]) -> None:
@@ -289,6 +294,10 @@ def main(argv: list[str] | None = None) -> int:
     if result["advice_problem"]:
         print(f"::warning file=config/settings.json::ADVICE LINK LEFT OUT: {result['advice_problem']}.")
         lines.append(f"- ADVICE LINK LEFT OUT: {result['advice_problem']}.")
+    if result["address_problem"]:
+        what = "FEED, SITEMAP AND LINK PREVIEWS LEFT OUT"
+        print(f"::warning file=config/settings.json::{what}: {result['address_problem']}.")
+        lines.append(f"- {what}: {result['address_problem']}.")
     for name, findings in sorted(result["notice_problems"].items()):
         shown = "".join(ch if ch.isalnum() or ch in "._-" else "?" for ch in name)[:120]
         reasons = " ".join(finding.message for finding in findings)

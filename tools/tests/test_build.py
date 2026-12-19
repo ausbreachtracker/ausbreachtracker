@@ -493,6 +493,16 @@ class CommandLine(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn('"Added" times are left off the page', printed)
 
+    def test_report_says_when_the_feed_and_sitemap_are_left_out(self):
+        path = self.root / "config" / "settings.json"
+        settings = json.loads(path.read_text(encoding="utf-8"))
+        settings["site"]["url"] = "http://example.com/"
+        path.write_text(json.dumps(settings), encoding="utf-8")
+        code, printed = self.run_main(FakeChecker())
+        self.assertEqual(code, 0)
+        self.assertIn("- FEED, SITEMAP AND LINK PREVIEWS LEFT OUT: the site `url` in "
+                      "settings.json must be a plain https address ending in /.", printed)
+
     def test_service_not_working_ends_with_an_error_and_writes_nothing(self):
         checker = FakeChecker()
         checker.not_working = ["Quad9 gave no usable answer (no answer in time)"]

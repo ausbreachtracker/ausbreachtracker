@@ -17,6 +17,10 @@ done on the GitHub website or in the GitHub phone app. No code is needed.
   `verified.txt`. The robot adds names to that file when you do one of the two
   things under "Turning an entry green" below.
 - The website is rebuilt from the `entries` folder each time something changes.
+  Each rebuild also writes a page for every report, a site map page, an RSS
+  feed and a sitemap for search engines. The page of a report that is not
+  verified yet asks search engines not to list it, and the sitemap leaves it
+  out until it is verified.
 
 ## One-time setup
 
@@ -186,6 +190,7 @@ switch says.
 | Hold names that contain a certain word | Add the word on a new line in `config/crude-words.txt`. To stop holding names for a word, delete its line. |
 | Pause the robot | Change the `TRACKER_AUTORUN` variable to `off`. This also pauses the "Report form" workflow. |
 | Change the site title | Edit `title` or `tagline` in `config/settings.json`. |
+| Change the site's address | Edit `url` in `config/settings.json`. It must be the full `https` address, ending in `/`. The feed, the sitemap and link previews use it, and are left out without it. |
 | Change the advice link | Edit `advice_link` in `config/settings.json`. It needs a short `label` and an `https` `url`. Delete `advice_link` to take the link off the page. |
 | Show what a notice said | See "Adding the wording of a notice" below. |
 | Change the limits | Edit the numbers under `limits` in `config/settings.json`. |
@@ -437,8 +442,8 @@ Use these in order, stopping when the flood stops.
 | `config/trusted-sources.txt` | Websites the robot will accept links from. |
 | `config/blocked-users.txt` | Accounts the robot never accepts from. |
 | `config/crude-words.txt` | Words that make a submission wait for a person when one of its names contains them. |
-| `config/settings.json` | Site title, advice link, sectors, data types, breach words and limits. |
-| `site/` | The web page. `site/fonts/` holds the Overpass typeface and its licence. |
+| `config/settings.json` | Site title and address, advice link, sectors, data types, breach words and limits. |
+| `site/` | The main web page, and `preview.png`, the picture shown in link previews. `site/fonts/` holds the Overpass typeface and its licence. The report pages, the site map page, the feed and the sitemap are written by the site builder. |
 | `site/_headers` | For hosting on Cloudflare: the security rules Cloudflare sends with every file. They repeat the rules inside `site/index.html`. |
 | `wrangler.jsonc` | For hosting on Cloudflare: the name of the site there, and which folder holds the built website. |
 | `tools/tracker/` | The robot and the site builder. Python, with nothing to install. The known-bad-site check also uses the `curl` program. |
