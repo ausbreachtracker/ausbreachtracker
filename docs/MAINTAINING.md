@@ -60,7 +60,7 @@ month and runs one build at a time.
 
    | Setting | What to enter |
    | --- | --- |
-   | Name | `breach-tracker`. It must match `name` in `wrangler.jsonc`. |
+   | Name | `ausbreachtracker`. It must match `name` in `wrangler.jsonc`. |
    | Git branch | `main` |
    | Build command | `python3 -m tracker.build --out _site --repo OWNER/REPO --branch main` |
    | Deploy command | `npx wrangler deploy`, which is already filled in. |
@@ -83,10 +83,12 @@ month and runs one build at a time.
    **Branch control**, and untick **Enable Preview Builds**. With it ticked,
    Cloudflare also builds other branches, and a build runs the tools from the
    branch it is building.
-5. **Find the address.** Open the Worker, then **Settings**, **Domains &
-   Routes**. The address looks like `breach-tracker.YOUR-SUBDOMAIN.workers.dev`.
-   The subdomain belongs to your Cloudflare account and is part of the public
-   address.
+5. **Find the address.** Open the Worker, then **Domains** (on some accounts
+   it is under **Settings**, **Domains & Routes**). The address looks like
+   `ausbreachtracker.YOUR-SUBDOMAIN.workers.dev`. The subdomain belongs to
+   your Cloudflare account and is part of the public address. `wrangler.jsonc`
+   keeps this address switched on and keeps Cloudflare's extra preview
+   addresses switched off, whatever the switches on that page are set to.
 
 From then on, Cloudflare rebuilds the site after each change to `main`.
 Cloudflare's GitHub app also adds a check to commits, and may comment on pull

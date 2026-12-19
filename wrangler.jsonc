@@ -1,11 +1,17 @@
 // Settings for hosting the website on Cloudflare.
 //
 // "name" must be the same as the name of the Worker in the Cloudflare dashboard.
+// "workers_dev" keeps the site's own workers.dev address switched on.
+// "preview_urls" keeps Cloudflare's extra preview addresses switched off. Each
+// one would go on showing an older copy of the site, which could include a
+// report that has since been removed.
 // "assets" points at the folder the site builder writes the finished website to.
 // The rules Cloudflare sends with every file are in site/_headers.
 {
-  "name": "breach-tracker",
+  "name": "ausbreachtracker",
   "compatibility_date": "2026-12-19",
+  "workers_dev": true,
+  "preview_urls": false,
   "assets": {
     "directory": "./_site"
   }

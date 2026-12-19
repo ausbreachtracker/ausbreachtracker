@@ -26,8 +26,21 @@
       <li><a href="#finder" data-menu="finder">Search and filter</a></li>
     </ul>
     <ul class="sidenav__list sidenav__list--links" id="links-side"></ul>
-    <div class="sidenav__theme" id="theme-row" hidden>
-      <button type="button" class="sidenav__button" id="theme-button">Switch to dark mode</button>
+    <div class="theme" id="theme-row" hidden>
+      <span class="theme__label" id="theme-label">Theme</span>
+      <div class="theme__switch" role="group" aria-labelledby="theme-label">
+        <button type="button" class="theme__option" id="theme-light" aria-pressed="false" aria-label="Light mode" title="Light mode">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>
+          </svg>
+        </button>
+        <button type="button" class="theme__option" id="theme-dark" aria-pressed="false" aria-label="Dark mode" title="Dark mode">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+            <path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z"/>
+          </svg>
+        </button>
+      </div>
     </div>
   </nav>
 

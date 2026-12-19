@@ -28,8 +28,8 @@
    The same sign with its two colours swapped: pale bands on a dark page.
    Red and green keep their meaning and their white lettering.
 
-   The page starts in whichever mode the device is set to. The button in the
-   menu switches it by writing data-theme on the <html> element (see app.js).
+   The page starts in whichever mode the device is set to. The switch in the
+   menu changes it by writing data-theme on the <html> element (see app.js).
    Nothing is saved in the browser, so the next visit starts from the device's
    setting again. The two blocks below must hold the same values. */
 @media (prefers-color-scheme: dark) {
@@ -534,30 +534,49 @@ main:focus-visible {
   font-weight: 700;
 }
 
-/* The dark and light switch: its own group at the foot of the menu. */
-.sidenav__theme {
-  border-top: 3px solid var(--ink);
-}
-
-.sidenav__button {
+/* The dark and light switch: its own row at the foot of the menu. Two
+   squares, a sun and a moon. The filled square is the mode in use. */
+.theme {
   display: flex;
   align-items: center;
-  width: 100%;
-  min-height: 3.25rem;
+  justify-content: space-between;
+  gap: 1rem;
   padding: 0.5rem var(--gutter);
-  border: 0;
+  border-top: 3px solid var(--ink);
   border-bottom: 1px solid var(--hairline);
-  border-radius: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
+}
+
+.theme__label {
   font-weight: 700;
-  text-align: left;
+}
+
+.theme__switch {
+  display: flex;
+  border: 2px solid var(--ink);
+}
+
+.theme__option {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
   cursor: pointer;
 }
 
-.sidenav__button:focus-visible {
-  outline-offset: -4px;
+.theme__option[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* Keep the focus ring above the neighbouring square. */
+.theme__option:focus-visible {
+  position: relative;
+  z-index: 1;
 }
 
 .sidetab {
