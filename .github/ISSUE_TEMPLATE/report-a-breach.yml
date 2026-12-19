@@ -85,12 +85,14 @@ body:
     attributes:
       label: Public link(s)
       description: |
-        Paste one to three web addresses, one per line. Each must start with https://
+        Paste one to three web addresses into the box below, one per line. Each must start with https://
+
         ✅ Good: the organisation's own notice page, an ABC / SBS / Guardian / SMH / news.com.au article, an ASX announcement.
+
         ❌ Not accepted: a link to a copy of an email, a screenshot, a Facebook or Reddit post, or a shared Google Drive file.
-      placeholder: |
-        https://www.abc.net.au/news/2026-12-17/example-article/123456
-        https://www.example.com.au/security-notice
+
+        A link looks like this made-up example: `https://www.abc.net.au/news/2026-12-17/example-article/123456`. Don't copy it. Use the real address of the page you found.
+      placeholder: "Paste your own link(s) here, one per line"
     validations:
       required: true
   - type: dropdown
