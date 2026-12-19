@@ -100,8 +100,8 @@ body:
   - type: dropdown
     id: data_exposed
     attributes:
-      label: What information was involved? (optional)
-      description: Choose everything the notice or article mentions. You can pick more than one. Leave blank if it doesn't say.
+      label: What information was leaked in the breach?
+      description: Choose everything the notice or article says was taken or exposed. You can pick more than one. If it doesn't say, choose the last option.
       multiple: true
       options:
         - Names
@@ -118,6 +118,9 @@ body:
         - Order or purchase history
         - Account details (usernames, member numbers)
         - Something else
+        - The notice or article doesn't say
+    validations:
+      required: true
   - type: input
     id: third_party
     attributes:
