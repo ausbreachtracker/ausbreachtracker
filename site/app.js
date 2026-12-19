@@ -515,12 +515,13 @@
   }
 
   // Dark and light. The page starts in whichever the device is set to (the
-  // style sheet does that by itself). The button in the menu switches it for
+  // style sheet does that by itself). The switch in the menu changes it for
   // this visit only: nothing is saved in the browser, so the next visit starts
   // from the device's setting again.
   function setUpTheme() {
     var root = document.documentElement;
-    var button = document.getElementById("theme-button");
+    var light = document.getElementById("theme-light");
+    var dark = document.getElementById("theme-dark");
     var device = window.matchMedia("(prefers-color-scheme: dark)");
 
     function isDark() {
@@ -528,17 +529,17 @@
       return chosen ? chosen === "dark" : device.matches;
     }
 
-    function label() {
-      button.textContent = isDark() ? "Switch to light mode" : "Switch to dark mode";
+    // Fill in the square for the mode in use.
+    function show() {
+      light.setAttribute("aria-pressed", isDark() ? "false" : "true");
+      dark.setAttribute("aria-pressed", isDark() ? "true" : "false");
     }
 
-    button.addEventListener("click", function () {
-      root.setAttribute("data-theme", isDark() ? "light" : "dark");
-      label();
-    });
+    light.addEventListener("click", function () { root.setAttribute("data-theme", "light"); show(); });
+    dark.addEventListener("click", function () { root.setAttribute("data-theme", "dark"); show(); });
     // The device itself can change mode while the page is open.
-    if (device.addEventListener) { device.addEventListener("change", label); } else { device.addListener(label); }
-    label();
+    if (device.addEventListener) { device.addEventListener("change", show); } else { device.addListener(show); }
+    show();
     document.getElementById("theme-row").hidden = false;
   }
 
