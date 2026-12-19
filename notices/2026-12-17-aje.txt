@@ -1,4 +1,4 @@
-[Email to customers. The recipient's name, email addresses, web addresses and the footer have been removed.]
+[Email to customers, supplied by a recipient. The recipient's name, email addresses, web addresses and the footer have been removed.]
 
 Dear [name removed],
 

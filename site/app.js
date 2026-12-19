@@ -47,6 +47,16 @@
     return String(text || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   }
 
+  // Text as the search compares it: folded, punctuation taken out, single
+  // spaces. "Dan Murphy's" and "dan murphys" come out the same, whichever
+  // kind of apostrophe is typed.
+  function plain(text) {
+    return fold(text)
+      .replace(/[\u0021-\u002f\u003a-\u0040\u005b-\u0060\u007b-\u007e\u00a1-\u00bf\u2000-\u206f]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
   function parseWritten(value) {
     var m = WRITTEN.exec(String(value || ""));
     if (!m) { return null; }
@@ -202,7 +212,64 @@
     }
   }
 
-  function matches(entry) {
+  // The fewest typing slips between `word` and the start of `text`. A slip is
+  // one letter missing, added or wrong, or two neighbouring letters swapped.
+  function slipsFromStart(word, text) {
+    var before = null;   // the row two letters back, for swapped neighbours
+    var last = [];
+    var row, i, j, cost, best;
+    for (j = 0; j <= text.length; j += 1) { last[j] = j; }
+    for (i = 1; i <= word.length; i += 1) {
+      row = [i];
+      for (j = 1; j <= text.length; j += 1) {
+        cost = word.charAt(i - 1) === text.charAt(j - 1) ? 0 : 1;
+        row[j] = Math.min(last[j] + 1, row[j - 1] + 1, last[j - 1] + cost);
+        if (before && j > 1 && word.charAt(i - 1) === text.charAt(j - 2) &&
+            word.charAt(i - 2) === text.charAt(j - 1)) {
+          row[j] = Math.min(row[j], before[j - 2] + 1);
+        }
+      }
+      before = last;
+      last = row;
+    }
+    best = last[0];
+    for (j = 1; j <= text.length; j += 1) {
+      if (last[j] < best) { best = last[j]; }
+    }
+    return best;
+  }
+
+  // True when `word` is neighbouring words of `text` typed with no space
+  // between them, as in "bigw" for "big w".
+  function runTogether(word, text) {
+    var parts = text.split(" ");
+    var joined = parts.join("");
+    var at = 0;
+    for (var i = 0; i < parts.length; i += 1) {
+      if (joined.slice(at, at + word.length) === word) { return true; }
+      at += parts[i].length;
+    }
+    return false;
+  }
+
+  // True when `word` is close to the start of some word in `text`. Words of
+  // 5 to 7 letters may have one slip, longer words two, shorter words none.
+  function nearWord(word, text) {
+    var allowed = word.length >= 8 ? 2 : (word.length >= 5 ? 1 : 0);
+    var at;
+    if (!allowed || word.length > 40) { return false; }
+    for (at = 0; at < text.length; at += 1) {
+      if ((at === 0 || text.charAt(at - 1) === " ") &&
+          slipsFromStart(word, text.slice(at, at + word.length + allowed)) <= allowed) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // `close` also accepts words with small typing slips. draw() only asks for
+  // that when a search finds nothing as typed.
+  function matches(entry, close) {
     if (state.sector && entry.sector !== state.sector) { return false; }
     if (state.status && entry.status !== state.status) { return false; }
     if (state.from || state.to) {
@@ -212,11 +279,12 @@
       if (state.to && day > state.to) { return false; }
     }
     if (state.q) {
-      var haystack = fold([entry.organisation, entry.parent, entry.third_party,
+      var haystack = plain([entry.organisation, entry.parent, entry.third_party,
         sectorLabel(entry.sector)].join(" "));
-      var words = fold(state.q).split(/\s+/).filter(Boolean);
+      var words = plain(state.q).split(" ").filter(Boolean);
       for (var i = 0; i < words.length; i += 1) {
-        if (haystack.indexOf(words[i]) === -1) { return false; }
+        if (haystack.indexOf(words[i]) !== -1 || runTogether(words[i], haystack)) { continue; }
+        if (!close || !nearWord(words[i], haystack)) { return false; }
       }
     }
     return true;
@@ -228,13 +296,20 @@
 
   function draw() {
     var all = state.data.entries || [];
-    var shown = all.filter(matches);
+    var shown = all.filter(function (entry) { return matches(entry, false); });
+    // Nothing matches the search as typed: look again, allowing small slips.
+    var closeOnly = false;
+    if (!shown.length && state.q) {
+      shown = all.filter(function (entry) { return matches(entry, true); });
+      closeOnly = shown.length > 0;
+    }
     var result = document.getElementById("result");
     feed.textContent = "";
 
     result.hidden = !filtersOn();
     document.getElementById("result-text").textContent =
-      "Showing " + shown.length + " of " + plural(all.length, "report") + ".";
+      "Showing " + shown.length + " of " + plural(all.length, "report") + "." +
+      (closeOnly ? " No exact match, so close matches are shown." : "");
 
     if (!all.length) {
       feed.appendChild(el("p", "notice", "No reports yet."));

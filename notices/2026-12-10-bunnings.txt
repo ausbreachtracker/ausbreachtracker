@@ -1,4 +1,4 @@
-[Email to customers whose information was not affected. The recipient's name, email addresses, web addresses and the footer have been removed.]
+[Email to customers whose information was not affected, supplied by a recipient. The recipient's name, email addresses, web addresses and the footer have been removed.]
 
 Important notice regarding your personal information
 
