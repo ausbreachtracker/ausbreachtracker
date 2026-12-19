@@ -163,6 +163,10 @@ What you may see:
 - **An issue that is not a report**, such as someone pointing out a mistake.
   The workflow leaves those alone.
 
+The form makes people say what information was leaked. Someone who chooses
+"The notice or article doesn't say" gets an entry with an empty list, which
+waits for you like a hand-made one would.
+
 The workflow runs only while `TRACKER_AUTORUN` is `on`, like the robot. A form
 report sent while it is off stays an ordinary issue; opening and closing it
 again does not re-run the workflow, so make such an entry yourself.
