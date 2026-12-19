@@ -14,7 +14,11 @@ name: Report form
 #   - Job 1 whenever an issue is opened, but ONLY when the repository variable
 #     TRACKER_AUTORUN is "on": the same switch as the robot.
 #   - Job 2 whenever a pull request is closed. It does nothing unless the pull
-#     request came from the form.
+#     request came from the form. It uses the ordinary pull_request trigger,
+#     not pull_request_target, which GitHub blocks on public repositories by
+#     default. For a pull request from a fork its token is read-only, which is
+#     fine: such a pull request never came from the form, so the job only
+#     reads it and stops.
 #
 # Safety notes
 #   - Only main is checked out, in both jobs. Nothing from an issue or a pull
@@ -25,7 +29,7 @@ name: Report form
 on:
   issues:
     types: [opened]
-  pull_request_target:
+  pull_request:
     types: [closed]
 
 permissions: {}
@@ -66,7 +70,7 @@ jobs:
 
   close:
     name: Close the report when its pull request is closed
-    if: github.event_name == 'pull_request_target' && github.event.pull_request.merged == false
+    if: github.event_name == 'pull_request' && github.event.pull_request.merged == false
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
