@@ -1,0 +1,14 @@
+{
+  "organisation": "McPherson's",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-10",
+  "occurred": "2026-12-09",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.abc.net.au/news/2026-12-10/live-updates-markets-blog-december-10/107481258"
+  ],
+  "data_exposed": [],
+  "third_party": "",
+  "summary": "McPherson's, the owner of Manicare, Swisspers and Lady Jayne, told the ASX of unauthorised access to its IT systems, detected on 9 December. The incident stopped the company fulfilling orders. The ABC's report does not say whether personal information was involved."
+}

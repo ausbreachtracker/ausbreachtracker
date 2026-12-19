@@ -1,0 +1,15 @@
+{
+  "organisation": "Australian Finance Group (AFG)",
+  "parent": "",
+  "sector": "finance",
+  "disclosed": "2026-12-11",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.brokerdaily.au/broker/22361-afg-confirms-broker-data-accessed-in-cyber-breach",
+    "https://www.abc.net.au/news/2026-12-14/asx-markets-business-live-news/107494624"
+  ],
+  "data_exposed": [],
+  "third_party": "",
+  "summary": "AFG said two of its ancillary websites used by brokers were accessed without authorisation, exposing data on 13 brokers through online forms. It said no customer data was accessed. The ABC reported on 14 December that AFG had also taken its BrokerEngine platform offline after suspicious activity."
+}

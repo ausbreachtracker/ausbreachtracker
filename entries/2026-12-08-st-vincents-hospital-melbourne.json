@@ -1,0 +1,15 @@
+{
+  "organisation": "St Vincent's Hospital Melbourne",
+  "parent": "",
+  "sector": "health",
+  "disclosed": "2026-12-08",
+  "occurred": "2026-12-02",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.svha.org.au/news/latest/data-breach-at-st-vincent-s-hospital-melbourne",
+    "https://www.healthcareitnews.com/news/anz/major-victoria-health-services-hit-cyberattacks"
+  ],
+  "data_exposed": [],
+  "third_party": "",
+  "summary": "St Vincent's Hospital Melbourne said it identified unauthorised access to internal information on 2 December, part of a wider campaign against Victorian health services. It said the incident was contained and limited to its Melbourne site, and it was still reviewing what information was involved."
+}

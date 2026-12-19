@@ -1,0 +1,19 @@
+{
+  "organisation": "AMP Bank",
+  "parent": "AMP",
+  "sector": "finance",
+  "disclosed": "2026-12-18",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.reuters.com/legal/litigation/amp-says-third-party-breach-exposed-data-nearly-4950-individuals-2026-12-18",
+    "https://abc.net.au/news/2026-12-18/amp-confirms-cyber-attack-affecting-nearly-5000-people/107518942"
+  ],
+  "data_exposed": [
+    "identity documents",
+    "financial details",
+    "other"
+  ],
+  "third_party": "Simpology",
+  "summary": "AMP said a cybersecurity incident at Simpology, a provider that supports AMP Bank's mortgage lending, led to unauthorised access to customer information. It estimated about 4,950 home loan customers were affected. Identity documents, personal details and mortgage application records were involved."
+}

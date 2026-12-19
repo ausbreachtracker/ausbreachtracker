@@ -1,0 +1,21 @@
+{
+  "organisation": "Queensland Rural and Industry Development Authority (QRIDA)",
+  "parent": "",
+  "sector": "government",
+  "disclosed": "2026-12-12",
+  "occurred": "2026-12-11",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.abc.net.au/news/2026-12-12/victims-witnesses-information-accessed-justice-dept-scam/107492478",
+    "https://www.cdsb.qld.gov.au/news/cyber-response",
+    "https://www.qrida.qld.gov.au/"
+  ],
+  "data_exposed": [
+    "names",
+    "home addresses",
+    "dates of birth",
+    "phone numbers"
+  ],
+  "third_party": "",
+  "summary": "QRIDA said it found unauthorised access to its ApplyOnline grants portal on 11 December and took the portal offline. The Queensland Government said 12 profiles were accessed. Names, addresses, dates of birth and phone numbers were involved, and the people affected were contacted."
+}

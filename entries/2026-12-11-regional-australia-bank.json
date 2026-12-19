@@ -1,0 +1,18 @@
+{
+  "organisation": "Regional Australia Bank",
+  "parent": "",
+  "sector": "finance",
+  "disclosed": "2026-12-11",
+  "occurred": "2026-12-09",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.netimes.com.au/2026/12/11/regional-australia-bank-the-latest-to-be-targeted-in-wave-of-cyber-security-incidents/"
+  ],
+  "data_exposed": [
+    "account details",
+    "financial details",
+    "other"
+  ],
+  "third_party": "",
+  "summary": "Regional Australia Bank said it identified a cyber security incident on 9 December in which some of its information was accessed. Contact, account and past transaction details may be involved. The bank said its core banking system, internet banking and mobile app were not compromised."
+}

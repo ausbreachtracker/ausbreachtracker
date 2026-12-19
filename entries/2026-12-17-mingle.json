@@ -1,0 +1,15 @@
+{
+  "organisation": "Mingle",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-17",
+  "occurred": "2026-12-10",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.abc.net.au/news/2026-12-17/yotpo-data-breach-hits-major-retailers-kathmandu-ripcurl/107511614",
+    "https://eftm.com/2026/12/kmart-cyber-breach-yotpo-285255"
+  ],
+  "data_exposed": [],
+  "third_party": "Yotpo",
+  "summary": "Mingle is named in news reports among the Australian brands affected by the breach at Yotpo, a provider of product reviews and loyalty programs for online stores. The reports do not say what customer information was involved."
+}

@@ -1,0 +1,15 @@
+{
+  "organisation": "Bikebug",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-16",
+  "occurred": "2026-12-10",
+  "occurred_is": "found",
+  "sources": [
+    "https://thenightly.com.au/australia/listed-every-aussie-company-targeted-by-hacks-c-23282109",
+    "https://www.abc.net.au/news/2026-12-17/yotpo-data-breach-hits-major-retailers-kathmandu-ripcurl/107511614"
+  ],
+  "data_exposed": [],
+  "third_party": "Yotpo",
+  "summary": "Bikebug is on The Nightly's list of brands affected by the breach at Yotpo, a provider of product reviews and loyalty programs for online stores. The list says Bikebug reported that historic data was exposed although it had stopped using Yotpo."
+}

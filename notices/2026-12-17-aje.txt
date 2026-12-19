@@ -1,0 +1,46 @@
+[Email to customers, supplied by a recipient. The recipient's name, email addresses, web addresses and the footer have been removed.]
+
+Dear [name removed],
+
+We are writing to notify you of a data breach involving Yotpo, a third-party provider previously used by Aje for its SMS, email and product reviews programs. The breach has affected multiple brands globally, including Aje and Aje Athletica. Yotpo has confirmed that your personal information was among the information affected.
+
+WHAT HAPPENED
+Yotpo has advised us that an unauthorised party gained access to one of its internal systems and downloaded data held within that system, including information relating to some Aje and Aje Athletica customers.
+
+Aje no longer uses Yotpo. The breach occurred within Yotpo's systems and did not affect Aje's own systems, including our website and online stores.
+
+WHAT INFORMATION WAS INVOLVED
+Based on the information Yotpo has provided to us, the information involved is your name, email address and phone number. No payment card details or passwords were involved.
+
+WHAT WE ARE DOING
+Following notification of the breach, we have worked with Yotpo to understand what happened and identify the affected customers.
+
+We have also taken steps to ensure that all remaining Aje customer information held by Yotpo is permanently deleted.
+
+We have notified the Office of the Australian Information Commissioner and continue to seek further information from Yotpo about the breach.
+
+WHAT WE RECOMMEND
+As your name, email address and phone number were involved in the breach, we recommend that you:
+
+- Be cautious of unexpected emails, SMS messages or phone calls claiming to come from Aje, Aje Athletica or Yotpo.
+- Be particularly alert to messages referring to your previous purchases, orders or loyalty account.
+- Avoid clicking links or opening attachments in unexpected or suspicious messages.
+- Do not provide personal information, passwords, verification codes or payment details in response to unexpected communications.
+- Contact Aje directly using the contact details on our official website if you are unsure whether a communication is genuine.
+- Contact your bank immediately if you believe your information has been misused or you have suffered financial loss.
+
+You can report scam messages to Scamwatch at [web address removed]. If you are concerned about your personal information or think you may have been scammed, IDCARE, Australia's national identity and cyber support service, offers free support on 1800 595 160 or at [web address removed]. For your security, this email does not contain any links.
+
+HOW TO CONTACT US
+If you have any questions, please contact our privacy team at [email address removed].
+
+For any further advice, you may also contact the Office of the Australian Information Commissioner (OAIC).
+
+OUR COMMITMENT TO YOU
+Your privacy and trust are important to us. We sincerely apologise for any concern or inconvenience this data breach may cause.
+
+Aje is committed to handling this matter responsibly and transparently. We will keep you informed and provide any further relevant information as it becomes available.
+
+Kind regards,
+
+The Aje Privacy Team

@@ -1,0 +1,18 @@
+{
+  "organisation": "Officeworks",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-14",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.officeworks.com.au/resources/pdfs/media-centre/2026/moorup_media_release.pdf"
+  ],
+  "data_exposed": [
+    "names",
+    "identity documents",
+    "other"
+  ],
+  "third_party": "Moorup Technology",
+  "summary": "Officeworks said it was told on 14 December of a cyber security incident at Moorup Technology, which provides its trade-in services. About 10,000 customers may have had names, contact details and driver licence or passport numbers accessed. Moorup has contacted affected customers directly."
+}

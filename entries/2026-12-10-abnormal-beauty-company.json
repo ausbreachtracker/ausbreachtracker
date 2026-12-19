@@ -1,0 +1,19 @@
+{
+  "organisation": "Abnormal Beauty Company",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-10",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://thenightly.com.au/australia/listed-every-aussie-company-targeted-by-hacks-c-23282109"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "order history",
+    "other"
+  ],
+  "third_party": "Bazaarvoice",
+  "summary": "Abnormal Beauty Company told customers on 10 December that names, email addresses, order numbers and city or state were taken in a hack of Bazaarvoice, a product review platform, according to The Nightly's list."
+}

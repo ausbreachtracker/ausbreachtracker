@@ -1,0 +1,338 @@
+# Running the tracker
+
+This is the guide for whoever looks after the tracker. Everything here can be
+done on the GitHub website or in the GitHub phone app. No code is needed.
+
+## How it fits together
+
+- Each breach is one small file in the `entries` folder.
+- People submit a breach by opening a pull request that adds one file.
+- A robot (the "Tracker" workflow on the Actions tab) checks open pull requests.
+  One that passes every check is merged and published with a red **UNVERIFIED**
+  marker. Anything else is left open with the label `needs-review` and a comment
+  saying why.
+- An entry shows a green **VERIFIED** marker only when its name is listed in
+  `verified.txt`. The robot adds names to that file when you do one of the two
+  things under "Turning an entry green" below.
+- The website is rebuilt from the `entries` folder each time something changes.
+
+## One-time setup
+
+Do these once, in this order.
+
+1. **Make the repository public** (Settings, General, Danger Zone, Change
+   visibility), or stay private if your GitHub plan includes Pages for private
+   repositories. On the free plan, Pages only works for public repositories.
+2. **Switch on Pages.** Settings, then Pages in the sidebar. Under "Build and
+   deployment", under "Source", choose **GitHub Actions**.
+3. **Publish once by hand.** Actions tab, choose "Tracker" on the left, press
+   **Run workflow**, then the green **Run workflow** button. When it finishes,
+   open Settings, Pages to find the address of the site.
+4. **Switch on the protections** listed under "Settings to switch on" below.
+5. **Switch on automatic running.** Settings, then "Secrets and variables" in
+   the sidebar, then Actions. Open the **Variables** tab, press **New repository
+   variable**, and enter the name `TRACKER_AUTORUN` and the value `on`.
+
+Until step 5 is done, the robot does nothing by itself. Scheduled runs are still
+listed on the Actions tab every 15 minutes, but their jobs are skipped. That is
+expected.
+
+## Turning an entry green
+
+Either of these marks an entry as checked by a person:
+
+- **Add the `verified` label after the robot has accepted the entry.** Check the
+  published entry against its source first, then add the label to its pull
+  request.
+- **Merge the pull request yourself.** Use this for a pull request the robot
+  held for review. The robot then adds the `verified` label for you.
+
+A `verified` label put on a pull request before the robot accepts it does not
+count, because the submitter could change the pull request after you looked. The
+robot takes such a label off when it accepts, and says so in its comment.
+
+The green marker appears after the robot's next run, within about 15 minutes.
+Press **Run workflow** on the Actions tab if you want it sooner.
+
+To take the green marker off again, edit `verified.txt` and delete the line
+with that entry's name. The robot leaves it off from then on. To turn the entry
+green again, add the line back yourself.
+
+## Reviewing a held pull request
+
+Open the pull request and read the robot's comment.
+
+- If the comment opens with a warning in bold about a harmful website, do not
+  open that link. See "The known-bad-site check" below.
+- If the entry is good, merge it. It is published as VERIFIED.
+- If it is rubbish, close it.
+- If the submitter needs to fix something, they can update the pull request and
+  the robot checks it again.
+
+## Everyday jobs
+
+| Job | How |
+| --- | --- |
+| Remove an entry | Delete its file from the `entries` folder. |
+| Correct an entry | Edit its file in the `entries` folder. If the date or organisation changes, rename the file to match. |
+| Trust another news site | Add its website name on a new line in `config/trusted-sources.txt`. |
+| Stop trusting a site | Delete its line from `config/trusted-sources.txt`. |
+| Stop a spammer | Add their GitHub username on a new line in `config/blocked-users.txt`. Their submissions then always wait for you, and the robot does not even download them. |
+| Pause the robot | Change the `TRACKER_AUTORUN` variable to `off`. |
+| Change the site title | Edit `title` or `tagline` in `config/settings.json`. |
+| Change the advice link | Edit `advice_link` in `config/settings.json`. It needs a short `label` and an `https` `url`. Delete `advice_link` to take the link off the page. |
+| Show what a notice said | See "Adding the wording of a notice" below. |
+| Change the limits | Edit the numbers under `limits` in `config/settings.json`. |
+
+Changes you make to `main` are published within a minute or two when automatic
+running is on.
+
+## Adding the wording of a notice
+
+A report can show the wording the organisation sent to the people affected,
+folded away under "What the notice said". Only you can add it. The robot never
+merges a pull request that adds one.
+
+1. Copy the wording into a plain text file. Never upload the email itself, a
+   PDF of it or a screenshot.
+2. Take out every personal detail: names, email addresses, links, website
+   addresses, and any account, order or reference number. Leave a note in
+   square brackets where something came out, such as `[name removed]` or
+   `[web address removed]`. Drop the unsubscribe lines and the footer.
+3. Save the file in the `notices` folder with the same name as the entry,
+   ending in `.txt`. For `entries/2026-01-31-example-shop.json` that is
+   `notices/2026-01-31-example-shop.txt`.
+
+The wording is shown only while the entry is verified. As a safety net, the
+site builder leaves out any notice that contains an @ sign or a web address, is
+over 6,000 bytes, or has no entry with the same name. Each one left out is
+listed on the run's summary page, marked NOTICE LEFT OUT. The safety net cannot
+recognise a name or a phone number, so read the file again before you save it.
+
+To take the wording off again, delete the file.
+
+## What the robot checks before accepting
+
+Before it downloads anything:
+
+- The submitter is an ordinary user account and is not on the blocked list.
+- GitHub's own summary of the pull request says it is one changed file, with no
+  deletions, at most 200 added lines and at most 20 commits.
+
+Form of the submission:
+
+- The pull request adds exactly one new file in `entries` and touches nothing
+  else. A pull request that changes any other file is never merged by the robot.
+- The file is an ordinary text file under 4 KB, and valid JSON.
+- Only the known fields are present. A submission cannot mark itself verified.
+- Names use plain letters, numbers and simple punctuation, with no web
+  addresses, code or line breaks.
+- The sector and the kinds of data exposed come from the fixed lists in
+  `config/settings.json`.
+- The entry lists at least one kind of data exposed. One that lists none waits
+  for a person, because the robot cannot tell an outage from a hack or a leak.
+  The robot does not compare the list with the article.
+- The date is real and not in the future, and the file name matches the date
+  and organisation.
+
+Sources:
+
+- One to three links, all `https`, all on websites in
+  `config/trusted-sources.txt`.
+- Each link is a plain article address. A link with a question mark in it, or
+  one that points to a search page, waits for a person. A search page repeats
+  whatever was searched for, so it could make any organisation look reported.
+- The robot opens each link once. It obeys the website's robots.txt, refuses
+  any redirect to a website that is not on the trusted list, and reads at most
+  2 MB.
+- Each page must name the organisation close to a word about a breach: either
+  the name is in the page title and a breach word is somewhere on the page, or
+  the name sits within about 400 characters of a breach word in the text. The
+  breach words are listed under `breach_keywords` in `config/settings.json`.
+- A parent company or third party given in the entry must appear on a source
+  page.
+- If a page states the day it was published, the disclosed date in the entry
+  may not be later than that day, with one day's leeway for time zones. This
+  stops an old article being used to report a breach as if it were new.
+
+Duplicates and spam:
+
+- No existing entry uses the same link, or has the same organisation within
+  7 days.
+- No entry with the same file name was published before and later removed.
+  Otherwise a removed entry could be put back with different contents.
+- The submitting account is at least 14 days old.
+- The same account has sent no more than 3 submissions in the last day,
+  counting this one.
+- No more than 30 entries are accepted automatically in any 24 hours. Past that,
+  good submissions simply wait and are accepted later. The count is taken from
+  the history of `main`, which nobody outside can change.
+
+Three more protections apply on the website itself:
+
+- The free-text summary of an entry is only shown once the entry is verified.
+- The wording of a notice is only shown once the entry is verified, and never
+  when it contains an @ sign or a web address.
+- The page shows every entry as plain text and only draws `https` links.
+
+## What the robot cannot judge
+
+The robot confirms that a trusted page mentions the organisation near words
+about a breach, and that the page is not older than the entry's date when the
+page states its date. It cannot tell:
+
+- whether the details in the entry match the article
+- whether the name is the organisation the article is about, or only a word
+  that happens to appear in it
+- whether the words on the page were written by the news site or by a member of
+  the public, on a site that shows readers' comments
+- how old a page is, when the page does not state its date in a form the robot
+  can read
+
+That is what the red UNVERIFIED marker is for.
+
+## The known-bad-site check
+
+Two free public services keep lists of websites known for malware or phishing:
+Cloudflare (1.1.1.1 for Families) and Quad9. The tracker asks both about every
+website it links to. Only the website name is sent, never the full link.
+
+**When the robot sets a submission aside**, it looks up the websites the
+submission links to. If either service lists one as harmful, the robot's
+comment opens with a warning in bold. Do not open that link. If the check could
+not be completed, the comment says so.
+
+**When the website is built**, every link is looked up again:
+
+- A link is published only when both services answered and neither lists its
+  website.
+- A link to a listed website is left out. An entry left with no link at all is
+  left out as well. This applies to verified entries too.
+- Each time, both services are first asked about their own test website, which
+  they must refuse. If a service does not answer, or fails that test, the build
+  stops with an error. Nothing is published and the website stays as it was.
+
+The advice link set in `config/settings.json` is looked up the same way, and
+left off the page unless both services clear its website.
+
+Links left out are listed on the run's summary page (Actions tab, then open the
+run), marked LINK LEFT OUT, ENTRY LEFT OUT or ADVICE LINK LEFT OUT.
+
+**If a build stops**, the run shows as failed and its summary says which service
+was not working. Nothing is lost. Press **Run workflow** on the Actions tab
+later to try again. New entries appear once a build succeeds.
+
+**What it cannot do.** It only knows websites that have already been reported to
+those two services, so a brand-new harmful website passes. It judges the
+website name, not the page, so it cannot see a harmful page on an otherwise
+ordinary website.
+
+## Keeping it safe
+
+### What is already built in
+
+- Code from a pull request is never run. Submitted files are only read as data,
+  by tools that always come from `main`.
+- The robot can only merge a pull request that adds one valid entry file. It
+  cannot merge a change to the tools, the website, the settings or the
+  workflow. Those always need a person.
+- The robot only runs the code in the `tools` folder on `main`. A file placed
+  anywhere else cannot be picked up and run by it.
+- Each pull request has 60 seconds to download. One that cannot be downloaded
+  or read is set aside with a note and is not tried again unless it changes.
+- The robot always reads the newest open pull requests, and handles new ones
+  before ones already set aside. Drafts are left alone and use up nothing. Each
+  run settles at most 50 new pull requests, opens at most 150, and stops
+  starting new work after 9 minutes. A backlog cannot hide a real submission.
+- The robot checks any one pull request at most 5 times, and stops altogether
+  on one with 100 or more comments. It cannot be made to post comments without
+  end.
+- Only the robot's own comments tell it what it has already checked. Copying
+  its hidden marker into a comment does nothing.
+- The website is built only from real files in the `site` folder. A link to a
+  file somewhere else is never published.
+- The website loads nothing from other websites, and refuses to show itself
+  inside a frame on someone else's page.
+- The repository holds no passwords or keys. Nothing here needs any. Do not add
+  secrets to the repository settings.
+
+### Settings to switch on
+
+These live in GitHub's settings, so they are yours to switch on. GitHub only
+offers them once the repository is public (on the free plan).
+
+1. **Protect `main` from being rewritten or deleted.** Settings, then find
+   **Rulesets** in the sidebar under "Code, planning, and automation". Press
+   **New ruleset**, then **New branch ruleset**. Give it a name, change
+   **Disabled** to **Active**, and under "Target branches" press **Add a
+   target** so that it covers `main`. Leave **Restrict deletions** and **Block
+   force pushes** ticked, then press **Create**. Do not tick "Require a pull
+   request before merging". That rule wants every change to `main` to come
+   through a pull request, and the robot saves the verified list straight to
+   `main`.
+2. **Let people report security problems privately.** Settings, then **Advanced
+   Security** in the sidebar under "Security and quality", then **Enable**
+   beside "Private vulnerability reporting". This is what `SECURITY.md` points
+   people to.
+3. **Cap open pull requests per person.** Settings, then **Moderation options**,
+   then **Interaction limits**. Under "Pull request limits", choose the most
+   open pull requests someone without write access may have at once, and tick
+   **Count draft pull requests toward the limit**.
+
+### If someone floods the tracker
+
+Use these in order, stopping when the flood stops.
+
+1. Add the account to `config/blocked-users.txt`.
+2. Settings, **Moderation options**, **Interaction limits**. Under "Temporary
+   interaction limits", press **Enable** beside "Limit to existing users" or
+   "Limit to prior contributors" and pick how long.
+3. Change the `TRACKER_AUTORUN` variable to `off`. The site stays up. Nothing new
+   is accepted until you switch it back on.
+
+### Only a person can stop these
+
+- **A bad change you merge yourself.** Read any pull request that touches
+  anything outside `entries` before merging it, above all `.github`, `tools`,
+  `site` and `config`. Adding a website to `config/trusted-sources.txt` lets the
+  robot accept links from it.
+- **A wrong entry backed by a real article.** The robot cannot tell. Check the
+  entry before adding `verified`.
+- **Someone getting into your GitHub account.** They would control everything.
+  Keep two-factor sign-in on.
+- **Things done under your account count as you.** Anything that merges an entry
+  pull request or adds `verified` while signed in as you turns the entry green,
+  whoever or whatever pressed the button.
+
+## Files
+
+| Path | What it is |
+| --- | --- |
+| `entries/` | One file per breach. |
+| `verified.txt` | Names of entries a person has checked. |
+| `notices/` | The wording of an organisation's notice, one text file per entry, with personal details taken out. Added by a maintainer only. |
+| `config/trusted-sources.txt` | Websites the robot will accept links from. |
+| `config/blocked-users.txt` | Accounts the robot never accepts from. |
+| `config/settings.json` | Site title, advice link, sectors, data types, breach words and limits. |
+| `site/` | The web page. `site/fonts/` holds the Overpass typeface and its licence. |
+| `site/_headers` | For hosting on Cloudflare: the security rules Cloudflare sends with every file. They repeat the rules inside `site/index.html`. |
+| `wrangler.jsonc` | For hosting on Cloudflare: the name of the site there, and which folder holds the built website. |
+| `tools/tracker/` | The robot and the site builder. Python, with nothing to install. The known-bad-site check also uses the `curl` program. |
+| `tools/tests/` | Checks for the tools. |
+| `.github/workflows/tracker.yml` | Tells GitHub when to run the robot. |
+| `SECURITY.md` | How to report a security problem privately. |
+
+## For anyone working on the tools
+
+From the repository folder:
+
+```
+cd tools
+python3 -m unittest discover -s tests -t .
+```
+
+To see what the robot would decide without changing anything:
+
+```
+PYTHONPATH=tools python3 -m tracker.sweep --repo OWNER/REPO --dry-run
+```

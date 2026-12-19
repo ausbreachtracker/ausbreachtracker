@@ -1,0 +1,12 @@
+// Settings for hosting the website on Cloudflare.
+//
+// "name" must be the same as the name of the Worker in the Cloudflare dashboard.
+// "assets" points at the folder the site builder writes the finished website to.
+// The rules Cloudflare sends with every file are in site/_headers.
+{
+  "name": "breach-tracker",
+  "compatibility_date": "2026-12-19",
+  "assets": {
+    "directory": "./_site"
+  }
+}

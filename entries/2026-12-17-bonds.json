@@ -1,0 +1,19 @@
+{
+  "organisation": "Bonds",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-17",
+  "occurred": "2026-12-10",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.abc.net.au/news/2026-12-17/yotpo-data-breach-hits-major-retailers-kathmandu-ripcurl/107511614",
+    "https://www.smartcompany.com.au/information-technology/yotpo-breach-exposes-customer-data-for-rip-curl-purebaby-antler-and-more/"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers"
+  ],
+  "third_party": "Yotpo",
+  "summary": "Bonds emailed customers to say Yotpo had advised that names, email addresses and phone numbers were affected in the breach of its systems, the ABC reported. Bonds said its website and payment systems were not affected, and paused its product review function."
+}

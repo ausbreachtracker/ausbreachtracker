@@ -1,0 +1,19 @@
+{
+  "organisation": "Sparky Direct",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-03",
+  "occurred": "2026-10-15",
+  "occurred_is": "",
+  "sources": [
+    "https://www.sparkydirect.com.au/security-notice"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "order history",
+    "other"
+  ],
+  "third_party": "Bazaarvoice",
+  "summary": "Sparky Direct said customer data was accessed at Bazaarvoice, its product reviews supplier, between 15 and 22 October. It emailed about 17,300 customers on 3 December. First names, email addresses and order details were involved. Passwords, payment details and delivery addresses were not."
+}

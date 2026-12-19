@@ -1,0 +1,19 @@
+{
+  "organisation": "Origin Energy",
+  "parent": "",
+  "sector": "technology",
+  "disclosed": "2026-12-16",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://au.finance.yahoo.com/news/origin-energy-hit-second-cyber-234200155.html",
+    "https://www.smartcompany.com.au/information-technology/live-update-cybersecurity-incidents-and-breaches-december-16/"
+  ],
+  "data_exposed": [
+    "names",
+    "home addresses",
+    "phone numbers"
+  ],
+  "third_party": "",
+  "summary": "Origin Energy said it was investigating unauthorised access to its online customer portal, found during routine security testing. Customer names, addresses and phone numbers may have been exposed. This is a separate incident from the one at its subsidiary 1Bill, which has its own report."
+}

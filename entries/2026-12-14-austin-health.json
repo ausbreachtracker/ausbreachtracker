@@ -1,0 +1,16 @@
+{
+  "organisation": "Austin Health",
+  "parent": "",
+  "sector": "health",
+  "disclosed": "2026-12-14",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.austin.org.au/cyber-security-incident",
+    "https://www.healthcareitnews.com/news/anz/major-victoria-health-services-hit-cyberattacks",
+    "https://www.abc.net.au/news/2026-12-17/health-service-hacks-victoria-inevitable-cybersecurity-experts/107509898"
+  ],
+  "data_exposed": [],
+  "third_party": "",
+  "summary": "Austin Health said it was responding to a cyber security incident involving unauthorised access to internal information, with no disruption to hospital services. It said specialists were reviewing the affected files to work out what was taken and who is affected, and it would contact them directly."
+}

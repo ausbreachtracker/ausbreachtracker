@@ -1,0 +1,16 @@
+{
+  "organisation": "Icon Cancer Centre",
+  "parent": "",
+  "sector": "health",
+  "disclosed": "2026-10-12",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.cyberdaily.au/security/14285-exclusive-australian-patient-data-compromised-in-icon-cancer-centre-hack"
+  ],
+  "data_exposed": [
+    "health information"
+  ],
+  "third_party": "",
+  "summary": "Icon Oncology Group, which runs Icon Cancer Centre, confirmed unauthorised access to some patient information held on a supplier's system. It said the records appear to be separate correspondence documents, not complete patient files. A hacker had claimed online to be selling the data."
+}

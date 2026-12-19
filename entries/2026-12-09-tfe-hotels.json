@@ -1,0 +1,20 @@
+{
+  "organisation": "TFE Hotels",
+  "parent": "",
+  "sector": "hospitality",
+  "disclosed": "2026-12-09",
+  "occurred": "2026-12-07",
+  "occurred_is": "",
+  "sources": [
+    "https://travelweekly.com.au/tfe-hotels-confirms-data-breach-with-hannah-st-hotel-and-adina-guests-among-those-notified/",
+    "https://www.abc.net.au/news/2026-12-10/live-updates-markets-blog-december-10/107481258"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers",
+    "other"
+  ],
+  "third_party": "",
+  "summary": "TFE Hotels, the owner of Adina, said an outside party gained access on 7 December to guest reservation details held on a third-party technology platform. These may include names, contact details, stay dates and booking references. Card, bank and identity document details were not involved."
+}

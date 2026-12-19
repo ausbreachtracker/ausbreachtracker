@@ -1,0 +1,19 @@
+{
+  "organisation": "David Jones",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-16",
+  "occurred": "2026-12-10",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.sbs.com.au/news/article/what-is-yotpo-australia-data-breaches/l9n34vacd",
+    "https://www.abc.net.au/news/2026-12-17/yotpo-data-breach-hits-major-retailers-kathmandu-ripcurl/107511614"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "order history"
+  ],
+  "third_party": "Yotpo",
+  "summary": "David Jones told customers of unauthorised access to the systems of Yotpo, which runs product ratings and reviews on its website. It said the information held by Yotpo includes names, email addresses and products purchased, and that Yotpo advised the incident was contained."
+}

@@ -1,0 +1,20 @@
+{
+  "organisation": "Snowys Camping Goods",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-11-24",
+  "occurred": "2026-10-05",
+  "occurred_is": "",
+  "sources": [
+    "https://www.yourlifechoices.com.au/technology/bought-camping-gear-online-retailer-warns-customers-passwords-may-be-exposed/",
+    "https://thenightly.com.au/australia/listed-every-aussie-company-targeted-by-hacks-c-23282109"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers",
+    "passwords"
+  ],
+  "third_party": "",
+  "summary": "Snowys said malicious code on its website collected details that shoppers typed between 5 October and 16 November. Names, email addresses and phone numbers may have been exposed, along with passwords of people who signed in or registered. It said payment card details were not involved."
+}

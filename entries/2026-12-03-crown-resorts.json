@@ -1,0 +1,22 @@
+{
+  "organisation": "Crown Resorts",
+  "parent": "",
+  "sector": "hospitality",
+  "disclosed": "2026-12-03",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.crownresorts.com.au/media-centre/announcements/security-incident-update",
+    "https://thenightly.com.au/australia/listed-every-aussie-company-targeted-by-hacks-c-23282109",
+    "https://www.abc.net.au/news/2026-12-10/live-updates-markets-blog-december-10/107481258"
+  ],
+  "data_exposed": [
+    "names",
+    "home addresses",
+    "phone numbers",
+    "account details",
+    "identity documents"
+  ],
+  "third_party": "",
+  "summary": "Crown Resorts said a cyber security incident at a third-party provider exposed information about customers who registered for Crown Rewards or had a card reprinted. The ABC reported about 10,000 customers were affected. Crown said it would cover replacing affected identity documents."
+}

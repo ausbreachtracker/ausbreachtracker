@@ -1,0 +1,14 @@
+{
+  "organisation": "Cabcharge",
+  "parent": "",
+  "sector": "technology",
+  "disclosed": "2026-11-12",
+  "occurred": "2026-11-03",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.cabcharge.com.au/cabcharge-data-breach"
+  ],
+  "data_exposed": [],
+  "third_party": "",
+  "summary": "Cabcharge said that on 3 November it found an unauthorised party had accessed a content management system run by a third-party web supplier. The information dates from before November 2022 and relates to account applicants and some cardholders. It said no payment information was accessible."
+}

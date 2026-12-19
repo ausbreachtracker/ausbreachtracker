@@ -1,0 +1,23 @@
+{
+  "organisation": "Attorney-General's Department",
+  "parent": "",
+  "sector": "government",
+  "disclosed": "2026-12-11",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.abc.net.au/news/2026-12-11/australian-attorney-general-department-hit-by-cyber-attack/107489054",
+    "https://www.cyberdaily.au/security/14568-federal-a-g-s-department-hit-by-cyber-attack",
+    "https://itnews.com.au/news/a-gs-dept-reveals-breach-of-practitioner-register-631056"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers",
+    "home addresses",
+    "dates of birth",
+    "other"
+  ],
+  "third_party": "",
+  "summary": "The Attorney-General's Department said an unauthorised party accessed personal information in its Family Dispute Resolution Register, which holds details of about 2,500 practitioners. Names, gender, contact details, home addresses and dates of birth may be involved. It said the flaw was fixed."
+}

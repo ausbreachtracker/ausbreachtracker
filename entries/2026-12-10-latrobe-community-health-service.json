@@ -1,0 +1,15 @@
+{
+  "organisation": "Latrobe Community Health Service",
+  "parent": "",
+  "sector": "health",
+  "disclosed": "2026-12-10",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.lchs.com.au/updates/",
+    "https://www.abc.net.au/news/2026-12-10/monash-ivf-hacker-threatens-data-release/107484078"
+  ],
+  "data_exposed": [],
+  "third_party": "",
+  "summary": "Latrobe Community Health Service said an outside party gained unauthorised access to its internal information, and that data about some people who use or work in its services was published online. It said the incident was contained and that its review had found no bank account details."
+}

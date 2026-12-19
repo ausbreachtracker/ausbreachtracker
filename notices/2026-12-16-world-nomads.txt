@@ -1,0 +1,9 @@
+[Part of the email to customers, as a recipient quoted it publicly. The rest of the email was not in the copy.]
+
+We're notifying you of unauthorised access to a nib Travel web service related to your previous purchase of a World Nomads travel insurance policy. Some of your personal information was accessed as part of this incident and we're very sorry this has occurred.
+
+This information included your:
+
+- First and last name
+- Date of birth
+- Email address (where supplied).

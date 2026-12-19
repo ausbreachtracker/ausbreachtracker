@@ -1,0 +1,59 @@
+{
+  "site": {
+    "title": "Breach Tracker",
+    "tagline": "A crowdsourced tracker of Australian data breaches and cybersecurity fails.",
+    "advice_link": {
+      "label": "Protecting Your Personal Information",
+      "url": "https://www.nsw.gov.au/departments-and-agencies/id-support-nsw/learn/news/your-personal-information-has-been-exposed-a-data-breach-now-what"
+    }
+  },
+  "sectors": {
+    "retail": "Retail, fashion and consumer goods",
+    "hospitality": "Food, hospitality, tourism and entertainment",
+    "finance": "Finance, insurance and professional services",
+    "health": "Healthcare and aged care",
+    "technology": "Technology, infrastructure, energy and transport",
+    "government": "Government",
+    "education": "Education",
+    "other": "Other"
+  },
+  "data_types": [
+    "names",
+    "email addresses",
+    "phone numbers",
+    "home addresses",
+    "dates of birth",
+    "passwords",
+    "identity documents",
+    "financial details",
+    "health information",
+    "tax file numbers",
+    "employment records",
+    "order history",
+    "account details",
+    "other"
+  ],
+  "breach_keywords": [
+    "breach",
+    "hack",
+    "ransomware",
+    "cyber attack",
+    "cyberattack",
+    "cyber incident",
+    "cyber security incident",
+    "unauthorised access",
+    "unauthorized access",
+    "data leak",
+    "leaked",
+    "stolen",
+    "compromised",
+    "exposed"
+  ],
+  "limits": {
+    "min_account_age_days": 14,
+    "max_submissions_per_author_per_day": 3,
+    "max_auto_accepts_per_day": 30,
+    "duplicate_window_days": 7,
+    "max_sources": 3
+  }
+}

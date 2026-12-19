@@ -1,0 +1,4 @@
+# GitHub usernames whose submissions are never accepted automatically.
+#
+# One username per line, without the @. Lines starting with # are ignored.
+# Their pull requests still appear, but always wait for a person.

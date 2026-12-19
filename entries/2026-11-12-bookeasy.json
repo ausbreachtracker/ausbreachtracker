@@ -1,0 +1,21 @@
+{
+  "organisation": "Bookeasy",
+  "parent": "",
+  "sector": "technology",
+  "disclosed": "2026-11-12",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.abc.net.au/news/2026-11-12/queensland-parks-booking-system-hacked/107376788",
+    "https://www.bookeasy.com/bookeasy-status-update/"
+  ],
+  "data_exposed": [
+    "names",
+    "home addresses",
+    "email addresses",
+    "phone numbers",
+    "other"
+  ],
+  "third_party": "",
+  "summary": "Bookeasy, a booking provider used by national parks in Queensland, Victoria and South Australia, said it found unauthorised activity on its platform in early November. Names, addresses, email addresses, phone numbers and booking details may have been accessed. It said no credit card details were."
+}

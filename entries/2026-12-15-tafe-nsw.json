@@ -1,0 +1,17 @@
+{
+  "organisation": "TAFE NSW",
+  "parent": "",
+  "sector": "education",
+  "disclosed": "2026-12-15",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.abc.net.au/news/2026-12-15/nsw-tafe-cyber-security-saga-unauthorised-information-accessed/107503112"
+  ],
+  "data_exposed": [
+    "email addresses",
+    "account details"
+  ],
+  "third_party": "",
+  "summary": "The NSW minister responsible said an external party accessed the email addresses and user IDs of about 1,600 TAFE NSW students and staff, drawn from the student management system. He said there was no evidence the data had been taken. The affected accounts had their passwords reset."
+}

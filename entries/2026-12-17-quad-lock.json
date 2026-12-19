@@ -1,0 +1,15 @@
+{
+  "organisation": "Quad Lock",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-17",
+  "occurred": "2026-12-10",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.sbs.com.au/news/article/what-is-yotpo-australia-data-breaches/l9n34vacd",
+    "https://www.smartcompany.com.au/information-technology/yotpo-breach-exposes-customer-data-for-rip-curl-purebaby-antler-and-more/"
+  ],
+  "data_exposed": [],
+  "third_party": "Yotpo",
+  "summary": "Quad Lock told customers that a provider it uses for customer reviews confirmed that certain Quad Lock customer information was accessed and downloaded without authorisation. News reports name Quad Lock among the brands affected by the breach at Yotpo."
+}

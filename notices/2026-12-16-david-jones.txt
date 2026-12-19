@@ -1,0 +1,17 @@
+[Email to customers, supplied by a recipient. The recipient's name, email addresses, web addresses and the footer have been removed.]
+
+Third-Party Cybersecurity Incident
+
+Dear valued customer,
+
+We are sorry to let you know that Yotpo, a third-party service provider which David Jones works with to capture and publish product ratings and reviews on our website, has advised us that it experienced a cybersecurity incident involving unauthorised access to its systems. Yotpo stores some of our customers' information as part of providing this service.
+
+At this stage, we understand the information held by Yotpo includes names, email addresses and products purchased. Yotpo has taken steps to secure its systems and has advised that the incident is now contained.
+
+We take the protection of your personal information seriously and have been working closely with Yotpo to understand the incident and its potential impact on our customers.
+
+As a precaution, we encourage you to remain vigilant for suspicious emails or text messages that may appear to relate to your David Jones account or orders. David Jones will never ask you to provide your password or payment details by email, SMS or WhatsApp.
+
+We recognise that this news may be troubling and sincerely apologise for the concern it may cause. If you have any further questions, please contact the David Jones Privacy team at [email address removed].
+
+Please be assured that you can continue to shop with us as you normally would, both online and instore.

@@ -1,0 +1,21 @@
+{
+  "organisation": "James Cook University",
+  "parent": "",
+  "sector": "education",
+  "disclosed": "2026-12-10",
+  "occurred": "2026-11-24",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.jcu.edu.sg/personal-data-breach-notice",
+    "https://www.abc.net.au/news/2026-12-11/cyber-attacks-woolworths-bunnings-latest/107487496",
+    "https://www.abc.net.au/news/2026-12-11/north-queensland-local-news-briefing/107487754"
+  ],
+  "data_exposed": [
+    "names",
+    "home addresses",
+    "identity documents",
+    "other"
+  ],
+  "third_party": "",
+  "summary": "James Cook University said it detected unauthorised activity on systems in Australia and Singapore on 24 November. Names, contact details, addresses and passport or identity numbers of current and former Singapore students and some staff may have been accessed. It found no sign of a bulk download."
+}

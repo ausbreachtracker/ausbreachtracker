@@ -1,0 +1,19 @@
+{
+  "organisation": "David Jones",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-11",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.sbs.com.au/news/article/cyber-attacks-cause-mass-disruption-worldwide-as-more-australian-companies-breached/aqxajbe94"
+  ],
+  "data_exposed": [
+    "names",
+    "home addresses",
+    "dates of birth",
+    "other"
+  ],
+  "third_party": "",
+  "summary": "David Jones said hackers had accessed some shoppers' names, contact details, addresses and dates of birth. As a precaution it suspended in-store redemption of emailed Rewards vouchers and said it would contact those affected. Its later notice about Yotpo, on 16 December, has its own report."
+}

@@ -1,0 +1,19 @@
+{
+  "organisation": "Dan Murphy's",
+  "parent": "Endeavour Group",
+  "sector": "retail",
+  "disclosed": "2026-12-02",
+  "occurred": "2026-12-02",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.abc.net.au/news/2026-12-03/dan-murphys-my-dans-customer-information-data-breach/107459406"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers",
+    "dates of birth"
+  ],
+  "third_party": "",
+  "summary": "Dan Murphy's said some customer data was accessed without authorisation on its My Dan's membership platform, which it found on 2 December. Full names, email addresses, phone numbers and dates of birth were involved. It said fewer than 0.5 per cent of members may be affected."
+}

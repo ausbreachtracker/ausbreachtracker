@@ -1,0 +1,14 @@
+{
+  "organisation": "Estia Health",
+  "parent": "",
+  "sector": "health",
+  "disclosed": "2026-12-09",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.cyberdaily.au/security/14553-exclusive-estia-health-regis-healthcare-investigating-data-breaches-as-cyber-extortionist-lists-8-aussie-healthcare-providers"
+  ],
+  "data_exposed": [],
+  "third_party": "",
+  "summary": "Estia Health, an aged care operator, confirmed a cyber security incident in which an outside party gained unauthorised access to its systems. An extortion group claimed the attack and said it held about 15,000 files. The kinds of information involved have not been stated."
+}

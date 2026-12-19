@@ -1,0 +1,21 @@
+{
+  "organisation": "Village Roadshow Theme Parks",
+  "parent": "",
+  "sector": "hospitality",
+  "disclosed": "2026-12-04",
+  "occurred": "2026-11-22",
+  "occurred_is": "",
+  "sources": [
+    "https://www.ausleisure.com.au/news/village-roadshow-theme-parks-confirms-customer-data-exposure-in-accesso-cyber-security-incident"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers",
+    "dates of birth",
+    "home addresses",
+    "other"
+  ],
+  "third_party": "accesso",
+  "summary": "Village Roadshow Theme Parks said customer information was accessed on 22 November in a cyber incident at accesso, its ticketing provider. Names, email addresses, phone numbers, gender, dates of birth, addresses and some ticket barcodes were involved. Payment card and bank details were not."
+}

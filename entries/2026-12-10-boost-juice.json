@@ -1,0 +1,20 @@
+{
+  "organisation": "Boost Juice",
+  "parent": "Retail Zoo",
+  "sector": "hospitality",
+  "disclosed": "2026-12-10",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.abc.net.au/news/2026-12-10/live-updates-markets-blog-december-10/107481258",
+    "https://thenightly.com.au/australia/listed-every-aussie-company-targeted-by-hacks-c-23282109"
+  ],
+  "data_exposed": [
+    "names",
+    "dates of birth",
+    "email addresses",
+    "other"
+  ],
+  "third_party": "",
+  "summary": "Retail Zoo, the franchisor of Boost Juice, said a third-party provider supporting the brand's loyalty program was caught in a cyber incident. The Nightly's list says Vibe Rewards members' names, dates of birth, gender, email addresses, postcodes and states were accessed."
+}

@@ -1,0 +1,626 @@
+/* Breach Tracker
+   Looks like a public register read off a road sign: black date bands,
+   a red barrier for anything no person has checked, green once someone has.
+   Red and green are used for nothing else on the page. */
+
+@font-face {
+  font-family: "Overpass";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("fonts/overpass-latin-wght-normal.woff2") format("woff2");
+}
+
+:root {
+  --ink: #000;
+  --paper: #fff;
+  --muted: #4a4f57;
+  --hairline: #c5c9cf;
+  --field: #f1f2f4;
+  --red: #c8102e;
+  --green: #00693e;
+  --gutter: 1rem;
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Overpass", "Helvetica Neue", Arial, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+}
+
+.page {
+  max-width: 44rem;
+  margin: 0 auto;
+}
+
+/* On a wide screen the menu sits beside the list. See "Side menu" below
+   for how it behaves on a phone. */
+@media (min-width: 64em) {
+  .layout {
+    display: grid;
+    grid-template-columns: 14rem minmax(0, 44rem);
+    column-gap: 2rem;
+    justify-content: center;
+    align-items: start;
+  }
+
+  .page {
+    margin: 0;
+  }
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 0.09em;
+  text-underline-offset: 0.18em;
+}
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible,
+select:focus-visible,
+main:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.skip {
+  position: absolute;
+  left: -100rem;
+  top: 0;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 0.75rem 1rem;
+  font-weight: 700;
+  z-index: 40;
+}
+
+.skip:focus {
+  left: 0;
+}
+
+/* Masthead ---------------------------------------------------------- */
+
+.masthead {
+  padding: 1.5rem var(--gutter) 1rem;
+  border-bottom: 6px solid var(--ink);
+}
+
+.masthead h1 {
+  margin: 0;
+  font-size: clamp(2.5rem, 11vw, 3.75rem);
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.015em;
+}
+
+.masthead__tagline {
+  margin: 0.625rem 0 0;
+  color: var(--muted);
+}
+
+.masthead__counts {
+  margin: 0.375rem 0 0;
+  font-weight: 700;
+}
+
+.masthead__counts:empty,
+.masthead__tagline:empty,
+.toplinks:empty,
+.footer__links:empty {
+  display: none;
+}
+
+.toplinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  margin-top: 0.375rem;
+  font-size: 1rem;
+}
+
+.toplinks a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 700;
+}
+
+/* Search and filter ------------------------------------------------- */
+
+.finder {
+  border-bottom: 2px solid var(--ink);
+}
+
+.finder summary {
+  padding: 0.875rem var(--gutter);
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 3rem;
+}
+
+.finder__form {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.25rem var(--gutter) 1rem;
+}
+
+.finder__pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+/* The two date boxes sit side by side, and stack on a very narrow phone. */
+.finder__dates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.75rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.field__label {
+  font-weight: 700;
+  font-size: 0.9375rem;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--field);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.field input[type="date"] {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.field input[type="date"]::-webkit-date-and-time-value {
+  text-align: left;
+}
+
+/* iPhone and iPad only. After the rules above are applied, their browser
+   engine re-sizes a date box that still has its built-in look: it switches
+   the box to content-box sizing and gives it a minimum width of its own, so
+   "width: 100%" comes out wider than the space the box sits in. The engine
+   skips that step when the built-in look is turned off, which is all this
+   does. The date picker is chosen from the box's type, not its look. */
+@supports (-webkit-touch-callout: none) {
+  .field input[type="date"] {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+}
+
+.result {
+  margin: 0;
+  padding: 0.75rem var(--gutter);
+  border-bottom: 2px solid var(--ink);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 700;
+}
+
+.result__clear {
+  min-height: 2.75rem;
+  padding: 0.375rem 0.875rem;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* The feed ---------------------------------------------------------- */
+
+.day__date {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 0.5rem var(--gutter) 0.375rem;
+  background: var(--ink);
+  color: var(--paper);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 1rem;
+  font-size: clamp(1.75rem, 8vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.day__count {
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.entry {
+  position: relative;
+  padding-left: 0.625rem;
+  border-bottom: 3px solid var(--ink);
+}
+
+.entry::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0.625rem;
+  background: var(--red);
+}
+
+.entry--verified::before {
+  background: var(--green);
+}
+
+.status {
+  margin: 0;
+  color: var(--paper);
+}
+
+.status__word {
+  display: block;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+}
+
+.status__note {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.status--unverified {
+  background: var(--red);
+  padding: 0.5rem 0.875rem 0;
+}
+
+.status--unverified .status__word {
+  font-size: 1.5rem;
+  line-height: 1.1;
+}
+
+.status--unverified::after {
+  content: "";
+  display: block;
+  height: 0.5rem;
+  margin: 0.5rem -0.875rem 0;
+  background: repeating-linear-gradient(-45deg, var(--paper) 0 0.5rem, var(--red) 0.5rem 1rem);
+}
+
+.status--verified {
+  background: var(--green);
+  padding: 0.375rem 0.875rem;
+}
+
+.status--verified .status__word {
+  display: inline;
+  font-size: 1.0625rem;
+  margin-right: 0.5rem;
+}
+
+.status--verified .status__note {
+  display: inline;
+}
+
+.entry__body {
+  padding: 0.75rem 0.875rem 1rem;
+}
+
+.entry__when {
+  margin: 0 0 0.125rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.entry__when--date {
+  font-size: 1.625rem;
+  font-weight: 800;
+}
+
+.entry__name {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+
+.entry__parent {
+  margin: 0.125rem 0 0;
+  color: var(--muted);
+}
+
+.entry__summary {
+  margin: 0.5rem 0 0;
+  max-width: 38rem;
+}
+
+/* The organisation's own wording, folded away until asked for. */
+.entry__notice {
+  margin: 0.625rem 0 0;
+  max-width: 38rem;
+}
+
+.entry__notice summary {
+  padding: 0.625rem 0;
+  min-height: 2.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.entry__notice-text {
+  margin: 0;
+  padding: 0.625rem 0.75rem;
+  background: var(--field);
+  border-left: 4px solid var(--ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: 0.25rem 0.75rem;
+  margin: 0.75rem 0 0;
+  padding-top: 0.625rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.facts dt {
+  font-weight: 700;
+}
+
+.facts dt.facts__link-term {
+  align-self: center;
+}
+
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.facts a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-right: 0.875rem;
+  font-weight: 700;
+}
+
+.facts__small {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+/* Side menu ---------------------------------------------------------
+   Phone: a black "Menu" tab stays on the right edge. Pressing it slides the
+   menu in over the page. Wide screen: the menu is always showing beside the
+   list and stays in view while the list scrolls. */
+
+.sidenav {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  width: min(20rem, 86vw);
+  overflow-y: auto;
+  background: var(--paper);
+  border-left: 6px solid var(--ink);
+  transform: translateX(100%);
+  visibility: hidden;
+  transition: transform 0.16s ease-out, visibility 0s linear 0.16s;
+}
+
+.nav-open .sidenav {
+  transform: none;
+  visibility: visible;
+  transition: transform 0.16s ease-out;
+}
+
+.sidenav__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem var(--gutter);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.sidenav__title {
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.sidenav__close {
+  min-height: 2.75rem;
+  padding: 0.375rem 0.875rem;
+  border: 2px solid var(--paper);
+  border-radius: 0;
+  background: var(--ink);
+  color: var(--paper);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sidenav__close:focus-visible {
+  outline-color: var(--paper);
+}
+
+.sidenav__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sidenav__list--links:not(:empty) {
+  border-top: 3px solid var(--ink);
+}
+
+.sidenav__list a {
+  display: flex;
+  align-items: center;
+  min-height: 3.25rem;
+  padding: 0.5rem var(--gutter);
+  border-bottom: 1px solid var(--hairline);
+  font-weight: 700;
+}
+
+.sidetab {
+  position: fixed;
+  right: 0;
+  bottom: 5.5rem;
+  z-index: 20;
+  min-width: 2.75rem;
+  min-height: 5.5rem;
+  padding: 0.75rem 0.5rem;
+  border: 2px solid var(--paper);
+  border-right: 0;
+  border-radius: 0;
+  background: var(--ink);
+  color: var(--paper);
+  font: inherit;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  writing-mode: vertical-rl;
+  cursor: pointer;
+}
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.nav-open {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidenav,
+  .nav-open .sidenav {
+    transition: none;
+  }
+}
+
+@media (min-width: 64em) {
+  .sidenav {
+    position: sticky;
+    top: 0;
+    right: auto;
+    bottom: auto;
+    z-index: auto;
+    width: auto;
+    max-height: 100vh;
+    padding-top: 1.5rem;
+    border-left: 0;
+    transform: none;
+    visibility: visible;
+    transition: none;
+  }
+
+  .sidenav__list:first-of-type {
+    border-top: 6px solid var(--ink);
+  }
+
+  .sidenav__head,
+  .sidetab,
+  .scrim {
+    display: none;
+  }
+}
+
+/* Messages ---------------------------------------------------------- */
+
+.notice {
+  margin: 1.25rem var(--gutter);
+  padding: 1rem;
+  border: 2px solid var(--ink);
+  font-weight: 600;
+}
+
+/* Footer ------------------------------------------------------------ */
+
+.footer {
+  margin-top: 2.5rem;
+  padding: 1.25rem var(--gutter) 2.5rem;
+  border-top: 6px solid var(--ink);
+}
+
+.footer p {
+  margin: 0 0 0.75rem;
+  max-width: 38rem;
+}
+
+.footer__links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-right: 1.25rem;
+  font-weight: 700;
+}
+
+/* The three links added to the footer sit in a row like the ones at the top. */
+#links-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  font-size: 1rem;
+}
+
+#links-bottom:empty {
+  display: none;
+}
+
+#links-bottom a {
+  margin-right: 0;
+}
+
+.footer__updated {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+[hidden] {
+  display: none !important;
+}

@@ -1,0 +1,19 @@
+{
+  "organisation": "Legal Aid NSW",
+  "parent": "",
+  "sector": "government",
+  "disclosed": "2026-12-15",
+  "occurred": "2026-12-14",
+  "occurred_is": "",
+  "sources": [
+    "https://www.legalaid.nsw.gov.au/about-us/news/other-news/cyber-security-incident-december-2026",
+    "https://www.abc.net.au/news/2026-12-15/nsw-tafe-cyber-security-saga-unauthorised-information-accessed/107503112",
+    "https://www.cyberdaily.au/security/14602-fears-of-worst-case-scenario-after-legal-aid-nsw-hack"
+  ],
+  "data_exposed": [
+    "financial details",
+    "other"
+  ],
+  "third_party": "",
+  "summary": "Legal Aid NSW said a cyber security incident led to unauthorised access to its documents, and that early investigations indicate some personal information, such as bank details, was in them. Cyber Daily reported that the attack happened on 14 December. Legal Aid NSW is contacting those affected."
+}

@@ -1,0 +1,22 @@
+{
+  "organisation": "Sea Life Melbourne Aquarium",
+  "parent": "",
+  "sector": "hospitality",
+  "disclosed": "2026-12-04",
+  "occurred": "2026-11-14",
+  "occurred_is": "found",
+  "sources": [
+    "https://au.news.yahoo.com/family-attraction-hit-data-hack-212054522.html",
+    "https://thenightly.com.au/australia/listed-every-aussie-company-targeted-by-hacks-c-23282109"
+  ],
+  "data_exposed": [
+    "names",
+    "dates of birth",
+    "home addresses",
+    "phone numbers",
+    "email addresses",
+    "other"
+  ],
+  "third_party": "accesso",
+  "summary": "The operator of Sea Life Melbourne Aquarium said annual pass records were taken from its booking provider's platform, which it learned of on 14 November. Names, dates of birth, addresses, phone numbers, email addresses and pass barcodes were exposed. It said payment details and passwords were not."
+}

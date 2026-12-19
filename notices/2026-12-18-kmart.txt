@@ -1,0 +1,9 @@
+[Part of the email to customers, copied from a screenshot that a recipient shared publicly. The rest of the email was not in the copy.]
+
+Dear [name removed]
+
+We wish to notify you about a cyber security incident at Yotpo, a third-party provider that supports Kmart and many other retailers, with collecting and displaying customer product reviews.
+
+Yotpo has advised that an unauthorised third party accessed your Kmart customer information on Yotpo systems, being name, email address, order number and products purchased.
+
+Importantly, Yotpo confirmed that no Kmart customer phone numbers, addresses, passwords, payment details or Kmart account information were accessed and that the incident has been contained.

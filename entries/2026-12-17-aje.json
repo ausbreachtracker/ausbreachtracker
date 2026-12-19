@@ -1,0 +1,19 @@
+{
+  "organisation": "Aje",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-17",
+  "occurred": "2026-12-10",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.abc.net.au/news/2026-12-17/yotpo-data-breach-hits-major-retailers-kathmandu-ripcurl/107511614",
+    "https://eftm.com/2026/12/kmart-cyber-breach-yotpo-285255"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers"
+  ],
+  "third_party": "Yotpo",
+  "summary": "Aje told customers of a breach at Yotpo, a provider it previously used for SMS, email and product reviews. It said names, email addresses and phone numbers of some Aje and Aje Athletica customers were involved, and that no payment card details or passwords were."
+}

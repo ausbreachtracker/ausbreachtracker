@@ -1,0 +1,15 @@
+{
+  "organisation": "Inglewood Coffee Roasters",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-18",
+  "occurred": "2026-12-10",
+  "occurred_is": "found",
+  "sources": [
+    "https://eftm.com/2026/12/kmart-cyber-breach-yotpo-285255",
+    "https://www.abc.net.au/news/2026-12-17/yotpo-data-breach-hits-major-retailers-kathmandu-ripcurl/107511614"
+  ],
+  "data_exposed": [],
+  "third_party": "Yotpo",
+  "summary": "Inglewood Coffee Roasters is on EFTM's list of brands affected by the Yotpo breach, which marks it as unconfirmed. The kinds of information have not been stated."
+}

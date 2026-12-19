@@ -1,0 +1,28 @@
+[Email to customers, supplied by a recipient. The recipient's name, email addresses, web addresses and the footer have been removed.]
+
+An update about your Bulk Nutrients customer information.
+
+Hi [name removed],
+
+We're getting in touch about a security incident at Yotpo, a third-party provider we engaged to manage product reviews.
+
+You may have already seen reports about the incident, which has affected a number of brands in Australia and overseas.
+
+On 14 December, we were told that someone had gained unauthorised access to Yotpo's data and that some of your Bulk Nutrients customer information may have been exposed.
+
+The information may include your name and email address. For some customers, it may also include order details. No addresses or phone numbers were accessed.
+
+Bulk Nutrients' website and systems were unaffected. We've never shared your passwords or payment details with Yotpo.
+
+Please be cautious of unexpected emails, texts or calls claiming to be from Bulk Nutrients or a delivery company, even if they mention a past order.
+
+If you're unsure about a message, go directly to the Bulk Nutrients website to contact Customer Service or call us on (03) 6266 4725.
+
+I'm sorry this happened. I know this comes at a time when many of you are receiving similar notices. We take the security of your information seriously and are continuing to work to protect it.
+
+If you have any questions, our Customer Service team is here to help.
+
+Kind regards,
+
+[name removed]
+CEO - Bulk Nutrients

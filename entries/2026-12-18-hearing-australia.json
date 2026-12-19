@@ -1,0 +1,14 @@
+{
+  "organisation": "Hearing Australia",
+  "parent": "",
+  "sector": "health",
+  "disclosed": "2026-12-18T15:53+11:00",
+  "occurred": "2026-12-11",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.hearing.com.au/news-and-articles/cyber-security-statement_december-2026"
+  ],
+  "data_exposed": [],
+  "third_party": "",
+  "summary": "Hearing Australia said it was responding to a cyber security incident identified on 11 December, and was still working out what information was accessed and who was affected. It reported the incident to the Office of the Australian Information Commissioner and said it would contact affected clients."
+}

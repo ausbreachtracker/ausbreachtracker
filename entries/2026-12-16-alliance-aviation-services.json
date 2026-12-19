@@ -1,0 +1,17 @@
+{
+  "organisation": "Alliance Aviation Services",
+  "parent": "",
+  "sector": "technology",
+  "disclosed": "2026-12-16T12:59+11:00",
+  "occurred": "2026-12-14",
+  "occurred_is": "found",
+  "sources": [
+    "https://stockwirex.com/asx-stock-news/industrials/aqz-alliance-aviation-services-cyber-incident-december-2026/"
+  ],
+  "data_exposed": [
+    "employment records",
+    "other"
+  ],
+  "third_party": "",
+  "summary": "Alliance Aviation Services told the ASX it became aware of a cyber security incident on 14 December. Personal information of some employees, former employees and contractors was affected, along with commercial data. It said it had not identified any impact on customer personal information."
+}

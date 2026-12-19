@@ -1,0 +1,692 @@
+"""Goes through the open pull requests and decides what happens to each.
+
+  * A pull request that adds exactly one new entry and passes every check is
+    merged and published as UNVERIFIED.
+  * Anything else is left open, labelled "needs-review", with a comment that
+    explains why in plain language. The websites it links to are looked up
+    with two safety services first (see sitecheck.py), and the comment
+    opens with a warning in bold if either lists one as harmful.
+  * Entries become VERIFIED when a maintainer merges the pull request
+    themselves, or puts the "verified" label on it after the robot accepted it.
+
+Run with --dry-run to see the decisions without changing anything.
+
+Built to be hard to abuse:
+  * Cheap checks come first. Nothing is downloaded from a pull request until
+    GitHub's own summary says it is one small added file.
+  * Each download has a time limit, and a pull request that cannot be read is
+    set aside so it is not retried on every run.
+  * The newest open pull requests are always the ones read, new ones are
+    handled before ones already set aside, and drafts or pull requests that
+    keep being skipped do not use up a run. A backlog cannot hide a new
+    submission.
+  * The robot checks one pull request at most MAX_CHECKS_PER_PULL times, so it
+    cannot be made to post comments without end.
+  * The daily limit is counted from the main branch's own history, which
+    nobody outside can alter.
+  * A run stops starting new work after RUN_BUDGET_SECONDS.
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import re
+import sys
+import time
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Callable
+
+from . import linkcheck, sitecheck, validate
+from .github import BOT_NAME, BRANCH_RE, GitHub, GitHubError
+from .validate import FIX, Finding, fix, review
+
+LABEL_ACCEPTED = "auto-accepted"
+LABEL_REVIEW = "needs-review"
+LABEL_VERIFIED = "verified"
+LABELS = {
+    LABEL_ACCEPTED: ("d73a4a", "Accepted by the robot. Shown as UNVERIFIED until a person checks it."),
+    LABEL_REVIEW: ("fbca04", "Not accepted automatically. Waiting for a person."),
+    LABEL_VERIFIED: ("0e8a16", "A person has checked this entry. Shown as VERIFIED."),
+}
+MAINTAINER_ROLES = {"OWNER", "MEMBER", "COLLABORATOR"}
+MARKER_START = "<!-- breach-tracker-bot checked:"
+MARKER = MARKER_START + "{sha} -->"
+
+# The first line of the commit the robot makes when it accepts an entry. The
+# daily limit is counted by finding these lines in the main branch's history.
+ACCEPT_TITLE = "Add entry {entry_id} (auto-accepted, unverified) (#{number})"
+ACCEPT_TITLE_RE = re.compile(r"^Add entry [a-z0-9-]+ \(auto-accepted, unverified\)")
+
+MAX_OPEN_LISTED = 1000       # newest open pull requests read per run
+MAX_CLOSED_LISTED = 300      # most recently changed closed pull requests read per run
+SYNC_WINDOW = 50             # of those, how many are examined for the verified list
+MAX_NEW_PER_RUN = 50         # new pull requests accepted or set aside per run
+MAX_NEW_LOOKED_AT = 150      # new pull requests opened up per run, whatever the outcome
+MAX_RECHECKS_PER_RUN = 20    # set-aside pull requests re-examined per run
+MAX_CHECKS_PER_PULL = 5      # times the robot will check any one pull request
+COMMENTS_READ = 100          # comments read on a pull request (one page from GitHub)
+RUN_BUDGET_SECONDS = 9 * 60  # no new work is started after this long
+MAX_COMMITS = 20             # more than this is not a simple submission
+MAX_ADDED_LINES = 200
+
+ACCEPTED_COMMENT = (
+    "Thanks for the report. This entry passed the automatic checks and has been "
+    "published.\n\n"
+    "It is marked **UNVERIFIED** in red until a person has checked it against the source."
+)
+EARLY_LABEL_NOTE = (
+    "\n\nMaintainers: the `verified` label was on this pull request before the robot "
+    "accepted it, so it has been removed. Add it again once you have checked the "
+    "published entry."
+)
+HELD_INTRO = (
+    "Thanks for the report. This was not accepted automatically, so it is waiting "
+    "for a person to look at it.\n\n**What the checks found**\n\n"
+)
+HELD_OUTRO_FIX = (
+    "\n\nIf you fix the points above and update this pull request, the checks run again."
+)
+HELD_OUTRO_REVIEW = "\n\nYou do not need to do anything. A maintainer will take it from here."
+LAST_CHECK_NOTE = (
+    f"\n\nThe robot has now checked this pull request {MAX_CHECKS_PER_PULL} times, which "
+    "is its limit. Any further changes will be looked at by a person."
+)
+NOT_AN_ENTRY = (
+    "This pull request does more than add a single new file in the `entries` folder, "
+    "so it is not handled automatically. A maintainer will review it."
+)
+UNREADABLE = "The robot could not read this submission, so a person needs to check it."
+
+
+@dataclass
+class Decision:
+    number: int
+    action: str                      # "accept", "hold", "skip"
+    entry_id: str | None = None
+    entry: dict | None = None
+    head_sha: str = ""
+    findings: list[Finding] = field(default_factory=list)
+    note: str = ""
+
+
+@dataclass
+class Context:
+    gh: GitHub
+    root: Path
+    base: str
+    settings: dict
+    trusted: list[str]
+    blocked: set[str]
+    existing: dict[str, dict]
+    now: datetime
+    getter: linkcheck.Getter | None
+    recent_pulls: list[dict]         # open and recently closed, for counting per account
+    recently_closed: list[dict]      # the closed ones examined for the verified list
+    dry_run: bool
+    accepted_today: int = 0
+    checker: sitecheck.Checker | None = None   # None when outside look-ups are switched off
+
+
+def label_names(pull: dict) -> set[str]:
+    return {label.get("name", "") for label in pull.get("labels") or []}
+
+
+def listed_sha(pull: dict) -> str:
+    return str((pull.get("head") or {}).get("sha") or "")
+
+
+def parse_time(value: str | None) -> datetime | None:
+    if not value:
+        return None
+    try:
+        return datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+
+
+def tidy(line: str) -> str:
+    """Make a line safe to print in the run log.
+
+    Error text can include words from outside. Line breaks are removed and
+    "::" is split, so nothing in it can be read as an instruction by the
+    machine running the job.
+    """
+    return re.sub(r"[\r\n\x00-\x1f\x7f]+", " ", line).replace("::", ": :")[:400]
+
+
+def account_gate(pull: dict, ctx: Context) -> list[Finding]:
+    """Checks on the submitter that need no downloads and no look-ups."""
+    user = pull.get("user") or {}
+    if user.get("type") != "User":
+        return [review("The submitter is not an ordinary user account.")]
+    if str(user.get("login") or "").lower() in ctx.blocked:
+        return [review("Submissions from this account are always checked by a person.")]
+    return []
+
+
+def author_findings(pull: dict, ctx: Context) -> list[Finding]:
+    """Account age and how much this account has sent lately, to slow down spam."""
+    if pull.get("author_association") in MAINTAINER_ROLES:
+        return []
+    login = str((pull.get("user") or {}).get("login") or "")
+    limits = ctx.settings["limits"]
+    findings = []
+    try:
+        created = parse_time(ctx.gh.user(login).get("created_at"))
+    except GitHubError:
+        return [review("The submitting account could not be looked up, so a person needs to check this.")]
+    minimum_age = timedelta(days=limits["min_account_age_days"])
+    if created is None or ctx.now - created < minimum_age:
+        findings.append(review(
+            f"The submitting GitHub account is less than {limits['min_account_age_days']} "
+            "days old, so a person needs to check this."
+        ))
+    since = ctx.now - timedelta(days=1)
+    others = [
+        other for other in ctx.recent_pulls
+        if other.get("number") != pull.get("number")
+        and (other.get("user") or {}).get("login") == login
+        and (parse_time(other.get("created_at")) or ctx.now) >= since
+    ]
+    if len(others) >= limits["max_submissions_per_author_per_day"]:
+        findings.append(review(
+            "This account has sent several submissions in the last day, so a person "
+            "needs to check this one."
+        ))
+    return findings
+
+
+def evaluate(pull: dict, ctx: Context) -> Decision:
+    """Decide what to do with one open pull request. Reads only."""
+    number = int(pull["number"])
+    if pull.get("draft"):
+        return Decision(number, "skip", note="draft")
+    decision = Decision(number, "hold", head_sha=listed_sha(pull))
+    maintainer = pull.get("author_association") in MAINTAINER_ROLES
+
+    # 1. Who is asking. Nothing has been downloaded yet.
+    decision.findings = account_gate(pull, ctx)
+    if decision.findings:
+        return decision
+
+    # 2. GitHub's own summary of the pull request, still without downloading it.
+    #    The version it names is the one that gets checked: the list this pull
+    #    request came from can be a few minutes old.
+    detail = ctx.gh.pull(number)
+    head = listed_sha(detail)
+    if not head:
+        raise GitHubError("the pull request details were incomplete")
+    decision.head_sha = head
+    simple = (
+        detail.get("changed_files") == 1
+        and int(detail.get("commits") or 0) <= MAX_COMMITS
+        and int(detail.get("additions") or 0) <= MAX_ADDED_LINES
+        and int(detail.get("deletions") or 0) == 0
+    )
+    if not simple:
+        if maintainer:
+            return Decision(number, "skip", note="maintainer change, not an entry")
+        decision.findings = [review(NOT_AN_ENTRY)]
+        decision.note = "not-an-entry"
+        return decision
+    if detail.get("mergeable") is False:
+        decision.findings = [review("This pull request conflicts with newer changes.")]
+        return decision
+
+    # 3. Download it, with a time limit.
+    try:
+        fetched = ctx.gh.fetch_pull(number)
+    except GitHubError:
+        decision.findings = [review(
+            "The pull request could not be downloaded for checking. It may be too large."
+        )]
+        return decision
+    if fetched != head:
+        return Decision(number, "skip", note="changed while being read; will retry next run")
+
+    # 4. Read what was downloaded, as data. From here on nothing depends on
+    #    GitHub answering, so a failure is about this pull request itself and
+    #    it is set aside instead of being tried again on every run.
+    try:
+        return assess_download(pull, decision, maintainer, ctx)
+    except GitHubError:
+        return Decision(number, "hold", head_sha=head, findings=[review(UNREADABLE)])
+
+
+def assess_download(pull: dict, decision: Decision, maintainer: bool, ctx: Context) -> Decision:
+    """The checks on a pull request whose contents have been downloaded."""
+    number = decision.number
+    changes = ctx.gh.changed_files(ctx.base, number)
+    match = validate.ENTRY_PATH_RE.match(changes[0][1]) if len(changes) == 1 else None
+    if len(changes) != 1 or changes[0][0] != "A" or not match:
+        if maintainer:
+            return Decision(number, "skip", note="maintainer change, not an entry")
+        decision.findings = [review(NOT_AN_ENTRY)]
+        decision.note = "not-an-entry"
+        return decision
+
+    path = changes[0][1]
+    decision.entry_id = match.group(1)
+    tree = ctx.gh.tree_entry(number, path)
+    if tree is None or tree[0] != "100644" or tree[1] != "blob":
+        decision.findings = [fix("The entry must be an ordinary text file.")]
+        return decision
+    if ctx.gh.blob_size(tree[2]) > validate.MAX_ENTRY_BYTES:
+        decision.findings = [fix(
+            f"The file is too large. Entries must be under {validate.MAX_ENTRY_BYTES} bytes."
+        )]
+        return decision
+
+    entry, problems = validate.parse_entry_bytes(ctx.gh.blob(tree[2]))
+    if entry is None:
+        decision.findings = problems
+        return decision
+    decision.entry = entry
+
+    findings = validate.check_entry(entry, decision.entry_id, ctx.settings, ctx.now)
+    if not findings:
+        if decision.entry_id in ctx.existing or (ctx.root / path).exists():
+            findings.append(review("An entry with this file name already exists."))
+        elif ctx.gh.ever_existed(ctx.base, path):
+            # Otherwise a removed entry could be put back with different
+            # contents and pick up the standing of the one that was removed.
+            findings.append(review(
+                "An entry with this file name was published before and later removed, "
+                "so a person needs to check this."
+            ))
+    if not findings:
+        findings += validate.check_trusted_sources(entry, ctx.trusted)
+        findings += validate.check_data_listed(entry)
+        findings += validate.find_duplicates(entry, decision.entry_id, ctx.existing, ctx.settings)
+        findings += author_findings(pull, ctx)
+    if not findings and ctx.accepted_today >= ctx.settings["limits"]["max_auto_accepts_per_day"]:
+        return Decision(number, "skip",
+                        note="the daily limit for automatic accepts is reached; will retry later")
+    if not findings and ctx.getter is not None:
+        findings += linkcheck.check_sources(entry, ctx.trusted, ctx.settings, ctx.getter)
+    if findings and ctx.checker is not None:
+        # This submission is going to wait for a person. Before they open
+        # anything, tell them if a safety service lists a linked website as
+        # harmful. The warning goes at the top of the comment.
+        findings = sitecheck.findings_for(entry, ctx.checker) + findings
+
+    decision.findings = findings
+    if not findings:
+        decision.action = "accept"
+    return decision
+
+
+def held_comment(decision: Decision, last_check: bool = False) -> str:
+    if decision.note == "not-an-entry":
+        body = NOT_AN_ENTRY
+    else:
+        points = "\n".join(f"- {finding.message}" for finding in decision.findings)
+        needs_fix = any(finding.kind == FIX for finding in decision.findings)
+        body = HELD_INTRO + points + (HELD_OUTRO_FIX if needs_fix else HELD_OUTRO_REVIEW)
+    if last_check:
+        body += LAST_CHECK_NOTE
+    return body + "\n\n" + MARKER.format(sha=decision.head_sha)
+
+
+def check_history(pull: dict, ctx: Context) -> tuple[bool, int]:
+    """For a pull request that was set aside: (leave it alone, checks made so far).
+
+    It is left alone when the robot has already commented on this exact
+    version, when the robot has checked it MAX_CHECKS_PER_PULL times, or when
+    it has more comments than the robot reads. Only the robot's own comments,
+    or a maintainer's, count: a stranger who copies the hidden marker into a
+    comment changes nothing.
+    """
+    comments = ctx.gh.comments(int(pull["number"]))
+    if len(comments) >= COMMENTS_READ:
+        return True, MAX_CHECKS_PER_PULL
+    marker = MARKER.format(sha=listed_sha(pull))
+    checks = 0
+    this_version = False
+    for comment in comments:
+        author = comment.get("user") or {}
+        trusted = (author.get("login") == BOT_NAME
+                   or comment.get("author_association") in MAINTAINER_ROLES)
+        body = comment.get("body") or ""
+        if trusted and MARKER_START in body:
+            checks += 1
+            this_version = this_version or marker in body
+    return this_version or checks >= MAX_CHECKS_PER_PULL, checks
+
+
+def apply(decision: Decision, pull: dict, ctx: Context, checks: int = 0) -> bool:
+    """Carry out a decision. Returns True when an entry was published.
+
+    `checks` is how many times the robot has already checked this pull request.
+    """
+    number = decision.number
+    labels = label_names(pull)
+    if decision.action == "accept":
+        # A "verified" label put on before the robot accepts does not count:
+        # the pull request could have changed since the maintainer looked.
+        early_label = LABEL_VERIFIED in labels
+        if early_label:
+            ctx.gh.remove_label(number, LABEL_VERIFIED)
+        # Label first: if anything fails after this, the entry can only ever
+        # end up UNVERIFIED, never wrongly treated as accepted by a person.
+        ctx.gh.add_label(number, LABEL_ACCEPTED)
+        try:
+            ctx.gh.merge(
+                number, decision.head_sha,
+                ACCEPT_TITLE.format(entry_id=decision.entry_id, number=number),
+                "Accepted automatically after passing the checks. Not yet checked by a person.",
+            )
+        except GitHubError:
+            # Find out whether the merge happened anyway before touching the
+            # label. If that cannot be established, the label stays on.
+            if not ctx.gh.pull(number).get("merged"):
+                ctx.gh.remove_label(number, LABEL_ACCEPTED)
+                raise
+        ctx.existing[decision.entry_id] = decision.entry
+        ctx.accepted_today += 1
+        try:  # the entry is published; tidying up must not hide that
+            if LABEL_REVIEW in labels:
+                ctx.gh.remove_label(number, LABEL_REVIEW)
+            ctx.gh.comment(number, ACCEPTED_COMMENT + (EARLY_LABEL_NOTE if early_label else ""))
+        except GitHubError:
+            pass
+        return True
+    if decision.action == "hold":
+        ctx.gh.comment(number, held_comment(decision, checks + 1 >= MAX_CHECKS_PER_PULL))
+        if LABEL_REVIEW not in labels:
+            ctx.gh.add_label(number, LABEL_REVIEW)
+    return False
+
+
+def entry_ids_in_pull(number: int, ctx: Context) -> list[str]:
+    """Entries a merged pull request added that are present on the main branch."""
+    ids = []
+    for item in ctx.gh.pull_files(number):
+        match = validate.ENTRY_PATH_RE.match(str(item.get("filename") or ""))
+        if match and item.get("status") == "added" and (ctx.root / item["filename"]).is_file():
+            ids.append(match.group(1))
+    return ids
+
+
+def labelled_after_merge(number: int, pull: dict, ctx: Context) -> bool:
+    """True when the "verified" label was put on after the pull request was merged."""
+    merged_at = parse_time(pull.get("merged_at"))
+    if merged_at is None:
+        return False
+    latest = None
+    for event in ctx.gh.issue_events(number):
+        if (event.get("event") == "labeled"
+                and (event.get("label") or {}).get("name") == LABEL_VERIFIED):
+            when = parse_time(event.get("created_at"))
+            if when is not None and (latest is None or when > latest):
+                latest = when
+    return latest is not None and latest >= merged_at
+
+
+def sync_verified(ctx: Context, log: list[str]) -> bool:
+    """Record which entries a person has vouched for. Returns True if the list changed.
+
+    An entry counts as checked by a person when
+      * a person (not the robot) merged its pull request, or
+      * the robot merged it and a maintainer added "verified" afterwards.
+
+    An entry that was on the list once and is not there now was taken off by
+    a person. It is left off: only a person puts it back.
+    """
+    known = set(validate.load_verified(ctx.root))
+    taken_off = {line for line in ctx.gh.ever_listed(ctx.base, "verified.txt")
+                 if validate.ENTRY_ID_RE.match(line)} - known
+    additions: list[str] = []
+    for pull in ctx.recently_closed:
+        if pull.get("state") != "closed" or not pull.get("merged_at"):
+            continue
+        number = int(pull["number"])
+        labels = label_names(pull)
+        if LABEL_ACCEPTED in labels and LABEL_VERIFIED not in labels:
+            continue  # accepted by the robot and nobody has vouched for it
+        ids = [entry_id for entry_id in entry_ids_in_pull(number, ctx)
+               if entry_id not in known]
+        for entry_id in ids:
+            if entry_id in taken_off:
+                log.append(f"- #{number}: `{entry_id}` was taken off the verified list "
+                           "by hand, so it is left off")
+        ids = [entry_id for entry_id in ids if entry_id not in taken_off]
+        if not ids:
+            continue
+        merged_by = ctx.gh.pull(number).get("merged_by") or {}
+        if merged_by.get("type") == "User":
+            if LABEL_VERIFIED not in labels and not ctx.dry_run:
+                ctx.gh.add_label(number, LABEL_VERIFIED)
+        elif LABEL_VERIFIED not in labels:
+            continue
+        elif not labelled_after_merge(number, pull, ctx):
+            log.append(
+                f"- #{number}: the verified label was put on before the robot accepted "
+                "this, so it does not count. Remove the label, check the published "
+                "entry, then add the label again."
+            )
+            continue
+        for entry_id in ids:
+            known.add(entry_id)
+            additions.append(entry_id)
+            log.append(f"- #{number}: `{entry_id}` marked VERIFIED")
+    if not additions or ctx.dry_run:
+        return False
+    path = ctx.root / "verified.txt"
+    text = path.read_text(encoding="utf-8") if path.exists() else ""
+    if text and not text.endswith("\n"):
+        text += "\n"
+    path.write_text(text + "".join(f"{entry_id}\n" for entry_id in additions), encoding="utf-8")
+    ctx.gh.commit_and_push(ctx.base, "verified.txt", "Mark verified: " + ", ".join(additions))
+    return True
+
+
+def accepted_in_last_day(gh: GitHub, base: str, now: datetime) -> int:
+    """How many entries the robot accepted in the last 24 hours.
+
+    Counted from the main branch's own history. Lists of pull requests are not
+    used for this, because anyone can reshuffle those by commenting on old ones.
+    """
+    return sum(1 for subject in gh.subjects_since(base, now - timedelta(days=1))
+               if ACCEPT_TITLE_RE.match(subject))
+
+
+def run(gh: GitHub, root: Path, dry_run: bool, check_links: bool,
+        now: datetime | None = None, getter: linkcheck.Getter | None = None,
+        clock: Callable[[], float] = time.monotonic,
+        checker: sitecheck.Checker | None = None) -> tuple[bool, list[str]]:
+    """One full pass. Returns (did anything published change, log lines).
+
+    `check_links` switches on everything that reaches outside GitHub: loading
+    the source pages, and the safety look-ups on held submissions.
+    """
+    started = clock()
+    now = now or datetime.now(timezone.utc)
+    log: list[str] = []
+    info = gh.repo_info()
+    base = str(info["default_branch"])
+    if not BRANCH_RE.match(base):
+        raise GitHubError("unexpected default branch name")
+    if not dry_run:
+        if gh.current_branch() != base:
+            raise GitHubError(f"a real run must start from the {base} branch")
+        gh.ensure_labels(LABELS)
+        gh.fast_forward(base)
+    else:
+        gh.update_base(base)
+
+    settings = validate.load_settings(root)
+    existing, _ = validate.load_entries(root, settings, now)
+    daily_limit = settings["limits"]["max_auto_accepts_per_day"]
+    # Newest first, so a backlog of old pull requests can never push new ones
+    # out of the part of the list that is read.
+    open_pulls = gh.list_pulls("open", base, "created", "desc", MAX_OPEN_LISTED)
+    closed_pulls = gh.list_pulls("closed", base, "updated", "desc", MAX_CLOSED_LISTED)
+    if check_links and getter is None:
+        getter = linkcheck.make_getter(linkcheck.user_agent(gh.repo))
+    if check_links and checker is None:
+        checker = sitecheck.Checker()
+    ctx = Context(
+        gh=gh, root=root, base=base, settings=settings,
+        trusted=validate.load_trusted(root), blocked=validate.load_blocked(root),
+        existing=existing, now=now, getter=getter if check_links else None,
+        recent_pulls=open_pulls + closed_pulls,
+        recently_closed=closed_pulls[:SYNC_WINDOW], dry_run=dry_run,
+        accepted_today=accepted_in_last_day(gh, base, now),
+        checker=checker if check_links else None,
+    )
+
+    # New pull requests first, oldest first. Then the ones already set aside,
+    # most recently touched first, in case their author has fixed them.
+    # Drafts are not submissions yet, so they are left out altogether.
+    fresh = [pull for pull in open_pulls if LABEL_REVIEW not in label_names(pull)]
+    new = sorted((pull for pull in fresh if not pull.get("draft")),
+                 key=lambda pull: int(pull["number"]))
+    drafts = len(fresh) - len(new)
+    parked = sorted(
+        (pull for pull in open_pulls if LABEL_REVIEW in label_names(pull)),
+        key=lambda pull: str(pull.get("updated_at") or ""), reverse=True,
+    )
+
+    changed = False
+
+    def handle(pull: dict, checks: int) -> bool:
+        """Assess one pull request and act on the result.
+
+        Returns True when it was settled (accepted or set aside), False when
+        it was skipped or could not be processed and will be looked at again.
+        """
+        nonlocal changed
+        number = int(pull["number"])
+        try:
+            decision = evaluate(pull, ctx)
+        except GitHubError as err:
+            log.append(f"- #{number}: could not be processed this time ({err})")
+            return False
+        except Exception as err:
+            # Something in this pull request trips the robot up. Set it aside,
+            # so it is not tried again on every run.
+            decision = Decision(number, "hold", head_sha=listed_sha(pull),
+                                findings=[review(UNREADABLE)])
+            decision.note = f"could not be read ({type(err).__name__})"
+        if decision.action == "skip":
+            log.append(f"- #{number}: skipped ({decision.note})")
+            return False
+        if decision.action == "accept":
+            lines = [f"- #{number}: `{decision.entry_id}` ACCEPTED as unverified"]
+        elif decision.note.startswith("could not be read"):
+            lines = [f"- #{number}: {decision.note}; held for a person"]
+            decision.note = ""
+        else:
+            lines = [f"- #{number}: held for a person"]
+            lines += [f"    - {finding.message}" for finding in decision.findings]
+        if not dry_run:
+            try:
+                changed = apply(decision, pull, ctx, checks) or changed
+            except GitHubError as err:
+                log.append(f"- #{number}: could not be processed this time ({err})")
+                return False
+            except Exception as err:  # one odd pull request must not stop the rest
+                log.append(f"- #{number}: could not be processed this time ({type(err).__name__})")
+                return False
+        log.extend(lines)
+        return True
+
+    settled = looked_at = 0
+    out_of_time = limit_reached = False
+    for pull in new:
+        if clock() - started > RUN_BUDGET_SECONDS:
+            out_of_time = True
+            break
+        if ctx.accepted_today >= daily_limit:
+            limit_reached = True
+            break
+        if settled >= MAX_NEW_PER_RUN or looked_at >= MAX_NEW_LOOKED_AT:
+            break
+        looked_at += 1
+        if handle(pull, 0):
+            settled += 1
+    left_for_later = len(new) - looked_at
+
+    waiting = rechecked = 0
+    for pull in parked:
+        if out_of_time or rechecked >= MAX_RECHECKS_PER_RUN:
+            waiting += 1
+            continue
+        if clock() - started > RUN_BUDGET_SECONDS:
+            out_of_time = True
+            waiting += 1
+            continue
+        rechecked += 1
+        try:
+            leave_alone, checks = check_history(pull, ctx)
+        except GitHubError as err:
+            log.append(f"- #{int(pull['number'])}: could not be processed this time ({err})")
+            continue
+        if leave_alone:
+            waiting += 1
+            continue
+        handle(pull, checks)
+
+    if out_of_time:
+        log.append("- ran out of time for this run; the rest are picked up next run")
+    if limit_reached:
+        log.append("- the daily limit for automatic accepts is reached, so new "
+                   "submissions wait until it frees up")
+    if waiting:
+        log.append(f"- {waiting} set aside earlier and still waiting for a person")
+    if left_for_later:
+        log.append(f"- {left_for_later} new ones left for the next run")
+    if drafts:
+        log.append(f"- {drafts} still marked as a draft by the author, left alone")
+    if ctx.checker is not None:
+        for problem in ctx.checker.problems():
+            log.append(f"- safety check: {problem}, so held submissions could not "
+                       "be fully checked")
+    if changed:
+        gh.fast_forward(base)
+    try:
+        changed = sync_verified(ctx, log) or changed
+    except GitHubError as err:
+        log.append(f"- verified list could not be updated this time ({err})")
+    if not log:
+        log.append("- nothing to do")
+    return changed, [tidy(line) for line in log]
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY", ""))
+    parser.add_argument("--root", default=str(Path(__file__).resolve().parents[2]))
+    parser.add_argument("--dry-run", action="store_true",
+                        help="show decisions without changing anything")
+    parser.add_argument("--no-link-check", action="store_true",
+                        help="testing only: skip loading the source pages and the "
+                             "safety look-ups")
+    args = parser.parse_args(argv)
+    if args.no_link_check and not args.dry_run:
+        parser.error("--no-link-check is only allowed together with --dry-run")
+
+    root = Path(args.root)
+    gh = GitHub(args.repo, root)
+    changed, log = run(gh, root, args.dry_run, not args.no_link_check)
+
+    heading = "Sweep (dry run, nothing changed)" if args.dry_run else "Sweep"
+    report = f"### {heading}\n\n" + "\n".join(log) + "\n"
+    print(report)
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary, "a", encoding="utf-8") as handle:
+            handle.write(report + "\n")
+    output = os.environ.get("GITHUB_OUTPUT")
+    if output:
+        with open(output, "a", encoding="utf-8") as handle:
+            handle.write(f"changed={'true' if changed else 'false'}\n")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

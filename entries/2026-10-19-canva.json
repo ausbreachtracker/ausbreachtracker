@@ -1,0 +1,16 @@
+{
+  "organisation": "Canva",
+  "parent": "",
+  "sector": "technology",
+  "disclosed": "2026-10-19",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.cyberdaily.au/security/14317-exclusive-aussie-software-giant-canva-confirms-third-party-data-incident"
+  ],
+  "data_exposed": [
+    "other"
+  ],
+  "third_party": "Canny",
+  "summary": "Canva said an intrusion at Canny, a tool it used to collect product feedback, gave access to some enterprise customer records, including business contact details and routine business documents. Canva said its own platform, user accounts, passwords and designs were not compromised."
+}
