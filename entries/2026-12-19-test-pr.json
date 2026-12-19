@@ -1,0 +1,14 @@
+{
+  "organisation": "Test PR",
+  "parent": "",
+  "sector": "other",
+  "disclosed": "2026-12-19",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://github.com/ausbreachtracker/ausbreachtracker/tree/test-made-up-name"
+  ],
+  "data_exposed": [],
+  "third_party": "",
+  "summary": ""
+}
