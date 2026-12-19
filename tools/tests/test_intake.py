@@ -199,6 +199,7 @@ class FakeGitHub:
         self.actions = []
         self.issues = []       # what list_issues_by returns
         self.branches = set()
+        self.pulls = {}        # branch -> pull requests GitHub knows for it
         self.next_pull = 40
 
     def repo_info(self):
@@ -218,6 +219,9 @@ class FakeGitHub:
 
     def branch_exists(self, branch):
         return branch in self.branches
+
+    def pulls_for_branch(self, branch):
+        return list(self.pulls.get(branch, []))
 
     def commit_and_push(self, branch, path, message):
         self.actions.append(("commit_and_push", branch, path, message))
@@ -322,10 +326,45 @@ class ActingOnAReport(unittest.TestCase):
 
     def test_running_twice_for_one_issue_opens_nothing_twice(self):
         self.gh.branches.add("form/issue-12")
+        self.gh.pulls["form/issue-12"] = [{"number": 39, "state": "open"}]
         outcome = self.process()
         self.assertIn("earlier", outcome)
         self.assertEqual(self.did("create_pull"), [])
         self.assertEqual(self.did("comment"), [])
+
+    def test_branch_left_by_a_failed_run_still_gets_its_pull_request(self):
+        self.gh.branches.add("form/issue-12")      # pushed last time, then GitHub refused the pull request
+        outcome = self.process()
+        self.assertEqual(outcome, "opened pull request #40")
+        self.assertEqual(self.did("commit_and_push"), [], "the branch already holds the file")
+        self.assertFalse(list((self.root / "entries").iterdir()))
+        (_, _, head, _, _), = self.did("create_pull")
+        self.assertEqual(head, "form/issue-12")
+        self.assertEqual(self.did("comment"), [("comment", 12, intake.THANKS.format(number=40))])
+
+    def test_dropdown_left_unchosen_arrives_as_the_word_none(self):
+        # Copied from a real test report (issue text as GitHub wrote it).
+        body = (
+            "### Which organisation was breached?\n\nSample Widgets\n\n"
+            "### Parent company (optional)\n\n_No response_\n\n"
+            "### What kind of organisation is it?\n\nUnions, charities and anything else (other)\n\n"
+            "### When did it become public?\n\n2026-12-17\n\n"
+            "### When did the breach happen? (optional)\n\n2026-12-01\n\n"
+            "### What does that date mean? (optional)\n\nNone\n\n"
+            "### Public link(s)\n\nhttps://www.abc.net.au/news/2026-12-17/sample-widgets-breach/1\n\n"
+            "### What information was involved? (optional)\n\n_No response_\n\n"
+            "### Did it happen through another company? (optional)\n\n_No response_\n\n"
+            "### Short summary in your own words (optional)\n\n_No response_\n\n"
+            "### Before you submit\n\n[x] I've included a public link, and nothing I've written "
+            "includes an email, screenshot or anyone's personal details (including mine).\n"
+        )
+        entry, problems = intake.build_entry(intake.parse_form(body), SETTINGS)
+        self.assertEqual(problems, [])
+        self.assertEqual(entry["occurred"], "2026-12-01")
+        self.assertEqual(entry["occurred_is"], "")
+        self.assertEqual(entry["sector"], "other")
+        self.assertEqual(entry["data_exposed"], [])
+        self.assertEqual(self.process(body=body), "opened pull request #40")
 
     def test_environment_is_checked(self):
         env = {"ISSUE_NUMBER": "12", "ISSUE_AUTHOR": "alice", "ISSUE_AUTHOR_TYPE": "User",
