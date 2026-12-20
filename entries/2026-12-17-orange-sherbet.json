@@ -1,0 +1,19 @@
+{
+  "organisation": "Orange Sherbet",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-17",
+  "occurred": "2026-12-10",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.orangesherbet.com.au/pages/security-notice"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers",
+    "order history"
+  ],
+  "third_party": "Yotpo",
+  "summary": "Orange Sherbet said someone got into one of the internal systems of Yotpo, which runs its loyalty program, and downloaded data. Customers' names, email addresses, phone numbers and order details may be included. Card and bank details, passwords, postal addresses and ID were not accessed."
+}
