@@ -1,0 +1,21 @@
+{
+  "organisation": "University of Western Australia",
+  "parent": "",
+  "sector": "education",
+  "disclosed": "2026-06-11",
+  "occurred": "2026-05-28",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.cyberdaily.au/security/13735-student-data-compromised-in-second-university-of-western-australia-data-breach-in-six-months",
+    "https://www.uwa.edu.au/Callista-security-vulnerability"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers",
+    "dates of birth",
+    "other"
+  ],
+  "third_party": "",
+  "summary": "UWA found on 28 May that someone had got into its Callista student database using system credentials exposed online. Names, student and staff IDs, phone numbers, personal emails, birthdays, postcodes and enrolment status of some prospective, current and recent students were exposed."
+}
