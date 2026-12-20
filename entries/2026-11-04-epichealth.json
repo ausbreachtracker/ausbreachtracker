@@ -1,0 +1,23 @@
+{
+  "organisation": "Epichealth",
+  "parent": "",
+  "sector": "health",
+  "disclosed": "2026-11-04",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.cyberdaily.au/security/14406-exclusive-epichealth-medical-clinics-confirms-ransomware-related-data-breach",
+    "https://www.epichealth.com.au/important-update-from-epichealth-cyber-incident/"
+  ],
+  "data_exposed": [
+    "names",
+    "dates of birth",
+    "email addresses",
+    "phone numbers",
+    "home addresses",
+    "identity documents",
+    "health information"
+  ],
+  "third_party": "",
+  "summary": "Epichealth, which runs four medical clinics, said an unauthorised third party got into part of its IT systems. Patients' names, dates of birth, contact details, Medicare, Centrelink and DVA numbers and health information may be affected. The Gentlemen ransomware group had listed it online."
+}
