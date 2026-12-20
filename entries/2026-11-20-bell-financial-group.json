@@ -1,0 +1,15 @@
+{
+  "organisation": "Bell Financial Group",
+  "parent": "",
+  "sector": "finance",
+  "disclosed": "2026-11-20",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://announcements.asx.com.au/asxpdf/20261120/pdf/076tz17bd60wwg.pdf",
+    "https://www.itnews.com.au/news/australias-bell-financial-says-some-client-data-likely-accessed-630479"
+  ],
+  "data_exposed": [],
+  "third_party": "",
+  "summary": "Bell Financial Group told the ASX it found unauthorised access to a limited number of its IT systems and believes some clients' data was accessed. It did not say what kind of data or how many clients. It said the incident was contained and client assets were safe."
+}
