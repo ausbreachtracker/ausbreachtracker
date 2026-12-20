@@ -1,0 +1,20 @@
+{
+  "organisation": "Australian Centre for the Moving Image",
+  "parent": "",
+  "sector": "hospitality",
+  "disclosed": "2026-06-03",
+  "occurred": "2026-06-02",
+  "occurred_is": "",
+  "sources": [
+    "https://www.cyberdaily.au/security/13692-exclusive-hacker-claims-breach-of-the-australian-centre-for-the-moving-image-pii-allegedly-compromised",
+    "https://acmi-website-media-prod.s3.amazonaws.com/media/documents/important-information-regarding-a-data-breach-incident.pdf"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "order history",
+    "other"
+  ],
+  "third_party": "",
+  "summary": "ACMI said data from a third-party system it uses was accessed on 2 June, affecting everyone who hired a title from its Cinema 3 streaming service. Names, email addresses, IP addresses and order details were involved, but no passwords or financial details."
+}
