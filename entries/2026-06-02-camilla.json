@@ -1,0 +1,20 @@
+{
+  "organisation": "Camilla",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-06-02",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.cyberdaily.au/security/13698-australia-luxury-lifestyle-brand-camilla-confirms-cyber-incident",
+    "https://finance.yahoo.com/sectors/technology/articles/camilla-involved-cyber-incident-affecting-225842420.html"
+  ],
+  "data_exposed": [
+    "names",
+    "dates of birth",
+    "email addresses",
+    "phone numbers"
+  ],
+  "third_party": "",
+  "summary": "Camilla said it found in April that an unauthorised party had got into its network and taken some company data, including customer records from its point-of-sale system: names, dates of birth, email addresses and phone numbers. No card, bank or other financial details were accessed."
+}
