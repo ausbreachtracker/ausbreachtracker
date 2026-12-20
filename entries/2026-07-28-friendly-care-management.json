@@ -1,0 +1,25 @@
+{
+  "organisation": "Friendly Care Management",
+  "parent": "",
+  "sector": "health",
+  "disclosed": "2026-07-28",
+  "occurred": "2026-03-18",
+  "occurred_is": "",
+  "sources": [
+    "https://www.friendlycare.com.au/cyber-security-incident---notice"
+  ],
+  "data_exposed": [
+    "names",
+    "home addresses",
+    "phone numbers",
+    "email addresses",
+    "dates of birth",
+    "tax file numbers",
+    "identity documents",
+    "financial details",
+    "employment records",
+    "health information"
+  ],
+  "third_party": "",
+  "summary": "Friendly Care Management, which runs the FriendlyCare Pharmacy group, said an unknown party was in its IT systems from 18 March to 15 April and took files. Customer details involved vary and include contact details, tax file, Medicare and passport numbers, bank and card details and medical records."
+}
