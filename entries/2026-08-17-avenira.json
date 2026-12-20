@@ -1,0 +1,16 @@
+{
+  "organisation": "Avenira",
+  "parent": "",
+  "sector": "other",
+  "disclosed": "2026-08-17",
+  "occurred": "2025-11-01",
+  "occurred_is": "about",
+  "sources": [
+    "https://announcements.asx.com.au/asxpdf/20260817/pdf/072tlbsjpw3wvm.pdf"
+  ],
+  "data_exposed": [
+    "other"
+  ],
+  "third_party": "",
+  "summary": "Avenira said in a share offer document lodged with the ASX that in November 2025 someone got unauthorised access to its cloud-based document management system and took data. It said sensitive company, commercial and personal information was compromised, without saying whose."
+}
