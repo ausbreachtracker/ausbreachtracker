@@ -1,0 +1,23 @@
+{
+  "organisation": "Origin Energy",
+  "parent": "",
+  "sector": "technology",
+  "disclosed": "2026-07-22",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.cyberdaily.au/security/13942-breached-origin-energy-discloses-data-breach-to-asx",
+    "https://www.sbs.com.au/news/article/origin-energy-customer-bank-credit-details-stolen-major-data-breach/t5m64pwrs",
+    "https://www.cyberdaily.au/security/13964-origin-energy-boss-confirms-almost-a-million-australians-compromised-by-data-breach"
+  ],
+  "data_exposed": [
+    "names",
+    "home addresses",
+    "dates of birth",
+    "phone numbers",
+    "account details",
+    "financial details"
+  ],
+  "third_party": "",
+  "summary": "Origin Energy said cyber criminals got unauthorised access to customer data. Names, addresses, dates of birth, phone numbers, account details and the last digits of some card or bank account numbers could have been viewed. It later said about 900,000 customers were affected."
+}
