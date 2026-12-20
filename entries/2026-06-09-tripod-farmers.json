@@ -1,0 +1,17 @@
+{
+  "organisation": "Tripod Farmers",
+  "parent": "",
+  "sector": "other",
+  "disclosed": "2026-06-09",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.cyberdaily.au/security/13711-exclusive-aussie-farming-group-launches-investigation-following-qilin-cyber-attack-claims",
+    "https://www.tripodfarmers.com.au/news/tripod-farmers-cyber-incident"
+  ],
+  "data_exposed": [
+    "employment records"
+  ],
+  "third_party": "",
+  "summary": "Tripod Farmers said an unauthorised third party got into part of its IT systems. Information about current and former employees and contractors, collected when they started work, may have been affected, and information it believes was taken has been published online."
+}
