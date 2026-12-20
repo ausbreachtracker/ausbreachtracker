@@ -1,0 +1,19 @@
+{
+  "organisation": "Nimble",
+  "parent": "",
+  "sector": "finance",
+  "disclosed": "2026-12-18",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://nimble.com.au/incident/cyber/web.html/",
+    "https://thenightly.com.au/australia/listed-every-aussie-company-targeted-by-hacks-c-23282109"
+  ],
+  "data_exposed": [
+    "identity documents",
+    "financial details",
+    "other"
+  ],
+  "third_party": "",
+  "summary": "Payday lender Nimble said in a notice on its website that a breach potentially affected customers' personal and contact details, The Nightly reported. Identity documents, Medicare, bank account, salary and loan details may be involved, and in some cases hardship request information."
+}
