@@ -1,8 +1,8 @@
 """Turns the entry files into the folder that is published as the website.
 
 Copies everything in `site/` and adds `data.json`, which the page reads. It
-also writes a page for each report, a site map page, an RSS feed and a
-sitemap for search engines (see pages.py).
+also writes a page for each report, a site map page, a stats page, an RSS
+feed and a sitemap for search engines (see pages.py).
 Every entry is checked again here. An entry that breaks the rules is left
 out of the site and reported, so one bad file cannot break the page.
 

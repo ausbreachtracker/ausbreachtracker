@@ -225,6 +225,95 @@ class Sitemap(PagesFixture):
         self.assertEqual(self.read("robots.txt"), f"Sitemap: {SITE}sitemap.xml\n")
 
 
+class StatsPage(PagesFixture):
+    ROW = re.compile(r'<li class="chart__row"><span class="chart__name">([^<]+)</span>'
+                     r'(<svg[^>]*>.*?</svg>)<span class="chart__count">(\d+)</span></li>')
+
+    def add_four(self):
+        """Tuesday 15 Sep, Wednesday 4 Nov, Wednesday 16 Dec and Thursday 17 Dec."""
+        for entry_id, disclosed, sector in (
+                ("2026-09-15-alpha", "2026-09-15", "health"),
+                ("2026-11-04-bravo", "2026-11-04", "retail"),
+                ("2026-12-16-charlie", "2026-12-16T15:30+11:00", "retail"),
+                ("2026-12-17-delta", "2026-12-17", "finance")):
+            write_entry(self.root, entry_id, good_entry(
+                organisation=entry_id[11:].title(), disclosed=disclosed, sector=sector,
+                sources=[f"https://www.abc.net.au/news/{entry_id}"]))
+
+    def charts(self):
+        """Each chart on the stats page, as (name, bar, count) rows, by section id."""
+        page = self.read("stats", "index.html")
+        sections = re.findall(r'<section class="stats" aria-labelledby="([a-z-]+)">(.*?)</section>',
+                              page, re.S)
+        return {key: [(name, svg, int(count)) for name, svg, count in self.ROW.findall(body)]
+                for key, body in sections}
+
+    def test_reports_are_counted_by_month_day_and_sector(self):
+        self.add_four()
+        self.build()
+        charts = self.charts()
+
+        def counts(key):
+            return [(name, count) for name, _, count in charts[key]]
+
+        # Newest month first, and a month with no reports still gets its row.
+        self.assertEqual(counts("by-month"),
+                         [("Dec 2026", 2), ("Nov 2026", 1), ("Oct 2026", 0), ("Sep 2026", 1)])
+        self.assertEqual(counts("by-day"),
+                         [("Monday", 0), ("Tuesday", 1), ("Wednesday", 2), ("Thursday", 1),
+                          ("Friday", 0), ("Saturday", 0), ("Sunday", 0)])
+        # Most first. Finance and health tie, so they keep the order of settings.json.
+        sectors = json.loads((self.root / "config" / "settings.json").read_text(encoding="utf-8"))
+        labels = sectors["sectors"]
+        self.assertEqual(counts("by-sector"),
+                         [(labels["retail"], 2), (labels["finance"], 1), (labels["health"], 1),
+                          (labels["hospitality"], 0), (labels["technology"], 0),
+                          (labels["government"], 0), (labels["education"], 0), (labels["other"], 0)])
+        self.assertIn('<p class="masthead__counts">4 reports.</p>', self.read("stats", "index.html"))
+
+    def test_each_bar_is_as_long_as_its_count_against_the_biggest_in_its_chart(self):
+        self.add_four()
+        self.build()
+        months = {name: svg for name, svg, _ in self.charts()["by-month"]}
+        self.assertIn('<rect width="100.00%" height="100%" rx="4"/>', months["Dec 2026"])
+        self.assertIn('<rect width="50.00%" height="100%" rx="4"/>', months["Nov 2026"])
+        self.assertNotIn("<rect", months["Oct 2026"])
+        for svg in months.values():
+            self.assertIn('aria-hidden="true"', svg)
+
+    def test_an_empty_tracker_still_gets_a_stats_page(self):
+        self.build()
+        charts = self.charts()
+        self.assertEqual(charts["by-month"], [])
+        self.assertEqual([count for _, _, count in charts["by-day"]], [0] * 7)
+        self.assertEqual({count for _, _, count in charts["by-sector"]}, {0})
+        self.assertIn('<p class="masthead__counts">0 reports.</p>', self.read("stats", "index.html"))
+
+    def test_stats_page_carries_the_same_security_rules_as_the_main_page(self):
+        self.add_four()
+        self.build()
+
+        def rules(page):
+            return (re.search(r'http-equiv="Content-Security-Policy" content="([^"]+)"', page).group(1),
+                    re.search(r'<meta name="referrer" content="([^"]+)"', page).group(1))
+
+        stats = self.read("stats", "index.html")
+        self.assertEqual(rules(stats), rules(self.read("index.html")))
+        self.assertNotIn("<script", stats)
+        self.assertNotIn("style=", stats)
+
+    def test_the_menu_links_to_the_stats_page_and_the_header_does_not(self):
+        self.build()
+        main = self.read("index.html")
+        menu = main[main.index('<nav class="sidenav"'):main.index("</nav>")]
+        header = main[main.index('<header class="masthead"'):main.index("</header>")]
+        self.assertIn('<a href="stats/">Stats</a>', menu)
+        self.assertNotIn("stats/", header)
+        # The page script fills in the links at the top and the bottom. It
+        # adds no stats link to either.
+        self.assertNotIn("stats", self.read("app.js"))
+
+
 class SiteAddress(PagesFixture):
     def test_shipped_settings_carry_a_usable_site_address(self):
         result, _ = self.build()
