@@ -1,0 +1,16 @@
+{
+  "organisation": "Downies Collectables",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-07-23",
+  "occurred": "2026-07-06",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.cyberdaily.au/security/13945-exclusive-downies-collectables-investigating-darkweb-claims",
+    "https://www.cyberdaily.au/security/13996-exclusive-downies-collectibles-continues-to-respond-to-ransomware-incident",
+    "https://www.downies.com/pages/cyber-security-incident-notice"
+  ],
+  "data_exposed": [],
+  "third_party": "",
+  "summary": "Downies Collectables said a cyber criminal accessed and removed data from its IT system after it found suspicious activity on 6 July. It said a dark web listing allegedly holds personal and sensitive information, and that it is still working out who was affected."
+}
