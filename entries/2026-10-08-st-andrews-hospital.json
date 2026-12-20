@@ -1,0 +1,14 @@
+{
+  "organisation": "St Andrew's Hospital",
+  "parent": "",
+  "sector": "health",
+  "disclosed": "2026-10-08",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.abc.net.au/news/2026-10-08/group-of-individuals-impacted-by-st-andrews-hospital-data-breach/107243514"
+  ],
+  "data_exposed": [],
+  "third_party": "",
+  "summary": "Adelaide private hospital St Andrew's Hospital said an investigation found a subset of data was downloaded from its servers, affecting the personal information of a group of people. It did not say what kind of information was involved or how many people. It told the OAIC and the ACSC."
+}
