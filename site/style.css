@@ -155,6 +155,18 @@ main:focus-visible {
   font-weight: 700;
 }
 
+/* Below the width where the menu moves beside the list, the second half of
+   a count line starts a line of its own. */
+.masthead__more {
+  display: block;
+}
+
+@media (min-width: 64em) {
+  .masthead__more {
+    display: inline;
+  }
+}
+
 .masthead__counts:empty,
 .masthead__tagline:empty,
 .toplinks:empty,

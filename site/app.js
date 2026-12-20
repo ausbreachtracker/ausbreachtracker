@@ -427,10 +427,14 @@
       if (when && (!first || when.key < first.key)) { first = when; }
     });
     var since = first ? " since " + LONG_MONTHS[first.month - 1] + " " + first.year : "";
-    document.getElementById("site-counts").textContent = entries.length
-      ? plural(entries.length, "report") + since + ". " + unverified + " unverified, " +
-        (entries.length - unverified) + " verified."
-      : "";
+    var counts = document.getElementById("site-counts");
+    counts.textContent = "";
+    if (entries.length) {
+      counts.appendChild(document.createTextNode(plural(entries.length, "report") + since + ". "));
+      // Narrower screens show this half on a line of its own (.masthead__more in style.css).
+      counts.appendChild(el("span", "masthead__more", unverified + " unverified, " +
+        (entries.length - unverified) + " verified."));
+    }
 
     var repo = safeLink(site.repo_url);
     var branch = typeof site.branch === "string" && BRANCH.test(site.branch) ? site.branch : "";
