@@ -32,7 +32,7 @@ When an Australian organisation is hacked or leaks data, the news arrives in pie
 on a website, a line in a news story. This tracker puts those reports in one list, with the newest at the top, so
 you can see quickly whether an organisation you deal with is on it.
 
-It covers breaches made public from the second half of 2026. For older breaches, see
+It covers breaches made public from the second half of 2026 onwards. For older breaches, see
 [CyberTrackerAU](https://cybertrackerau.com/).
 
 Every report links to a public page, such as the organisation's own notice or a news article, so you can check it
