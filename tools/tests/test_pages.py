@@ -331,6 +331,75 @@ class StatsPage(PagesFixture):
         self.assertNotIn("stats", self.read("app.js"))
 
 
+    def test_reports_are_counted_by_kind_of_data_and_supplier(self):
+        for entry_id, data, supplier in (
+                ("2026-12-01-alpha", ["names", "identity documents"], "Yotpo"),
+                ("2026-12-02-bravo", ["names", "email addresses", "other"], "Yotpo"),
+                ("2026-12-03-charlie", [], "Bazaarvoice"),
+                ("2026-12-04-delta", ["health information"], "")):
+            write_entry(self.root, entry_id, good_entry(
+                organisation=entry_id[11:].title(), disclosed=entry_id[:10],
+                data_exposed=data, third_party=supplier,
+                sources=[f"https://www.abc.net.au/news/{entry_id}"]))
+        self.build()
+        charts = self.charts()
+        page = self.read("stats", "index.html")
+        # Most first, kinds with the same count in the order of settings.json,
+        # and "Other" last whatever its count.
+        self.assertEqual([(name, count) for name, _, count in charts["by-data"]], [
+            ("Names", 2), ("Email addresses", 1), ("Identity documents", 1),
+            ("Health information", 1), ("Phone numbers", 0), ("Home addresses", 0),
+            ("Dates of birth", 0), ("Passwords", 0), ("Financial details", 0),
+            ("Tax file numbers", 0), ("Employment records", 0), ("Order history", 0),
+            ("Account details", 0), ("Other", 1)])
+        self.assertIn("1 report doesn't say what was leaked, so it isn't counted.", page)
+        self.assertIn('<p class="stats__headline"><strong>2</strong> reports include ID documents, '
+                      "financial details, health information, tax file numbers or passwords.</p>",
+                      page)
+        self.assertEqual([(name, count) for name, _, count in charts["by-supplier"]],
+                         [("Yotpo", 2), ("Bazaarvoice", 1)])
+        self.assertIn('<p class="stats__headline"><strong>3 of 4</strong> reports came through '
+                      "an outside supplier.</p>", page)
+
+    def test_waits_count_found_and_happened_dates_apart(self):
+        for entry_id, disclosed, occurred, kind in (
+                ("2026-12-16-alpha", "2026-12-16", "2026-12-10", "found"),
+                ("2026-12-16-bravo", "2026-12-16T15:30+11:00", "2026-12-16", "found"),
+                ("2026-12-01-charlie", "2026-12-01", "2026-11-01", "found"),
+                ("2026-12-17-delta", "2026-12-17", "2026-09-01", ""),
+                ("2026-12-17-echo", "2026-12-17", "2026-11-01", "about"),
+                ("2026-12-17-foxtrot", "2026-12-17", "", "")):
+            write_entry(self.root, entry_id, good_entry(
+                organisation=entry_id[11:].title(), disclosed=disclosed,
+                occurred=occurred, occurred_is=kind,
+                sources=[f"https://www.abc.net.au/news/{entry_id}"]))
+        self.build()
+        rows = [(name, count) for name, _, count in self.charts()["time-to-public"]]
+        names = ["Same day", "1 to 7 days", "8 to 14 days", "15 to 30 days",
+                 "31 to 90 days", "Over 90 days"]
+        # Found 6, 0 and 30 days before; happened 107 days before. The
+        # "about" date and the report with no date are left out.
+        self.assertEqual(rows[:6], list(zip(names, [1, 1, 0, 1, 0, 0])))
+        self.assertEqual(rows[6:], list(zip(names, [0, 0, 0, 0, 0, 1])))
+        page = self.read("stats", "index.html")
+        self.assertIn("<strong>3</strong> reports give the date the breach was found. Half were made "
+                      "public within 6 days, and the longest took 30 days.", page)
+        self.assertIn("<strong>1</strong> report gives the date the breach happened. Half were made "
+                      "public within 107 days. 1 took over a month, and the longest took 107 days.",
+                      page)
+        self.assertEqual(page.count('<ol class="chart chart--wide-names">'), 2)
+
+    def test_an_empty_tracker_gets_the_newer_charts_with_nothing_counted(self):
+        self.build()
+        charts = self.charts()
+        page = self.read("stats", "index.html")
+        self.assertEqual({count for _, _, count in charts["by-data"]}, {0})
+        self.assertEqual(charts["by-supplier"], [])
+        self.assertEqual({count for _, _, count in charts["time-to-public"]}, {0})
+        self.assertIn("No reports give the date the breach was found yet.", page)
+        self.assertIn("No reports give the date the breach happened yet.", page)
+        self.assertIn("<strong>0 of 0</strong> reports came through an outside supplier.", page)
+
 class SiteAddress(PagesFixture):
     def test_shipped_settings_carry_a_usable_site_address(self):
         result, _ = self.build()
