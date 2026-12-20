@@ -1,0 +1,18 @@
+{
+  "organisation": "Court Services Victoria",
+  "parent": "",
+  "sector": "government",
+  "disclosed": "2026-07-30",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.cyberdaily.au/security/13979-exclusive-court-services-victoria-confirms-bendigo-law-courts-data-breach-following-hacker-claims"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "other"
+  ],
+  "third_party": "",
+  "summary": "Court Services Victoria said someone got unauthorised access to information used to link people to online hearings at the Magistrates' and Children's Courts from 2022 to 2026. Participants' email addresses and roles were accessed, along with names and case details already on the public record."
+}
