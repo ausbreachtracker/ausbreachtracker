@@ -1,0 +1,19 @@
+{
+  "organisation": "Henne",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-19",
+  "occurred": "2026-12-10",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.henne.com.au/pages/privacy-policy"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers",
+    "order history"
+  ],
+  "third_party": "Yotpo",
+  "summary": "Henne said Yotpo, one of its providers, told it an unauthorised third party had got into one of Yotpo's internal systems, and that some Henne customers' information was included. Names, email addresses, phone numbers and past order details were involved. Card details and passwords were not."
+}
