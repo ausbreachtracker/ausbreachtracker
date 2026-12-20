@@ -1,0 +1,21 @@
+{
+  "organisation": "Stake",
+  "parent": "",
+  "sector": "finance",
+  "disclosed": "2026-09-21",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://hellostake.com/au/blog/stake-updates/drivewealth-data-security-incident"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers",
+    "home addresses",
+    "financial details",
+    "other"
+  ],
+  "third_party": "DriveWealth",
+  "summary": "Stake said DriveWealth had a data security incident involving some Stake Wall St customers. Names, email addresses, phone numbers, postal addresses, US tax form status, account numbers and balance snapshots may be involved. Logins, tax file numbers, ID documents and bank details were not."
+}
