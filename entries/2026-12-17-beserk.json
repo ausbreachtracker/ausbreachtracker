@@ -1,0 +1,16 @@
+{
+  "organisation": "Beserk",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-17",
+  "occurred": "2026-12-16",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.beserk.com.au/blogs/news/beserk-cybersecurity-incident"
+  ],
+  "data_exposed": [
+    "other"
+  ],
+  "third_party": "",
+  "summary": "Beserk said customer details were leaked after customers got a scam email from its official email addresses about updating their address for a Christmas delivery, plus texts about reward points. It said no bank or payment details were accessed."
+}
