@@ -12,6 +12,7 @@ theguardian.com
 smh.com.au
 theage.com.au
 afr.com
+theaustralian.com.au
 news.com.au
 9news.com.au
 7news.com.au
