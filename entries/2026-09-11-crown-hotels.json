@@ -1,0 +1,18 @@
+{
+  "organisation": "Crown Hotels",
+  "parent": "",
+  "sector": "hospitality",
+  "disclosed": "2026-09-11",
+  "occurred": "2026-09-11",
+  "occurred_is": "",
+  "sources": [
+    "https://www.crownhotels.com.au/crown-notification-Sept2026"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers"
+  ],
+  "third_party": "",
+  "summary": "Crown Hotels said a hotel reservation platform used by Crown and other hotel operators had a cyber incident on 11 September. Contact details linked to some reservations, which may include guest names, email addresses and phone numbers, were accessed. Card details and passwords were not involved."
+}
