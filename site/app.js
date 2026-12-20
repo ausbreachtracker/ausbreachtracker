@@ -8,7 +8,9 @@
   "use strict";
 
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  var DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  var LONG_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August",
+    "September", "October", "November", "December"];
+  var DAYS =["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   var ZONES = {
     "+11:00": "AEDT", "+10:00": "AEST", "+10:30": "ACDT", "+09:30": "ACST",
     "+08:00": "AWST", "+00:00": "UTC", "Z": "UTC"
@@ -418,8 +420,15 @@
       document.getElementById("site-title").textContent = site.title;
     }
     document.getElementById("site-tagline").textContent = site.tagline || "";
+    // "Since" names the month of the earliest disclosed date on the list.
+    var first = null;
+    entries.forEach(function (entry) {
+      var when = parseWritten(entry.disclosed);
+      if (when && (!first || when.key < first.key)) { first = when; }
+    });
+    var since = first ? " since " + LONG_MONTHS[first.month - 1] + " " + first.year : "";
     document.getElementById("site-counts").textContent = entries.length
-      ? plural(entries.length, "report") + ". " + unverified + " unverified, " +
+      ? plural(entries.length, "report") + since + ". " + unverified + " unverified, " +
         (entries.length - unverified) + " verified."
       : "";
 
