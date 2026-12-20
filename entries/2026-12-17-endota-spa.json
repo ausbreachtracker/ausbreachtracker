@@ -1,0 +1,19 @@
+{
+  "organisation": "endota spa",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-17",
+  "occurred": "2026-12-10",
+  "occurred_is": "found",
+  "sources": [
+    "https://help.endotaspa.com.au/hc/en-au/articles/65484865893529-yotpo-data-security-incident"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers",
+    "order history"
+  ],
+  "third_party": "Yotpo",
+  "summary": "endota said a third party got into the data system of its partner Yotpo and downloaded data. Customers' names, email addresses, phone numbers and order details may have been accessed. Passwords and payment information were not, and endota's own systems were not affected."
+}
