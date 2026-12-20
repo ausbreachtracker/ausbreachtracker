@@ -1,0 +1,18 @@
+{
+  "organisation": "Fly Wallet",
+  "parent": "Klevo Group",
+  "sector": "finance",
+  "disclosed": "2026-12-17",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://announcements.asx.com.au/asxpdf/20261217/pdf/077zb8s4fbchtb.pdf",
+    "https://kalkinemedia.com/au/news/announcements/klevo-group-reports-possible-data-breach-impacting-1800-fly-wallet-users",
+    "https://stockwirex.com/asx-stock-news/industrials/klv-klevo-group-fly-wallet-data-breach-december-2026/"
+  ],
+  "data_exposed": [
+    "other"
+  ],
+  "third_party": "",
+  "summary": "Klevo Group told the ASX that a possible breach at a third-party service provider to its subsidiary Fly Wallet may have exposed the contact information and card tokens of about 1,800 Australian customers. It said no card numbers, PINs, passwords or identity documents were involved."
+}
