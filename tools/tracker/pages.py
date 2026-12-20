@@ -153,10 +153,12 @@ def report_card(record: dict, sectors: dict) -> str:
 
 
 def page(*, up: str, title: str, description: str, heading: str, intro: str,
-         counts: str, top_links: list[tuple[str, str]], main: str,
+         counts: str, counts_more: str = "", top_links: list[tuple[str, str]], main: str,
          footer_links: list[tuple[str, str]], preview: dict | None,
          listed: bool, feed: dict | None) -> str:
-    """One whole page. `up` leads from the page's folder back to the main page."""
+    """One whole page. `up` leads from the page's folder back to the main page.
+    `counts_more` is the second half of the count line, which narrower screens
+    show on a line of its own."""
     head = [
         "<!doctype html>",
         '<html lang="en-AU">',
@@ -204,7 +206,8 @@ def page(*, up: str, title: str, description: str, heading: str, intro: str,
         f'<p class="masthead__tagline">{esc(intro)}</p>',
     ]
     if counts:
-        body.append(f'<p class="masthead__counts">{esc(counts)}</p>')
+        more = f' <span class="masthead__more">{esc(counts_more)}</span>' if counts_more else ""
+        body.append(f'<p class="masthead__counts">{esc(counts)}{more}</p>')
     body += [
         f'<nav class="toplinks" aria-label="Pages">{links_html}</nav>',
         "</header>",
@@ -386,8 +389,8 @@ def stats_page(records: list[dict], settings: dict, site_url: str, repo_url: str
         heading="Stats",
         intro=(f"Every report on {site['title']}, verified or not, counted by month, "
                "day of the week and sector. The charts update each time a report is added."),
-        counts=(f"{count} report{'' if count == 1 else 's'}. "
-                f"Updated {day_text(counted.date())}, {time_text(counted)}."),
+        counts=f"{count} report{'' if count == 1 else 's'}.",
+        counts_more=f"Updated {day_text(counted.date())}, {time_text(counted)}.",
         top_links=[("All reports, newest first", "../")],
         main=main,
         footer_links=footer_links("../", "../breaches/", site_url, repo_url),
