@@ -1,0 +1,16 @@
+{
+  "organisation": "First State Auctions",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-11-03",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.cyberdaily.au/security/14393-exclusive-sydney-based-first-state-auctions-customer-data-impacted-by-cyber-incident"
+  ],
+  "data_exposed": [
+    "other"
+  ],
+  "third_party": "",
+  "summary": "Sydney auction house First State Auctions said an outside party accessed part of a system holding customer information, mostly basic contact details. It found no evidence card details or passwords were affected, and told the OAIC and the ACSC. A forum user had claimed its customer data in October."
+}
