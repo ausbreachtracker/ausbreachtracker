@@ -1,0 +1,25 @@
+{
+  "organisation": "Partnered Health",
+  "parent": "",
+  "sector": "health",
+  "disclosed": "2026-07-15",
+  "occurred": "2026-06-23",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.sbs.com.au/news/article/australian-patient-details-exposed-in-gp-network-cyberattack/44kzw6pmr",
+    "https://www.cyberdaily.au/security/13908-partnered-health-confirms-dozens-of-clinics-potentially-compromised-by-cyber-attack",
+    "https://partneredhealth.com.au/partnered-health-recent-cyber-incident/"
+  ],
+  "data_exposed": [
+    "names",
+    "dates of birth",
+    "home addresses",
+    "email addresses",
+    "identity documents",
+    "financial details",
+    "health information",
+    "other"
+  ],
+  "third_party": "",
+  "summary": "Partnered Health, which runs more than 60 GP clinics, said a malicious actor took personal information, including health information, from some of its clinics. Names, dates of birth, addresses, contact details, Medicare and other card numbers, bank details for some, and GP notes were involved."
+}
