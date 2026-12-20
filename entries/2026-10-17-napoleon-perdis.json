@@ -1,0 +1,21 @@
+{
+  "organisation": "Napoleon Perdis",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-10-17",
+  "occurred": "2025-11-01",
+  "occurred_is": "about",
+  "sources": [
+    "https://www.abc.net.au/news/2026-10-17/napoleon-perdis-cyber-attack-cosmetics-company-300000/107279426"
+  ],
+  "data_exposed": [
+    "names",
+    "dates of birth",
+    "email addresses",
+    "phone numbers",
+    "home addresses",
+    "order history"
+  ],
+  "third_party": "Retail Express",
+  "summary": "Napoleon Perdis told customers that Retail Express, which stored its customer records, confirmed an unauthorised party had access from November 2025 to June 2026. About 339,055 records were affected, including names, dates of birth, emails, phone numbers, postal addresses and purchase histories."
+}
