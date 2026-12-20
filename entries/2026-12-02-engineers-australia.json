@@ -1,0 +1,16 @@
+{
+  "organisation": "Engineers Australia",
+  "parent": "",
+  "sector": "other",
+  "disclosed": "2026-12-02",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.engineersaustralia.org.au/important-update-about-data-security-issue-engineers-australia-members"
+  ],
+  "data_exposed": [
+    "other"
+  ],
+  "third_party": "",
+  "summary": "Engineers Australia said some member information related to its assessment processes could be reached through its online portal without the proper level of authentication. It said the personal information of fewer than 100 members was affected."
+}
