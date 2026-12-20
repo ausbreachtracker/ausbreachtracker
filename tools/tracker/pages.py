@@ -5,7 +5,8 @@
     searching for the organisation.
   * breaches/ : every report by organisation, A to Z. This is the site map
     for people. It links to each report's page.
-  * stats/ : bar charts of the reports by month, day of the week and sector.
+  * stats/ : bar charts of the reports by month, day of the week, sector, kind
+    of data leaked and supplier, and of how long breaches took to be made public.
   * feed.xml : the newest reports as an RSS feed.
   * sitemap.xml and robots.txt : tell search engines where the pages are.
 
@@ -46,6 +47,14 @@ LONG_MONTHS = ("January", "February", "March", "April", "May", "June", "July", "
                "September", "October", "November", "December")
 # Monday first, the order date.weekday() counts in.
 DAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+# The kinds of data the stats page counts together in the line above its
+# "What was leaked" chart.
+SENSITIVE = ("identity documents", "financial details", "health information",
+             "tax file numbers", "passwords")
+# The day ranges in the "How long until it was made public" charts, as
+# (name, fewest days, most days). None means no upper end.
+WAIT_RANGES = (("Same day", 0, 0), ("1 to 7 days", 1, 7), ("8 to 14 days", 8, 14),
+               ("15 to 30 days", 15, 30), ("31 to 90 days", 31, 90), ("Over 90 days", 91, None))
 # Time zone names, as the main page shows them.
 ZONES = {"+11:00": "AEDT", "+10:00": "AEST", "+10:30": "ACDT", "+09:30": "ACST",
          "+08:00": "AWST", "+00:00": "UTC"}
@@ -333,6 +342,60 @@ def sector_counts(records: list[dict], sectors: dict) -> list[tuple[str, int]]:
     return [(sector_label(key, sectors), counts[key]) for key in ranked]
 
 
+def data_counts(records: list[dict], data_types: list[str]) -> list[tuple[str, int]]:
+    """Reports listing each kind of data, most first, with "other" last.
+    Kinds with the same count keep their order in settings.json."""
+    counts = Counter(kind for record in records for kind in record["data_exposed"])
+    ranked = sorted((kind for kind in data_types if kind != "other"), key=lambda kind: -counts[kind])
+    if "other" in data_types:
+        ranked.append("other")
+    return [(kind[:1].upper() + kind[1:], counts[kind]) for kind in ranked]
+
+
+def supplier_counts(records: list[dict]) -> list[tuple[str, int]]:
+    """Reports per outside supplier (third party), most first, then A to Z."""
+    counts = Counter(record["third_party"] for record in records if record["third_party"])
+    return sorted(counts.items(), key=lambda item: (-item[1], item[0].lower()))
+
+
+def waits(records: list[dict], kind: str) -> list[int]:
+    """Days from the breach date to the disclosed date, for each report whose
+    breach date is of this kind: "found", or "" for the day it happened.
+    Reports with no breach date, or an "about" date, are left out."""
+    days = []
+    for record in records:
+        if record["occurred"] and record["occurred_is"] == kind:
+            written, _ = validate.parse_disclosed(record["disclosed"])
+            days.append((written - date.fromisoformat(record["occurred"])).days)
+    return days
+
+
+def wait_counts(days: list[int]) -> list[tuple[str, int]]:
+    """How many of the waits fall in each of WAIT_RANGES."""
+    return [(name, sum(1 for day in days if day >= fewest and (most is None or day <= most)))
+            for name, fewest, most in WAIT_RANGES]
+
+
+def wait_line(days: list[int], what: str) -> str:
+    """The line above a wait chart: how many reports give the date, how long
+    half of them took to be made public, how many took over a month, if any,
+    and the longest. `what` ends the sentence "... give the date the breach
+    <what>"."""
+    if not days:
+        return f"No reports give the date the breach {what} yet."
+    ordered = sorted(days)
+    # Half of the reports, or more, took this many days or fewer.
+    half = ordered[(len(ordered) - 1) // 2]
+    over_month = sum(1 for day in days if day > 30)
+    plural = "report gives" if len(days) == 1 else "reports give"
+    line = (f"<strong>{len(days)}</strong> {plural} the date the breach {what}. "
+            f"Half were made public within {half} day{'' if half == 1 else 's'}")
+    longest = f"the longest took {ordered[-1]} day{'' if ordered[-1] == 1 else 's'}."
+    if over_month:
+        return f"{line}. {over_month} took over a month, and {longest}"
+    return f"{line}, and {longest}"
+
+
 def bar(count: int, top: int) -> str:
     """One bar, as long against the row as `count` is against the biggest
     count in its chart, `top`. Rounded at its end and square at its start.
@@ -345,10 +408,11 @@ def bar(count: int, top: int) -> str:
             f'aria-hidden="true" focusable="false">{shapes}</svg>')
 
 
-def chart(rows: list[tuple[str, int]], names_above: bool = False) -> str:
+def chart(rows: list[tuple[str, int]], names_above: bool = False,
+          wide_names: bool = False) -> str:
     """A bar chart as a list. Each row has a name, a bar and the count written
     out, so the counts can be read without the bars. Long names go above
-    their bars."""
+    their bars. Wide names, such as the day ranges, get a wider column."""
     top = max((count for _, count in rows), default=0)
     items = [
         f'<li class="chart__row"><span class="chart__name">{esc(name)}</span>'
@@ -356,6 +420,8 @@ def chart(rows: list[tuple[str, int]], names_above: bool = False) -> str:
         for name, count in rows
     ]
     kind = "chart chart--names-above" if names_above else "chart"
+    if wide_names:
+        kind = "chart chart--wide-names"
     return f'<ol class="{kind}">\n' + "\n".join(items) + "\n</ol>"
 
 
@@ -372,23 +438,57 @@ def stats_page(records: list[dict], settings: dict, site_url: str, repo_url: str
         ("by-sector", "By sector", "The sector of the organisation breached, most first.",
          chart(sector_counts(records, settings["sectors"]), names_above=True)),
     ]
+    count = len(records)
+    listed = [record for record in records if record["data_exposed"]]
+    unlisted = count - len(listed)
+    sensitive = sum(1 for record in listed if set(SENSITIVE) & set(record["data_exposed"]))
+    if unlisted == 1:
+        unlisted_note = "1 report doesn't say what was leaked, so it isn't counted."
+    else:
+        unlisted_note = f"{unlisted} reports don't say what was leaked, so they aren't counted."
+    sections.append((
+        "by-data", "What was leaked",
+        "How many reports list each kind of data, most first. " + unlisted_note,
+        f'<p class="stats__headline"><strong>{sensitive}</strong> '
+        f"report{' includes' if sensitive == 1 else 's include'} ID documents, financial details, "
+        "health information, tax file numbers or passwords.</p>\n"
+        + chart(data_counts(records, settings["data_types"]), names_above=True)))
+    through = sum(1 for record in records if record["third_party"])
+    sections.append((
+        "by-supplier", "Through a supplier",
+        "Reports where the breach came through an outside supplier, by supplier, most first.",
+        f'<p class="stats__headline"><strong>{through} of {count}</strong> '
+        f"report{'' if count == 1 else 's'} came through an outside supplier.</p>\n"
+        + chart(supplier_counts(records), names_above=True)))
+    found, happened_on = waits(records, "found"), waits(records, "")
+    sections.append((
+        "time-to-public", "How long until it was made public",
+        "Days from the breach to the day it was made public. Only reports that give a "
+        "date for the breach are counted.",
+        '<h3 class="stats__subtitle">From when it was found</h3>\n'
+        f'<p class="stats__headline">{wait_line(found, "was found")}</p>\n'
+        + chart(wait_counts(found), wide_names=True)
+        + '\n<h3 class="stats__subtitle">From when it happened</h3>\n'
+        f'<p class="stats__headline">{wait_line(happened_on, "happened")}</p>\n'
+        + chart(wait_counts(happened_on), wide_names=True)))
     main = "\n".join(
         f'<section class="stats" aria-labelledby="{key}">\n'
         f'<h2 class="stats__title" id="{key}">{title}</h2>\n'
         f'<p class="stats__note">{note}</p>\n{body}\n</section>'
         for key, title, note, body in sections
     )
-    count = len(records)
     preview = None
     if site_url:
         preview = {"type": "website", "site_name": site["title"], "title": "Stats",
                    "url": f"{site_url}stats/", "image": f"{site_url}{PREVIEW_IMAGE}"}
     return page(
         up="../", title=f"Stats | {site['title']}",
-        description=f"The reports on {site['title']} counted by month, day of the week and sector.",
+        description=(f"The reports on {site['title']} counted by month, day of the week, sector, "
+                     "kind of data and supplier, and how long breaches took to be made public."),
         heading="Stats",
         intro=(f"Every report on {site['title']}, verified or not, counted by month, "
-               "day of the week and sector. The charts update each time a report is added."),
+               "day of the week, sector, kind of data leaked and supplier, with how long "
+               "breaches took to be made public. The charts update each time a report is added."),
         counts=f"{count} report{'' if count == 1 else 's'}.",
         counts_more=f"Updated {day_text(counted.date())}, {time_text(counted)}.",
         top_links=[("All reports, newest first", "../")],

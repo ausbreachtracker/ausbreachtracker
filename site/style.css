@@ -536,6 +536,19 @@ main:focus-visible {
   font-size: 0.9375rem;
 }
 
+/* A line with a chart's main figure, above the chart. */
+.stats__headline {
+  margin: 0.75rem var(--gutter);
+  font-size: 1.0625rem;
+}
+
+/* A chart's own heading, where a section has two charts. */
+.stats__subtitle {
+  margin: 1.25rem var(--gutter) 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
 .chart {
   margin: 0 0 2rem;
   padding: 0 var(--gutter);
@@ -550,6 +563,11 @@ main:focus-visible {
   column-gap: 0.75rem;
   min-height: 2.5rem;
   border-bottom: 1px solid var(--hairline);
+}
+
+/* The day ranges get a wider name column, so they stay on one line. */
+.chart--wide-names .chart__row {
+  grid-template-columns: 8rem minmax(0, 1fr) 3rem;
 }
 
 /* Long names, such as the sectors, sit above their bars. */
