@@ -1,0 +1,16 @@
+{
+  "organisation": "Industrie",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-17",
+  "occurred": "2026-12-10",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.industrie.com.au/pages/privacy-policy"
+  ],
+  "data_exposed": [
+    "other"
+  ],
+  "third_party": "Yotpo",
+  "summary": "Industrie said Yotpo, one of its service providers, told it on 10 December that a cyberattack had affected some Industrie customers' personal information stored by Yotpo, including contact and identity information. Passwords and card or bank details were not affected."
+}
