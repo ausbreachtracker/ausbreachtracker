@@ -1,0 +1,22 @@
+{
+  "organisation": "Ochre Health",
+  "parent": "",
+  "sector": "health",
+  "disclosed": "2026-06-12",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.cyberdaily.au/security/13740-exclusive-ochre-health-confirms-patient-data-from-its-tuggeranong-clinic-potentially-compromised",
+    "https://ochrehealth.com.au/news/ochre-medical-centre-tuggeranong-cyber-incident/"
+  ],
+  "data_exposed": [
+    "names",
+    "home addresses",
+    "email addresses",
+    "phone numbers",
+    "dates of birth",
+    "other"
+  ],
+  "third_party": "",
+  "summary": "Ochre Health said an unauthorised third party logged into two HotDoc booking accounts used by its Tuggeranong clinic in Canberra. Names, addresses, emails, phone numbers, dates of birth, gender and some appointment details were possibly affected. It found no evidence clinical records were."
+}
