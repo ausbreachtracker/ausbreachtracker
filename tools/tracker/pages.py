@@ -27,6 +27,7 @@ from datetime import date, datetime, timezone
 from email.utils import format_datetime
 from pathlib import Path
 from urllib.parse import urlsplit
+from zoneinfo import ZoneInfo
 
 from . import validate
 
@@ -355,8 +356,11 @@ def chart(rows: list[tuple[str, int]], names_above: bool = False) -> str:
     return f'<ol class="{kind}">\n' + "\n".join(items) + "\n</ol>"
 
 
-def stats_page(records: list[dict], settings: dict, site_url: str, repo_url: str) -> str:
+def stats_page(records: list[dict], settings: dict, site_url: str, repo_url: str,
+               now: datetime) -> str:
     site = settings["site"]
+    # When the charts were counted, in Sydney time, such as "4:05 pm AEDT".
+    counted = now.astimezone(ZoneInfo("Australia/Sydney"))
     sections = [
         ("by-month", "By month", "The month each breach was disclosed, newest first.",
          chart(month_counts(records))),
@@ -381,8 +385,9 @@ def stats_page(records: list[dict], settings: dict, site_url: str, repo_url: str
         description=f"The reports on {site['title']} counted by month, day of the week and sector.",
         heading="Stats",
         intro=(f"Every report on {site['title']}, verified or not, counted by month, "
-               "day of the week and sector."),
-        counts=f"{count} report{'' if count == 1 else 's'}.",
+               "day of the week and sector. The charts update each time a report is added."),
+        counts=(f"{count} report{'' if count == 1 else 's'}. "
+                f"Updated {day_text(counted.date())}, {time_text(counted)}."),
         top_links=[("All reports, newest first", "../")],
         main=main,
         footer_links=footer_links("../", "../breaches/", site_url, repo_url),
@@ -454,8 +459,9 @@ def feed(records: list[dict], settings: dict, site_url: str, now: datetime) -> s
 
 
 def sitemap(records: list[dict], site_url: str) -> str:
-    """The main page, the A to Z page and every verified report's page."""
-    addresses = [site_url, f"{site_url}breaches/"] + [
+    """The main page, the A to Z page, the stats page and every verified
+    report's page."""
+    addresses = [site_url, f"{site_url}breaches/", f"{site_url}stats/"] + [
         f"{site_url}breaches/{record['id']}/" for record in records
         if record["status"] == "verified"
     ]
@@ -480,7 +486,7 @@ def write(out: Path, records: list[dict], settings: dict, site_url: str,
         list_page(records, settings, site_url, repo_url), encoding="utf-8")
     (out / "stats").mkdir()
     (out / "stats" / "index.html").write_text(
-        stats_page(records, settings, site_url, repo_url), encoding="utf-8")
+        stats_page(records, settings, site_url, repo_url, now), encoding="utf-8")
     if site_url:
         (out / "feed.xml").write_text(feed(records, settings, site_url, now), encoding="utf-8")
         (out / "sitemap.xml").write_text(sitemap(records, site_url), encoding="utf-8")

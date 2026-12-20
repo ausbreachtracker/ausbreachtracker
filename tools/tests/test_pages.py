@@ -3,7 +3,7 @@
 import json
 import re
 import xml.etree.ElementTree as ET
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 
 from tracker import pages
@@ -219,7 +219,7 @@ class Sitemap(PagesFixture):
         urlset = ET.fromstring(self.read("sitemap.xml"))
         space = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
         self.assertEqual([loc.text for loc in urlset.findall("s:url/s:loc", space)],
-                         [SITE, f"{SITE}breaches/", f"{SITE}breaches/{OTHER_ID}/"])
+                         [SITE, f"{SITE}breaches/", f"{SITE}stats/", f"{SITE}breaches/{OTHER_ID}/"])
         # Nothing else. A page blocked here could not be read, so a search
         # engine would never see that it asks not to be listed.
         self.assertEqual(self.read("robots.txt"), f"Sitemap: {SITE}sitemap.xml\n")
@@ -269,7 +269,9 @@ class StatsPage(PagesFixture):
                          [(labels["retail"], 2), (labels["finance"], 1), (labels["health"], 1),
                           (labels["hospitality"], 0), (labels["technology"], 0),
                           (labels["government"], 0), (labels["education"], 0), (labels["other"], 0)])
-        self.assertIn('<p class="masthead__counts">4 reports.</p>', self.read("stats", "index.html"))
+        # Built at 03:00 UTC on 18 Dec, which is 2 pm in Sydney (daylight saving).
+        self.assertIn('<p class="masthead__counts">4 reports. Updated 18 Dec 2026, 2:00 pm AEDT.</p>',
+                      self.read("stats", "index.html"))
 
     def test_each_bar_is_as_long_as_its_count_against_the_biggest_in_its_chart(self):
         self.add_four()
@@ -287,7 +289,18 @@ class StatsPage(PagesFixture):
         self.assertEqual(charts["by-month"], [])
         self.assertEqual([count for _, _, count in charts["by-day"]], [0] * 7)
         self.assertEqual({count for _, _, count in charts["by-sector"]}, {0})
-        self.assertIn('<p class="masthead__counts">0 reports.</p>', self.read("stats", "index.html"))
+        self.assertIn('<p class="masthead__counts">0 reports. Updated 18 Dec 2026, 2:00 pm AEDT.</p>',
+                      self.read("stats", "index.html"))
+
+    def test_the_top_says_when_the_charts_were_counted_and_that_they_keep_up(self):
+        self.build()
+        page = self.read("stats", "index.html")
+        self.assertIn("The charts update each time a report is added.</p>", page)
+        # Outside daylight saving the time is given as AEST.
+        settings = json.loads((self.root / "config" / "settings.json").read_text(encoding="utf-8"))
+        winter = pages.stats_page([], settings, SITE, "", datetime(2026, 6, 20, 5, 5, tzinfo=timezone.utc))
+        self.assertIn('<p class="masthead__counts">0 reports. Updated 20 Jun 2026, 3:05 pm AEST.</p>',
+                      winter)
 
     def test_stats_page_carries_the_same_security_rules_as_the_main_page(self):
         self.add_four()
