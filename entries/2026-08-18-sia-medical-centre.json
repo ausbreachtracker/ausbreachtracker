@@ -1,0 +1,27 @@
+{
+  "organisation": "SIA Medical Centre",
+  "parent": "",
+  "sector": "health",
+  "disclosed": "2026-08-18",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.cyberdaily.au/security/14058-exclusive-sia-medical-centre-confirms-it-is-investigating-cyber-incident-involving-patient-data",
+    "https://www.siamed.com.au/news",
+    "https://irp.cdn-website.com/adee6d47/files/uploaded/Remedial+Guidance+-+SIA+Medical+Centre.pdf"
+  ],
+  "data_exposed": [
+    "names",
+    "home addresses",
+    "email addresses",
+    "phone numbers",
+    "identity documents",
+    "tax file numbers",
+    "financial details",
+    "employment records",
+    "health information",
+    "other"
+  ],
+  "third_party": "",
+  "summary": "SIA Medical Centre said someone got unauthorised access to part of its systems in August, affecting some patients of its Footscray clinic. What was involved varies by person and includes contact details, ID documents, Medicare, Centrelink and tax file numbers, bank details and health information."
+}
