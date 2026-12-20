@@ -1,0 +1,23 @@
+{
+  "organisation": "St James' Anglican School",
+  "parent": "",
+  "sector": "education",
+  "disclosed": "2026-09-14",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.cyberdaily.au/security/14253-exclusive-wa-s-st-james-anglican-school-investigating-cyber-incident-in-wake-of-ransomware-claims",
+    "https://www.insurancebusinessmag.com/au/news/cyber/education-clients-face-broader-cyber-exposure-after-perth-school-breach-590098.aspx"
+  ],
+  "data_exposed": [
+    "names",
+    "home addresses",
+    "email addresses",
+    "phone numbers",
+    "financial details",
+    "health information",
+    "other"
+  ],
+  "third_party": "",
+  "summary": "St James' Anglican School in Perth said it found unauthorised access to its computer systems involving personal information about its school community. Media reports said the records went back to 2015 and included names, contact details, bank account details, student medical records and photos."
+}
