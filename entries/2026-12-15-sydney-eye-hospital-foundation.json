@@ -1,0 +1,19 @@
+{
+  "organisation": "Sydney Eye Hospital Foundation",
+  "parent": "",
+  "sector": "health",
+  "disclosed": "2026-12-15",
+  "occurred": "2026-11-20",
+  "occurred_is": "",
+  "sources": [
+    "https://www.sydneyeyehospitalfoundation.org.au/blog/cyber-security-alert"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers",
+    "financial details"
+  ],
+  "third_party": "Funraisin",
+  "summary": "Sydney Eye Hospital Foundation said Funraisin, the platform it uses for online donations, is investigating a cyber incident. Card details, names, phone numbers and email addresses of donors who gave by card from 20 to 29 November or 3 to 5 December may have been exposed. It contacted 22 donors."
+}
