@@ -1,0 +1,19 @@
+{
+  "organisation": "Loop",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-17",
+  "occurred": "2026-12-10",
+  "occurred_is": "found",
+  "sources": [
+    "https://au.loopearplugs.com/pages/yotpo-incidents-notice"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "order history",
+    "phone numbers"
+  ],
+  "third_party": "Yotpo",
+  "summary": "Earplug brand Loop said Yotpo, which runs its product reviews and loyalty program, had a security incident. Customers who ordered since 2022 should assume their names, email addresses and order details may be included, plus phone numbers for some. Passwords and payment details were not involved."
+}
