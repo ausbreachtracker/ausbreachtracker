@@ -1,0 +1,19 @@
+{
+  "organisation": "ASOS",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-10-06",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.cyberdaily.au/security/14284-asos-hack-company-continues-to-investigate-confirms-password-credit-card-data-unaffected",
+    "https://www.londonstockexchange.com/en/news/article/ASC/update-regarding-cyber-incident/17822931",
+    "https://thenightly.com.au/world/asos-cyber-attack-australian-and-uk-customers-sent-threatening-message-as-retailer-investigates-data-breach-c-22978123"
+  ],
+  "data_exposed": [
+    "names",
+    "other"
+  ],
+  "third_party": "",
+  "summary": "ASOS said someone posing as a trusted contact got an employee's login and used it to reach third-party platforms it uses. Names and contact details may have been accessed, and customers in Australia got a message from the hacker in the ASOS app. Passwords and card details were not affected."
+}
