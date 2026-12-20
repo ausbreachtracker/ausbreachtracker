@@ -1,0 +1,22 @@
+{
+  "organisation": "DoorDash",
+  "parent": "",
+  "sector": "technology",
+  "disclosed": "2026-12-04",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.cyberdaily.au/security/14534-bad-delivery-doordash-confirms-ai-powered-cyber-attack",
+    "https://help.doordash.com/en-au/consumers/article/november-2026-security-incident",
+    "https://ia.acs.org.au/article/2026/australians-caught-up-in-doordash-data-breach.html"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers",
+    "home addresses",
+    "other"
+  ],
+  "third_party": "",
+  "summary": "DoorDash said attackers used AI tools to get into information about its users, which it found in November. Most of it was names, email addresses, phone numbers and delivery addresses, and Australian users were affected. Bank, card and password details were not accessed."
+}
