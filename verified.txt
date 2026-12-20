@@ -113,3 +113,7 @@
 2026-12-15-bondi-sands
 2026-12-15-workforce-health-assessors
 2026-12-16-corrective-services-nsw
+2026-12-18-nimble
+2026-12-18-early-settler
+2026-12-17-fly-wallet
+2026-12-17-loop
