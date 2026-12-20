@@ -5,6 +5,7 @@
     searching for the organisation.
   * breaches/ : every report by organisation, A to Z. This is the site map
     for people. It links to each report's page.
+  * stats/ : bar charts of the reports by month, day of the week and sector.
   * feed.xml : the newest reports as an RSS feed.
   * sitemap.xml and robots.txt : tell search engines where the pages are.
 
@@ -21,10 +22,12 @@ from __future__ import annotations
 
 import html
 import unicodedata
+from collections import Counter
 from datetime import date, datetime, timezone
 from email.utils import format_datetime
 from pathlib import Path
 from urllib.parse import urlsplit
+from zoneinfo import ZoneInfo
 
 from . import validate
 
@@ -41,6 +44,8 @@ SECURITY_RULES = ("default-src 'none'; script-src 'self'; style-src 'self'; font
 MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 LONG_MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August",
                "September", "October", "November", "December")
+# Monday first, the order date.weekday() counts in.
+DAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 # Time zone names, as the main page shows them.
 ZONES = {"+11:00": "AEDT", "+10:00": "AEST", "+10:30": "ACDT", "+09:30": "ACST",
          "+08:00": "AWST", "+00:00": "UTC"}
@@ -148,10 +153,12 @@ def report_card(record: dict, sectors: dict) -> str:
 
 
 def page(*, up: str, title: str, description: str, heading: str, intro: str,
-         counts: str, top_links: list[tuple[str, str]], main: str,
+         counts: str, counts_more: str = "", top_links: list[tuple[str, str]], main: str,
          footer_links: list[tuple[str, str]], preview: dict | None,
          listed: bool, feed: dict | None) -> str:
-    """One whole page. `up` leads from the page's folder back to the main page."""
+    """One whole page. `up` leads from the page's folder back to the main page.
+    `counts_more` is the second half of the count line, which narrower screens
+    show on a line of its own."""
     head = [
         "<!doctype html>",
         '<html lang="en-AU">',
@@ -199,7 +206,8 @@ def page(*, up: str, title: str, description: str, heading: str, intro: str,
         f'<p class="masthead__tagline">{esc(intro)}</p>',
     ]
     if counts:
-        body.append(f'<p class="masthead__counts">{esc(counts)}</p>')
+        more = f' <span class="masthead__more">{esc(counts_more)}</span>' if counts_more else ""
+        body.append(f'<p class="masthead__counts">{esc(counts)}{more}</p>')
     body += [
         f'<nav class="toplinks" aria-label="Pages">{links_html}</nav>',
         "</header>",
@@ -293,6 +301,103 @@ def list_page(records: list[dict], settings: dict, site_url: str, repo_url: str)
     )
 
 
+def month_counts(records: list[dict]) -> list[tuple[str, int]]:
+    """Reports per month disclosed, newest month first. Every month from the
+    first report to the last gets a row, including a month with none."""
+    counts = Counter()
+    for record in records:
+        written, _ = validate.parse_disclosed(record["disclosed"])
+        counts[(written.year, written.month)] += 1
+    if not counts:
+        return []
+    (year, month), last = min(counts), max(counts)
+    rows = []
+    while (year, month) <= last:
+        rows.append((f"{MONTHS[month - 1]} {year}", counts[(year, month)]))
+        year, month = (year + 1, 1) if month == 12 else (year, month + 1)
+    return rows[::-1]
+
+
+def day_counts(records: list[dict]) -> list[tuple[str, int]]:
+    """Reports per day of the week disclosed, Monday first."""
+    counts = Counter(validate.parse_disclosed(record["disclosed"])[0].weekday()
+                     for record in records)
+    return [(name, counts[number]) for number, name in enumerate(DAYS)]
+
+
+def sector_counts(records: list[dict], sectors: dict) -> list[tuple[str, int]]:
+    """Reports per sector, most first. Sectors with the same count keep their
+    order in settings.json."""
+    counts = Counter(record["sector"] for record in records)
+    ranked = sorted(sectors, key=lambda key: -counts[key])
+    return [(sector_label(key, sectors), counts[key]) for key in ranked]
+
+
+def bar(count: int, top: int) -> str:
+    """One bar, as long against the row as `count` is against the biggest
+    count in its chart, `top`. Rounded at its end and square at its start.
+    A count of nought draws no bar."""
+    shapes = ""
+    if count > 0:
+        shapes = (f'<rect width="{count / top * 100:.2f}%" height="100%" rx="4"/>'
+                  '<rect width="4" height="100%"/>')
+    return (f'<svg class="chart__bar" width="100%" height="16" fill="currentColor" '
+            f'aria-hidden="true" focusable="false">{shapes}</svg>')
+
+
+def chart(rows: list[tuple[str, int]], names_above: bool = False) -> str:
+    """A bar chart as a list. Each row has a name, a bar and the count written
+    out, so the counts can be read without the bars. Long names go above
+    their bars."""
+    top = max((count for _, count in rows), default=0)
+    items = [
+        f'<li class="chart__row"><span class="chart__name">{esc(name)}</span>'
+        f'{bar(count, top)}<span class="chart__count">{count}</span></li>'
+        for name, count in rows
+    ]
+    kind = "chart chart--names-above" if names_above else "chart"
+    return f'<ol class="{kind}">\n' + "\n".join(items) + "\n</ol>"
+
+
+def stats_page(records: list[dict], settings: dict, site_url: str, repo_url: str,
+               now: datetime) -> str:
+    site = settings["site"]
+    # When the charts were counted, in Sydney time, such as "4:05 pm AEDT".
+    counted = now.astimezone(ZoneInfo("Australia/Sydney"))
+    sections = [
+        ("by-month", "By month", "The month each breach was disclosed, newest first.",
+         chart(month_counts(records))),
+        ("by-day", "By day of the week", "The day of the week each breach was disclosed.",
+         chart(day_counts(records))),
+        ("by-sector", "By sector", "The sector of the organisation breached, most first.",
+         chart(sector_counts(records, settings["sectors"]), names_above=True)),
+    ]
+    main = "\n".join(
+        f'<section class="stats" aria-labelledby="{key}">\n'
+        f'<h2 class="stats__title" id="{key}">{title}</h2>\n'
+        f'<p class="stats__note">{note}</p>\n{body}\n</section>'
+        for key, title, note, body in sections
+    )
+    count = len(records)
+    preview = None
+    if site_url:
+        preview = {"type": "website", "site_name": site["title"], "title": "Stats",
+                   "url": f"{site_url}stats/", "image": f"{site_url}{PREVIEW_IMAGE}"}
+    return page(
+        up="../", title=f"Stats | {site['title']}",
+        description=f"The reports on {site['title']} counted by month, day of the week and sector.",
+        heading="Stats",
+        intro=(f"Every report on {site['title']}, verified or not, counted by month, "
+               "day of the week and sector. The charts update each time a report is added."),
+        counts=f"{count} report{'' if count == 1 else 's'}.",
+        counts_more=f"Updated {day_text(counted.date())}, {time_text(counted)}.",
+        top_links=[("All reports, newest first", "../")],
+        main=main,
+        footer_links=footer_links("../", "../breaches/", site_url, repo_url),
+        preview=preview, listed=True, feed=feed_link(settings, site_url),
+    )
+
+
 def published(record: dict) -> str:
     """When a report was made public, as a feed gives dates.
 
@@ -357,8 +462,9 @@ def feed(records: list[dict], settings: dict, site_url: str, now: datetime) -> s
 
 
 def sitemap(records: list[dict], site_url: str) -> str:
-    """The main page, the A to Z page and every verified report's page."""
-    addresses = [site_url, f"{site_url}breaches/"] + [
+    """The main page, the A to Z page, the stats page and every verified
+    report's page."""
+    addresses = [site_url, f"{site_url}breaches/", f"{site_url}stats/"] + [
         f"{site_url}breaches/{record['id']}/" for record in records
         if record["status"] == "verified"
     ]
@@ -381,6 +487,9 @@ def write(out: Path, records: list[dict], settings: dict, site_url: str,
             report_page(record, settings, site_url, repo_url), encoding="utf-8")
     (folder / "index.html").write_text(
         list_page(records, settings, site_url, repo_url), encoding="utf-8")
+    (out / "stats").mkdir()
+    (out / "stats" / "index.html").write_text(
+        stats_page(records, settings, site_url, repo_url, now), encoding="utf-8")
     if site_url:
         (out / "feed.xml").write_text(feed(records, settings, site_url, now), encoding="utf-8")
         (out / "sitemap.xml").write_text(sitemap(records, site_url), encoding="utf-8")
