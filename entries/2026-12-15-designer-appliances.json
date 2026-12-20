@@ -1,0 +1,19 @@
+{
+  "organisation": "Designer Appliances",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-15",
+  "occurred": "2026-10-15",
+  "occurred_is": "",
+  "sources": [
+    "https://www.designerappliances.com.au/pages/data-breach-information"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "order history",
+    "other"
+  ],
+  "third_party": "Bazaarvoice",
+  "summary": "Designer Appliances said Bazaarvoice, which runs its ratings and reviews, had unauthorised access to one of its cloud systems from 15 to 22 October. First names, email addresses, city and state, IP addresses and products bought were involved. Payment details, passwords and home addresses were not."
+}
