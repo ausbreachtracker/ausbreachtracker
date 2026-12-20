@@ -1,0 +1,19 @@
+{
+  "organisation": "frank body",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-16",
+  "occurred": "2026-12-10",
+  "occurred_is": "found",
+  "sources": [
+    "https://frankbody.com/pages/security-notice"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers",
+    "order history"
+  ],
+  "third_party": "",
+  "summary": "frank body said a software provider used for its Hotel Pink rewards program told it on 10 December that a third party had accessed one of the provider's systems. Names, emails, order details and some phone numbers were involved. Passwords and payment details were not."
+}
