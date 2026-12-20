@@ -1,0 +1,19 @@
+{
+  "organisation": "Mathspace",
+  "parent": "",
+  "sector": "education",
+  "disclosed": "2026-09-05",
+  "occurred": "2026-08-10",
+  "occurred_is": "",
+  "sources": [
+    "https://blog.mathspace.co/mathspace-data-breach-what-happened-and-what-affected-users-should-know/"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "account details",
+    "other"
+  ],
+  "third_party": "Metabase",
+  "summary": "Mathspace said attackers used a flaw in its own copy of Metabase, a reporting tool, to reach a reporting system from 10 August and download data on 27 August. 1,079,819 people in Australia and New Zealand were affected. Names, usernames and emails were involved; passwords and results were not."
+}
