@@ -1,0 +1,21 @@
+{
+  "organisation": "My Aged Care",
+  "parent": "Department of Health, Disability and Ageing",
+  "sector": "government",
+  "disclosed": "2026-12-10",
+  "occurred": "2025-08-01",
+  "occurred_is": "about",
+  "sources": [
+    "https://www.myagedcare.gov.au/news-and-updates/my-aged-care-privacy-incident"
+  ],
+  "data_exposed": [
+    "names",
+    "home addresses",
+    "dates of birth",
+    "identity documents",
+    "health information",
+    "other"
+  ],
+  "third_party": "",
+  "summary": "The department said an aged care provider viewed My Aged Care client records after referrals closed, from August 2025 to June 2026. Names, birth dates, contact details, addresses, Medicare numbers and assessment details, which may include health information, were involved. It said it wasn't a hack."
+}
