@@ -64,6 +64,7 @@ export function linkProblem(link) {
     return "A link doesn't point to an ordinary website name.";
   }
   if (fragment) return "Remove the part of the link after the # sign.";
+  if (path.includes("@") || query.includes("@")) return "A link contains an @ sign, which isn't allowed.";
   if (!URL_PATH_RE.test(path) || !URL_QUERY_RE.test(query)) return "A link contains characters that aren't allowed.";
   return null;
 }

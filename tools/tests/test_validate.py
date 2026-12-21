@@ -146,6 +146,7 @@ class Links(unittest.TestCase):
             "https://www.abc.net.au\\@evil.example/x", "https://evil.example\\.abc.net.au/x",
             "https://www.abc.net.au/" + "a" * 300, "", None, "https:///x",
             "https://www.abc.net.au/x\u202e",
+            "https://www.abc.net.au/@someone", "https://www.abc.net.au/news/x?by=@someone",
         ]
         for url in bad:
             host, problems = validate.check_url(url)
