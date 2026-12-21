@@ -286,6 +286,23 @@ class StatsPage(PagesFixture):
         for svg in months.values():
             self.assertIn('aria-hidden="true"', svg)
 
+    def test_a_second_month_chart_leaves_out_reports_through_yotpo(self):
+        for entry_id, supplier in (("2026-09-15-alpha", ""), ("2026-11-04-bravo", "Yotpo"),
+                                   ("2026-12-16-charlie", "Yotpo"), ("2026-12-17-delta", "Bazaarvoice")):
+            write_entry(self.root, entry_id, good_entry(
+                organisation=entry_id[11:].title(), disclosed=entry_id[:10], third_party=supplier,
+                sources=[f"https://www.abc.net.au/news/{entry_id}"]))
+        self.build()
+        charts = self.charts()
+        # Straight after the chart of every report.
+        self.assertEqual(list(charts)[:3], ["by-month", "by-month-excluding-yotpo", "by-day"])
+        self.assertEqual([(name, count) for name, _, count in charts["by-month"]],
+                         [("Dec 2026", 2), ("Nov 2026", 1), ("Oct 2026", 0), ("Sep 2026", 1)])
+        self.assertEqual([(name, count) for name, _, count in charts["by-month-excluding-yotpo"]],
+                         [("Dec 2026", 1), ("Nov 2026", 0), ("Oct 2026", 0), ("Sep 2026", 1)])
+        self.assertIn('<h2 class="stats__title" id="by-month-excluding-yotpo">'
+                      "By month (excluding Yotpo)</h2>", self.read("stats", "index.html"))
+
     def test_an_empty_tracker_still_gets_a_stats_page(self):
         self.build()
         charts = self.charts()
