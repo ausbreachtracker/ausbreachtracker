@@ -1,0 +1,19 @@
+{
+  "organisation": "Supplement Mart",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-19",
+  "occurred": "2026-12-11",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.supplementmart.com.au/pages/cyber-security-incident"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers",
+    "order history"
+  ],
+  "third_party": "Yotpo",
+  "summary": "Supplement Mart said Yotpo, which runs its rewards program, confirmed on 13 December that data taken from one of its internal systems included customers' names, email addresses, phone numbers and order details. Card and bank details, passwords, postal addresses, birth dates and ID were not."
+}
