@@ -5,6 +5,10 @@ body:
   - type: markdown
     attributes:
       value: |
+        ### ⚠️ New to GitHub? Read this first
+        - **Verify your email address before you start.** GitHub won't let you create a report until you do.
+        - **Reports from accounts less than 24 hours old are not published automatically.** They wait for a person to check them, so they take longer to appear.
+
         ## Thanks for helping
 
         Fill in what you can. You don't need to get every box perfect.
