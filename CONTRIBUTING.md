@@ -27,7 +27,8 @@ can be listed then.
    `2026-12-17-example-company.json`
 3. Paste in the template below and fill it in.
 4. Open the pull request. Add one breach per pull request. Do not open it as a
-   draft: the robot leaves drafts alone until they are marked ready for review.
+   draft: until a draft is marked ready for review, the robot only checks
+   whether it repeats an entry, and does not publish it.
 
 ## Never upload an email or a screenshot
 
