@@ -439,6 +439,15 @@ class SupplierPage(PagesFixture):
         self.assertIn('<a href="suppliers/yotpo/">Yotpo breaches</a>', menu)
 
 
+class AffectedLink(PagesFixture):
+    def test_the_menu_links_to_the_cyber_gov_au_report_page_in_a_new_tab(self):
+        self.build()
+        main = self.read("index.html")
+        menu = main[main.index('<nav class="sidenav"'):main.index("</nav>")]
+        self.assertIn('<a href="https://www.cyber.gov.au/submit-a-report" target="_blank" '
+                      'rel="noopener noreferrer">What to do if you\'ve been affected</a>', menu)
+
+
 class SiteAddress(PagesFixture):
     def test_shipped_settings_carry_a_usable_site_address(self):
         result, _ = self.build()
