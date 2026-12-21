@@ -1,0 +1,18 @@
+{
+  "organisation": "Isentia",
+  "parent": "",
+  "sector": "technology",
+  "disclosed": "2026-12-17",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://mumbrella.com.au/isentia-shuts-down-platform-after-cyber-breach-948719",
+    "https://mumbrella.com.au/its-like-your-emails-going-down-pr-teams-grapple-with-isentia-cyber-breach-948761"
+  ],
+  "data_exposed": [
+    "email addresses",
+    "account details"
+  ],
+  "third_party": "",
+  "summary": "Isentia took its platform offline on 17 December after finding unauthorised access to its systems. It later told clients that usernames and email addresses were likely compromised, and that financial information was not believed to be affected. It said it does not store passwords in readable form."
+}
