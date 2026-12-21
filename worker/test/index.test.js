@@ -32,6 +32,17 @@ test("the form page is plain, private and carries a stamp", async () => {
   assert.match(text, /issues\/new\?template=report-a-breach\.yml/);
 });
 
+test("phones are asked not to capitalise or correct the links box", async () => {
+  const text = await (await handle(new Request(ORIGIN), env(), { now: NOW })).text();
+  assert.match(text, /<textarea id="sources"[^>]* autocapitalize="none" autocorrect="off" spellcheck="false"/);
+});
+
+test("a link typed with a capital H is accepted", async () => {
+  const { response, github } = await send({ ...GOOD, sources: "Https://www.abc.net.au/news/2026-12-17/sample-widgets-breach/1" });
+  assert.equal(response.status, 200);
+  assert.equal(github.calls.filter((call) => call.url.endsWith("/issues")).length, 1);
+});
+
 test("other addresses are not found", async () => {
   const response = await handle(new Request(`${ORIGIN}admin`), env(), { now: NOW });
   assert.equal(response.status, 404);
