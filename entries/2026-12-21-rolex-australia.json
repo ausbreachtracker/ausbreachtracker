@@ -1,0 +1,20 @@
+{
+  "organisation": "Rolex Australia",
+  "parent": "Rolex SA",
+  "sector": "retail",
+  "disclosed": "2026-12-21",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://dmarge.com/watches/rolex-australia-data-breach",
+    "https://www.watchpro.com/rolex-hacked/"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers",
+    "other"
+  ],
+  "third_party": "",
+  "summary": "Rolex Australia emailed customers on 21 December that Rolex SA in Switzerland told it in early December that an unknown third party had accessed systems and exported data. Names, phone numbers, emails and social media profiles may be involved. Passwords and banking details were not."
+}
