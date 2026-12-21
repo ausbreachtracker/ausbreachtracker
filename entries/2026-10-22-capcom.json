@@ -1,0 +1,20 @@
+{
+  "organisation": "Capcom",
+  "parent": "",
+  "sector": "hospitality",
+  "disclosed": "2026-10-22",
+  "occurred": "2026-10-19",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.bleepingcomputer.com/news/security/capcom-confirms-data-breach-affecting-117-million-accounts/",
+    "https://www.cyberdaily.au/security/14344-hadouken-more-than-11m-customer-records-exposed-by-capcom-data-breach"
+  ],
+  "data_exposed": [
+    "email addresses",
+    "dates of birth",
+    "account details",
+    "other"
+  ],
+  "third_party": "",
+  "summary": "Capcom said it confirmed unauthorised access to its CAPCOM ID member service on 19 October. About 11.77 million email addresses were affected, with login dates and IP addresses; 43 records also held birth dates and nicknames. Card details were not. Cyber Daily said Australians were getting notices."
+}
