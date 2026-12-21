@@ -66,6 +66,8 @@ test("links are checked one by one, so nothing else can ride along", () => {
 
 test("link problems mirror validate.check_url", () => {
   assert.equal(linkProblem("https://www.abc.net.au/news/1?x=2"), null);
+  assert.equal(linkProblem("Https://www.abc.net.au/news/1"), null);
+  assert.equal(linkProblem("HTTPS://www.abc.net.au/news/1"), null);
   assert.match(linkProblem("http://www.abc.net.au/news/1"), /https/);
   assert.match(linkProblem("www.abc.net.au/news/1"), /https/);
   assert.match(linkProblem("https://user@abc.net.au/"), /username/);

@@ -54,7 +54,8 @@ export function linkProblem(link) {
   if (link.length > MAX_URL_LENGTH) return `Each link must be under ${MAX_URL_LENGTH} characters.`;
   if (!/^[\x21-\x7e]+$/.test(link)) return "A link contains spaces or unusual characters.";
   const match = /^https:\/\/([^/?#]*)([^?#]*)(?:\?([^#]*))?(#.*)?$/i.exec(link);
-  if (!match || !/^https:/.test(link)) return "Each link must start with https://";
+  // Any capitalisation, as validate.check_url allows: phones often type "Https://".
+  if (!match) return "Each link must start with https://";
   const [, authority, path, query = "", fragment] = match;
   if (authority.includes("@")) return "A link contains a username or password, which isn't allowed.";
   if (authority.includes(":")) return "A link contains a port number, which isn't allowed.";

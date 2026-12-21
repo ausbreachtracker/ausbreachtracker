@@ -137,7 +137,7 @@ export function formPage({ stamp, answers = {}, problems = {}, banner = "" }) {
     wrap(problems, "sources", label("sources", "sources")
       + help("One to three web addresses, one per line. Each must start with https://. Not accepted: a copy of an email, a screenshot, a Facebook or Reddit post, or a shared Google Drive file.", "sources-help")
       + error(problems, "sources")
-      + `<textarea id="sources" name="sources" rows="3" maxlength="1200" placeholder="Paste your own link(s) here, one per line" aria-describedby="${described(problems, "sources")}" required>${escape(given.sources.join("\n"))}</textarea>`),
+      + `<textarea id="sources" name="sources" rows="3" maxlength="1200" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Paste your own link(s) here, one per line" aria-describedby="${described(problems, "sources")}" required>${escape(given.sources.join("\n"))}</textarea>`),
     `<fieldset class="q${problems.data_exposed ? " bad" : ""}" aria-describedby="${described(problems, "data_exposed")}"><legend>${escape(QUESTIONS.data_exposed)}</legend>`
       + help("Tick everything the notice or article says was taken or exposed. If it doesn't say, tick the last box.", "data_exposed-help")
       + error(problems, "data_exposed")
