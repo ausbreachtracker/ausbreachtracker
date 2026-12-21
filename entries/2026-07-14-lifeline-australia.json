@@ -1,0 +1,14 @@
+{
+  "organisation": "Lifeline Australia",
+  "parent": "",
+  "sector": "health",
+  "disclosed": "2026-07-14",
+  "occurred": "2026-07-12",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.cyberdaily.au/security/13894-data-breach-lifeline-australia-confirms-staff-data-compromised-following-hacking-claims"
+  ],
+  "data_exposed": [],
+  "third_party": "",
+  "summary": "Lifeline said its first assessment found some staff and volunteer information was accessed, after a hacker claimed online to have its data. It said no help seeker data or financial details were involved, and it was contacting people who may be affected."
+}
