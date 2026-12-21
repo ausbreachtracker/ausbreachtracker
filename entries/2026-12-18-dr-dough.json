@@ -1,0 +1,19 @@
+{
+  "organisation": "Dr. Dough",
+  "parent": "",
+  "sector": "hospitality",
+  "disclosed": "2026-12-18",
+  "occurred": "2026-12-10",
+  "occurred_is": "found",
+  "sources": [
+    "https://drdoughdonuts.com/pages/yotpo-security-incident"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers",
+    "order history"
+  ],
+  "third_party": "Yotpo",
+  "summary": "Donut brand Dr. Dough said Yotpo told it a third party had accessed Yotpo's internal systems and downloaded data. Affected customers' names, email addresses and phone numbers were included, and order details may have been for some. Payment details and passwords were not on Yotpo's list."
+}
