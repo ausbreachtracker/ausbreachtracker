@@ -24,6 +24,15 @@
   var state = { data: null, q: "", from: "", to: "", sector: "", status: "", sort: "newest" };
   var feed = document.getElementById("feed");
 
+  // The compact view: a table with one line per report, and + to open the
+  // full report. The page address chooses it (?view=compact), so nothing is
+  // saved in the browser.
+  var compact = {
+    on: new URLSearchParams(window.location.search).get("view") === "compact",
+    sort: "newest",               // "newest", "oldest" or "az", set by the column headings
+    open: Object.create(null)     // the reports opened with +, by id
+  };
+
   // Refuse to draw inside another website's frame. A page that wraps this
   // one could lay its own buttons or forms over the list.
   if (window.top !== window.self) {
@@ -331,6 +340,11 @@
       return;
     }
 
+    if (compact.on) {
+      drawCompact(shown);
+      return;
+    }
+
     if (state.sort === "az") {
       shown = shown.slice().sort(function (a, b) {
         var byName = fold(a.organisation).localeCompare(fold(b.organisation));
@@ -396,6 +410,128 @@
     return { section: section, reports: reports, counter: counter };
   }
 
+  // The compact view's table. Company and Disclosed are buttons that set the
+  // order. Tapping Disclosed again turns the dates the other way round.
+  function drawCompact(shown) {
+    var rows = shown.slice();
+    var alphabetical = compact.sort === "az";
+    var oldest = compact.sort === "oldest";
+    if (oldest) {
+      rows.reverse();
+    } else if (alphabetical) {
+      rows.sort(function (a, b) {
+        var byName = fold(a.organisation).localeCompare(fold(b.organisation));
+        return byName !== 0 ? byName : String(b.disclosed).localeCompare(String(a.disclosed));
+      });
+    }
+    feed.appendChild(el("p", "cv__note",
+      (alphabetical ? "Sorted A to Z." : (oldest ? "Sorted oldest first." : "Sorted newest first.")) +
+      " Tap Company or Disclosed to change the order."));
+
+    var headRow = el("tr");
+    headRow.appendChild(sortHeading("cv__col-name", "cv-sort-name", "Company",
+      alphabetical ? "A\u2013Z" : "", alphabetical ? "ascending" : "",
+      function () { compact.sort = "az"; }));
+    headRow.appendChild(sortHeading("cv__col-date", "cv-sort-date", "Disclosed",
+      alphabetical ? "" : (oldest ? "\u25b2" : "\u25bc"),
+      alphabetical ? "" : (oldest ? "ascending" : "descending"),
+      function () { compact.sort = compact.sort === "newest" ? "oldest" : "newest"; }));
+    var dataHead = el("th", "cv__col-data", "Data");
+    dataHead.scope = "col";
+    headRow.appendChild(dataHead);
+
+    var table = el("table", "cv__table");
+    var head = el("thead");
+    head.appendChild(headRow);
+    table.appendChild(head);
+    var body = el("tbody");
+    rows.forEach(function (entry) { addCompactRow(body, entry); });
+    table.appendChild(body);
+    feed.appendChild(table);
+  }
+
+  // A column heading that sets the order. The table is drawn again, so the
+  // new copy of the button takes the focus back.
+  function sortHeading(className, id, label, mark, order, choose) {
+    var cell = el("th", className);
+    cell.scope = "col";
+    if (order) { cell.setAttribute("aria-sort", order); }
+    var button = el("button", "cv__sort");
+    button.type = "button";
+    button.id = id;
+    // One piece of text, so the underline runs on under the arrow.
+    var text = el("span", "", label);
+    if (mark) {
+      // The arrow or "A–Z" is for the eye. aria-sort tells a screen reader.
+      var sign = el("span", "", " " + mark);
+      sign.setAttribute("aria-hidden", "true");
+      text.appendChild(sign);
+    }
+    button.appendChild(text);
+    button.addEventListener("click", function () {
+      choose();
+      draw();
+      var again = document.getElementById(id);
+      if (again) { again.focus({ preventScroll: true }); }
+    });
+    cell.appendChild(button);
+    return cell;
+  }
+
+  // One report's line in the compact table. The + button opens the full
+  // report on a line of its own beneath, and closes it again.
+  function addCompactRow(body, entry) {
+    var key = String(entry.id);
+    var row = el("tr");
+    var nameCell = el("th", "cv__col-name");
+    nameCell.scope = "row";
+    var button = el("button", "cv__open");
+    button.type = "button";
+    var sign = el("span", "cv__plus");
+    sign.setAttribute("aria-hidden", "true");
+    button.appendChild(sign);
+    button.appendChild(el("span", "cv__name", entry.organisation));
+    nameCell.appendChild(button);
+    row.appendChild(nameCell);
+    var when = parseWritten(entry.disclosed);
+    row.appendChild(el("td", "cv__col-date", when ? dateLabel(when, false) : "Not given"));
+    row.appendChild(el("td", "cv__col-data", dataSummary(entry.data_exposed)));
+    body.appendChild(row);
+
+    var more = null;
+    function show(isOpen) {
+      button.setAttribute("aria-expanded", isOpen ? "true" : "false");
+      sign.textContent = isOpen ? "\u2212" : "+";
+      if (isOpen && !more) {
+        more = el("tr", "cv__more");
+        var cell = el("td");
+        cell.colSpan = 3;
+        cell.appendChild(drawSafely(entry, false));
+        more.appendChild(cell);
+        body.insertBefore(more, row.nextSibling);
+      } else if (!isOpen && more) {
+        body.removeChild(more);
+        more = null;
+      }
+    }
+    button.addEventListener("click", function () {
+      var isOpen = !compact.open[key];
+      if (isOpen) { compact.open[key] = true; } else { delete compact.open[key]; }
+      show(isOpen);
+    });
+    show(Boolean(compact.open[key]));
+  }
+
+  // The Data column: the one kind of data a report names, "Multiple" when it
+  // names more than one, or "Not stated" when it names none.
+  function dataSummary(list) {
+    var kinds = Array.isArray(list) ? list : [];
+    if (kinds.length > 1) { return "Multiple"; }
+    if (!kinds.length) { return "Not stated"; }
+    var only = String(kinds[0]);
+    return only.charAt(0).toUpperCase() + only.slice(1);
+  }
+
   function setUpControls() {
     var q = document.getElementById("q");
     var from = document.getElementById("from");
@@ -437,6 +573,8 @@
       state.q = ""; state.from = ""; state.to = ""; state.sector = ""; state.status = "";
       draw();
     });
+    // In the compact view the column headings set the order instead.
+    if (compact.on) { sort.closest(".field").hidden = true; }
   }
 
   function setUpPage() {
@@ -474,10 +612,12 @@
     }
     // The same links go at the top, the bottom and in the side menu.
     var links = [];
+    var guide = null;
     if (repo && branch) {
       links.push(["Report a Breach", repo + "/issues/new?template=report-a-breach.yml"]);
       links.push(["Readme", repo + "/blob/" + branch + "/README.md"]);
-      links.push(["Breach Submission Guide", repo + "/blob/" + branch + "/CONTRIBUTING.md"]);
+      guide = ["Breach Submission Guide", repo + "/blob/" + branch + "/CONTRIBUTING.md"];
+      links.push(guide);
     }
     // Advice for people caught in a breach. It is on another website, so it
     // opens in its own tab.
@@ -498,8 +638,13 @@
       }
       return link;
     }
+    // The switch between the full list and the compact table. It goes at the
+    // top only, straight after the Breach Submission Guide.
+    var viewLink = el("a", "", compact.on ? "Full View" : "Compact View");
+    viewLink.href = compact.on ? window.location.pathname : "?view=compact";
     links.forEach(function (pair) {
       top.appendChild(pageLink(pair));
+      if (pair === guide) { top.appendChild(viewLink); }
       bottom.appendChild(pageLink(pair));
       var item = el("li");
       item.appendChild(pageLink(pair));
