@@ -1,0 +1,17 @@
+{
+  "organisation": "Oz Hair & Beauty",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-08-19",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.smartcompany.com.au/retail/oz-hair-beauty-data-breach-customer-names-contact-details-exposed/",
+    "https://haveibeenpwned.com/Breach/OzHairAndBeauty"
+  ],
+  "data_exposed": [
+    "names"
+  ],
+  "third_party": "",
+  "summary": "Oz Hair & Beauty said limited personal information of some customers, held by a third-party provider, was accessed. It said no card details, passwords, payment information or street addresses were accessed. An extortion group later published data it said came from the company."
+}
