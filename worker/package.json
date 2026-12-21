@@ -1,0 +1,9 @@
+{
+  "name": "ausbreachtracker-report",
+  "private": true,
+  "type": "module",
+  "description": "The website report form for people without a GitHub account.",
+  "scripts": {
+    "test": "node --test"
+  }
+}
