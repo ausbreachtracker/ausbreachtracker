@@ -11,9 +11,9 @@
   * A pull request that the report form's workflow opened is checked as if
     the person who filled in the form had sent it, and that person is told
     the outcome on their issue.
-  * A draft is never merged or labelled. A maintainer's draft that adds one
-    entry only gets the duplicate check, and a comment if the entry may
-    repeat one already published.
+  * A draft is never merged or labelled. A draft that adds one entry only
+    gets the duplicate check, and a comment if the entry may repeat one
+    already published.
 
 Run with --dry-run to see the decisions without changing anything.
 
@@ -24,11 +24,12 @@ Built to be hard to abuse:
     set aside so it is not retried on every run.
   * The newest open pull requests are always the ones read, new ones are
     handled before ones already set aside, and drafts or pull requests that
-    keep being skipped do not use up a run. A maintainer's drafts are looked
-    at only after everything else, at most MAX_DRAFT_CHECKS_PER_RUN a run.
-    A backlog cannot hide a new submission.
-  * The robot checks one pull request at most MAX_CHECKS_PER_PULL times, so it
-    cannot be made to post comments without end.
+    keep being skipped do not use up a run. Drafts are looked at only after
+    everything else, a maintainer's first, at most MAX_DRAFT_CHECKS_PER_RUN
+    a run. A backlog cannot hide a new submission.
+  * The robot checks one pull request at most MAX_CHECKS_PER_PULL times, and
+    notes a draft at most as often, so it cannot be made to post comments
+    without end.
   * The daily limit is counted from the main branch's own history, which
     nobody outside can alter.
   * A run stops starting new work after RUN_BUDGET_SECONDS.
@@ -61,10 +62,10 @@ LABELS = {
 MAINTAINER_ROLES = {"OWNER", "MEMBER", "COLLABORATOR"}
 MARKER_START = "<!-- breach-tracker-bot checked:"
 MARKER = MARKER_START + "{sha} -->"
-# The robot's duplicate note on a maintainer's draft names the version it
-# checked, so one version is not noted twice. It is not MARKER: a note on a
-# draft is not one of the robot's checks of a submission, and must not use
-# them up once the draft is marked ready for review.
+# The robot's duplicate note on a draft names the version it checked, so one
+# version is not noted twice. It is not MARKER: a note on a draft is not one
+# of the robot's checks of a submission, and must not use them up once the
+# draft is marked ready for review.
 DRAFT_MARKER_START = "<!-- breach-tracker-bot draft-checked:"
 DRAFT_MARKER = DRAFT_MARKER_START + "{sha} -->"
 
@@ -98,7 +99,7 @@ COMMENTS_READ = 100          # comments read on a pull request (one page from Gi
 RUN_BUDGET_SECONDS = 9 * 60  # no new work is started after this long
 MAX_COMMITS = 20             # more than this is not a simple submission
 MAX_ADDED_LINES = 200
-MAX_DRAFT_CHECKS_PER_RUN = 20  # maintainers' drafts looked at for duplicates per run
+MAX_DRAFT_CHECKS_PER_RUN = 20  # drafts looked at for duplicates per run
 
 ACCEPTED_COMMENT = (
     "Thanks for the report. This entry passed the automatic checks and has been "
@@ -441,7 +442,8 @@ def is_own_draft(pull: dict, ctx: Context) -> bool:
 
 def draft_noted(pull: dict, ctx: Context) -> bool:
     """True when the robot has already left its duplicate note on this exact
-    version of a draft, or the draft has more comments than the robot reads.
+    version of a draft, has noted the draft MAX_CHECKS_PER_PULL times, or the
+    draft has more comments than the robot reads.
 
     As in check_history, only the robot's own comments, or a maintainer's,
     count: a stranger who copies the hidden marker into a comment changes nothing.
@@ -450,17 +452,21 @@ def draft_noted(pull: dict, ctx: Context) -> bool:
     if len(comments) >= COMMENTS_READ:
         return True
     marker = DRAFT_MARKER.format(sha=listed_sha(pull))
+    notes = 0
     for comment in comments:
         author = comment.get("user") or {}
         trusted = (author.get("login") == BOT_NAME
                    or comment.get("author_association") in MAINTAINER_ROLES)
-        if trusted and marker in (comment.get("body") or ""):
-            return True
-    return False
+        body = comment.get("body") or ""
+        if trusted and DRAFT_MARKER_START in body:
+            if marker in body:
+                return True
+            notes += 1
+    return notes >= MAX_CHECKS_PER_PULL
 
 
 def check_draft(pull: dict, ctx: Context) -> Decision:
-    """Run the duplicate check on a maintainer's draft. Reads only.
+    """Run the duplicate check on a draft. Reads only.
 
     Returns a "note" decision, with what was found, when the draft adds one
     entry that may repeat one already published, and "skip" otherwise. A
@@ -509,7 +515,7 @@ def check_draft(pull: dict, ctx: Context) -> Decision:
 
 
 def draft_note(decision: Decision) -> str:
-    """The comment on a maintainer's draft that may repeat a published entry."""
+    """The comment on a draft that may repeat a published entry."""
     points = "\n".join(f"- {finding.message}" for finding in decision.findings)
     return DRAFT_NOTE_INTRO + points + "\n\n" + DRAFT_MARKER.format(sha=decision.head_sha)
 
@@ -707,13 +713,16 @@ def run(gh: GitHub, root: Path, dry_run: bool, check_links: bool,
 
     # New pull requests first, oldest first. Then the ones already set aside,
     # most recently touched first, in case their author has fixed them.
-    # Drafts are not submissions yet, so they are never published. A
-    # maintainer's drafts only get the duplicate check, after everything else.
+    # Drafts are not submissions yet, so they are never published. They only
+    # get the duplicate check, after everything else, and a maintainer's come
+    # first, so a pile of drafts from others cannot push them out of the run.
     fresh = [pull for pull in open_pulls if LABEL_REVIEW not in label_names(pull)]
     new = sorted((pull for pull in fresh if not pull.get("draft")),
                  key=lambda pull: int(pull["number"]))
     drafts = len(fresh) - len(new)
-    own_drafts = [pull for pull in fresh if is_own_draft(pull, ctx)]   # newest first
+    listed_drafts = [pull for pull in fresh if pull.get("draft")]   # newest first
+    drafts_to_check = ([pull for pull in listed_drafts if is_own_draft(pull, ctx)]
+                       + [pull for pull in listed_drafts if not is_own_draft(pull, ctx)])
     parked = sorted(
         (pull for pull in open_pulls if LABEL_REVIEW in label_names(pull)),
         key=lambda pull: str(pull.get("updated_at") or ""), reverse=True,
@@ -799,10 +808,10 @@ def run(gh: GitHub, root: Path, dry_run: bool, check_links: bool,
             continue
         handle(pull, checks)
 
-    # Last, a maintainer's drafts: the duplicate check only, and a note on
-    # any that may repeat a published entry. Nothing here publishes a draft.
+    # Last, drafts, a maintainer's first: the duplicate check only, and a note
+    # on any that may repeat a published entry. Nothing here publishes a draft.
     draft_looks = 0
-    for pull in own_drafts:
+    for pull in drafts_to_check:
         if out_of_time or draft_looks >= MAX_DRAFT_CHECKS_PER_RUN:
             break
         if clock() - started > RUN_BUDGET_SECONDS:
@@ -831,7 +840,7 @@ def run(gh: GitHub, root: Path, dry_run: bool, check_links: bool,
                 continue
         log.append(f"- #{number}: draft may be a duplicate; noted on the draft")
         log.extend(f"    - {finding.message}" for finding in decision.findings)
-    drafts_not_looked_at = len(own_drafts) - draft_looks
+    drafts_not_looked_at = len(drafts_to_check) - draft_looks
 
     if out_of_time:
         log.append("- ran out of time for this run; the rest are picked up next run")
@@ -845,9 +854,9 @@ def run(gh: GitHub, root: Path, dry_run: bool, check_links: bool,
     if drafts:
         log.append(f"- {drafts} still marked as a draft by the author, so not published")
     if draft_looks:
-        log.append(f"- {draft_looks} draft(s) by maintainers looked at for duplicates")
+        log.append(f"- {draft_looks} draft(s) looked at for duplicates")
     if drafts_not_looked_at:
-        log.append(f"- {drafts_not_looked_at} draft(s) by maintainers not looked at this run")
+        log.append(f"- {drafts_not_looked_at} draft(s) not looked at this run")
     if ctx.checker is not None:
         for problem in ctx.checker.problems():
             log.append(f"- safety check: {problem}, so held submissions could not "

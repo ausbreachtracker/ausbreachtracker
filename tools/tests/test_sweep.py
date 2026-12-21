@@ -493,12 +493,13 @@ class Holding(SweepCase):
 
 
 class Skipping(SweepCase):
-    def test_draft_is_left_alone(self):
+    def test_draft_is_only_checked_for_duplicates(self):
         self.submit(draft=True)
         changed, log = self.sweep()
         self.assertEqual(self.gh.actions, [("ensure_labels",), ("fast_forward",)])
-        self.assertEqual(self.gh.downloads, [])
+        self.assertEqual(self.gh.downloads, [7])
         self.assertIn("1 still marked as a draft", "\n".join(log))
+        self.assertIn("1 draft(s) looked at for duplicates", "\n".join(log))
 
     def test_submission_that_changed_mid_read_waits_for_next_run(self):
         self.submit()
@@ -733,8 +734,11 @@ class Abuse(SweepCase):
         self.submit_distinct(500)
         changed, log = self.sweep()
         self.assertEqual([action[1] for action in self.did("merge")], [500])
-        self.assertEqual(self.gh.downloads, [500])
+        self.assertEqual(self.gh.downloads[0], 500, "the real submission comes first")
+        self.assertEqual(len(self.gh.downloads), 1 + sweep.MAX_DRAFT_CHECKS_PER_RUN)
+        self.assertEqual([action[1] for action in self.did("comment")], [500])
         self.assertIn("60 still marked as a draft", "\n".join(log))
+        self.assertIn("40 draft(s) not looked at this run", "\n".join(log))
 
     def test_pull_requests_that_keep_changing_cannot_use_up_the_run(self):
         for number in range(1, 61):
@@ -851,7 +855,7 @@ class Abuse(SweepCase):
 
 
 class DraftChecks(SweepCase):
-    """A maintainer's draft gets the duplicate check only, and is never published."""
+    """A draft gets the duplicate check only, and is never published."""
 
     def own_draft(self, number=7, **kwargs):
         kwargs.setdefault("login", "example-owner")
@@ -888,7 +892,7 @@ class DraftChecks(SweepCase):
         changed, log = self.sweep()
         self.assertEqual(self.gh.downloads, [7])
         self.assertEqual(self.gh.actions, [("ensure_labels",), ("fast_forward",)])
-        self.assertIn("1 draft(s) by maintainers looked at for duplicates", "\n".join(log))
+        self.assertIn("1 draft(s) looked at for duplicates", "\n".join(log))
 
     def test_same_version_is_not_noted_twice(self):
         self.published_nearby()
@@ -915,12 +919,45 @@ class DraftChecks(SweepCase):
         self.sweep()
         self.assertEqual(len(self.did("comment")), 1)
 
-    def test_strangers_drafts_are_still_left_alone(self):
+    def test_strangers_draft_that_may_repeat_an_entry_gets_a_note(self):
+        self.published_nearby()
+        self.submit(draft=True)             # alice, not a maintainer
+        changed, log = self.sweep()
+        self.assertFalse(changed)
+        self.assertEqual(self.did("merge") + self.did("add_label"), [])
+        self.assertEqual([action[1] for action in self.did("comment")], [7])
+        self.assertIn(f"breach-tracker-bot draft-checked:{7:040x}", self.comment_text())
+
+    def test_own_drafts_are_checked_before_strangers_drafts(self):
+        for number in range(100, 100 + sweep.MAX_DRAFT_CHECKS_PER_RUN):   # all newer
+            self.submit(number, draft=True, login="mallory", created="2026-12-18T02:30:00Z")
+        self.own_draft(7)
+        changed, log = self.sweep()
+        self.assertEqual(self.gh.downloads[0], 7)
+        self.assertEqual(len(self.gh.downloads), sweep.MAX_DRAFT_CHECKS_PER_RUN)
+        self.assertIn("1 draft(s) not looked at this run", "\n".join(log))
+
+    def test_a_draft_is_noted_at_most_max_checks_per_pull_times(self):
+        # The author changes a draft that repeats an entry before every run, to
+        # draw a fresh note each time.
+        for earlier, notes in ((sweep.MAX_CHECKS_PER_PULL - 1, 1), (sweep.MAX_CHECKS_PER_PULL, 0)):
+            self.setUp()
+            self.published_nearby()
+            self.submit(draft=True)
+            self.gh.existing_comments[7] = [draft_robot_comment(f"{n:040x}")
+                                            for n in range(100, 100 + earlier)]
+            self.sweep()
+            self.assertEqual(len(self.did("comment")), notes, earlier)
+
+    def test_strangers_copies_of_the_marker_do_not_count_towards_the_limit(self):
         self.published_nearby()
         self.submit(draft=True)
+        self.gh.existing_comments[7] = [{
+            "body": f"<!-- breach-tracker-bot draft-checked:{n:040x} -->",
+            "user": {"login": "mallory", "type": "User"}, "author_association": "NONE",
+        } for n in range(100, 100 + sweep.MAX_CHECKS_PER_PULL)]
         self.sweep()
-        self.assertEqual(self.gh.downloads, [])
-        self.assertEqual(self.gh.actions, [("ensure_labels",), ("fast_forward",)])
+        self.assertEqual(len(self.did("comment")), 1)
 
     def test_draft_that_does_not_add_one_entry_is_not_downloaded(self):
         self.own_draft(status="M")
@@ -940,7 +977,7 @@ class DraftChecks(SweepCase):
             self.own_draft(number)
         changed, log = self.sweep()
         self.assertEqual(len(self.gh.downloads), sweep.MAX_DRAFT_CHECKS_PER_RUN)
-        self.assertIn("3 draft(s) by maintainers not looked at this run", "\n".join(log))
+        self.assertIn("3 draft(s) not looked at this run", "\n".join(log))
 
     def test_drafts_are_not_checked_when_time_is_up(self):
         ticks = iter([0] + [10_000] * 5)
