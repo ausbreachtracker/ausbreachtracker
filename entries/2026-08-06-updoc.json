@@ -6,7 +6,8 @@
   "occurred": "2026-07-31",
   "occurred_is": "found",
   "sources": [
-    "https://www.cyberdaily.au/security/14009-updoc-says-a-cyber-incident-may-have-exposed-customer-data"
+    "https://www.cyberdaily.au/security/14009-updoc-says-a-cyber-incident-may-have-exposed-customer-data",
+    "https://www1.racgp.org.au/newsgp/professional/telehealth-company-hit-by-data-breach"
   ],
   "data_exposed": [
     "names",
