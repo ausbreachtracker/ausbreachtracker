@@ -343,28 +343,57 @@
     }
 
     // Newest first: one black band per day, then that day's reports.
-    var section = null;
+    var reports = null;
+    var counter = null;
     var currentKey = null;
-    var heading = null;
     var count = 0;
     shown.forEach(function (entry) {
       var when = parseWritten(entry.disclosed);
       var key = when ? when.key : "";
       if (key !== currentKey) {
-        if (heading) { heading.lastChild.textContent = plural(count, "report"); }
-        section = el("section", "day");
-        heading = el("h2", "day__date");
-        heading.appendChild(el("span", "", when ? dateLabel(when, true) : "Date not given"));
-        heading.appendChild(el("span", "day__count", ""));
-        section.appendChild(heading);
-        feed.appendChild(section);
+        if (counter) { counter.textContent = plural(count, "report"); }
+        var band = drawDay(when ? dateLabel(when, true) : "Date not given");
+        feed.appendChild(band.section);
+        reports = band.reports;
+        counter = band.counter;
         currentKey = key;
         count = 0;
       }
       count += 1;
-      section.appendChild(drawSafely(entry, false));
+      reports.appendChild(drawSafely(entry, false));
     });
-    if (heading) { heading.lastChild.textContent = plural(count, "report"); }
+    if (counter) { counter.textContent = plural(count, "report"); }
+  }
+
+  // One day's black band and the box that holds that day's reports. The band
+  // is a button: tapping it folds the day's reports away, and tapping it again
+  // brings them back. Nothing is saved, so a new search, a filter or a reload
+  // shows every day open again.
+  function drawDay(label) {
+    var section = el("section", "day");
+    var heading = el("h2", "day__date");
+    var toggle = el("button", "day__toggle");
+    toggle.type = "button";
+    toggle.setAttribute("aria-expanded", "true");
+    toggle.appendChild(el("span", "day__label", label));
+    var counter = el("span", "day__count", "");
+    toggle.appendChild(counter);
+    heading.appendChild(toggle);
+    var reports = el("div", "day__reports");
+    toggle.addEventListener("click", function () {
+      var closing = !reports.hidden;
+      reports.hidden = closing;
+      toggle.setAttribute("aria-expanded", closing ? "false" : "true");
+      // A band stuck to the top of the screen belongs to a day that starts
+      // higher up the page. Folding that day would leave its band out of
+      // sight, so bring the band back to the top of the screen.
+      if (closing && section.getBoundingClientRect().top < 0) {
+        section.scrollIntoView();
+      }
+    });
+    section.appendChild(heading);
+    section.appendChild(reports);
+    return { section: section, reports: reports, counter: counter };
   }
 
   function setUpControls() {
