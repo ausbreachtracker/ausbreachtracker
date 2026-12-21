@@ -1,0 +1,24 @@
+{
+  "organisation": "Revolut",
+  "parent": "",
+  "sector": "finance",
+  "disclosed": "2026-09-24",
+  "occurred": "2026-09-04",
+  "occurred_is": "",
+  "sources": [
+    "https://help.revolut.com/help/security-logging-in/drivewealth-security-incident/question-drivewealth-data-incident/",
+    "https://thenextweb.com/news/drivewealth-breach-revolut-customers-us-stocks",
+    "https://www.crowdfundinsider.com/2026/09/312903-revolut-customers-caught-in-drivewealth-data-breach-after-third-party-security-incident/"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers",
+    "home addresses",
+    "employment records",
+    "account details",
+    "other"
+  ],
+  "third_party": "DriveWealth",
+  "summary": "Revolut said DriveWealth, which held its older US stock trading accounts, including older Australian ones, told it someone had accessed customer data on DriveWealth's systems. Reports say names, emails, phone numbers, postal addresses, employment details and part of account numbers were involved."
+}
