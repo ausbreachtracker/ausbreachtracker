@@ -1,0 +1,18 @@
+{
+  "organisation": "Updoc",
+  "parent": "",
+  "sector": "health",
+  "disclosed": "2026-08-06",
+  "occurred": "2026-07-31",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.cyberdaily.au/security/14009-updoc-says-a-cyber-incident-may-have-exposed-customer-data"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "home addresses"
+  ],
+  "third_party": "",
+  "summary": "Updoc said it found a brief period of unauthorised access to a third-party system it uses on 31 July. Contact information that may have included names, emails and postal addresses was involved. It said its own systems were not breached and no health, financial or payment data was involved."
+}
