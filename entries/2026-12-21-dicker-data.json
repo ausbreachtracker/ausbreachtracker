@@ -1,0 +1,16 @@
+{
+  "organisation": "Dicker Data",
+  "parent": "",
+  "sector": "technology",
+  "disclosed": "2026-12-21",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.dickerdata.com.au/blog/cyber-security-incident-update"
+  ],
+  "data_exposed": [
+    "other"
+  ],
+  "third_party": "",
+  "summary": "Full account access possibly granted via delegated admin access to client's microsoft tenancies."
+}
