@@ -195,9 +195,11 @@ main:focus-visible {
   border-bottom: 2px solid var(--ink);
 }
 
+/* A little larger and bolder than the text around it, so it is easy to spot. */
 .finder summary {
   padding: 0.875rem var(--gutter);
-  font-weight: 700;
+  font-size: 1.25rem;
+  font-weight: 800;
   cursor: pointer;
   min-height: 3rem;
 }
@@ -667,6 +669,13 @@ main:focus-visible {
   padding: 0.5rem var(--gutter);
   border-bottom: 1px solid var(--hairline);
   font-weight: 700;
+}
+
+/* Search and filter is a little larger and bolder in the menu too, to match
+   the bar above the list. */
+.sidenav__list a[data-menu="finder"] {
+  font-size: 1.25rem;
+  font-weight: 800;
 }
 
 /* The dark and light switch: its own row at the foot of the menu. Two
