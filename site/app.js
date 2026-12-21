@@ -19,6 +19,9 @@
 
   var DAY = /^\d{4}-\d{2}-\d{2}$/;
   var BRANCH = /^[A-Za-z0-9._\/-]{1,200}$/;
+  // The website report form, for people without a GitHub account (worker/).
+  // It links to GitHub's own report form for people who have an account.
+  var REPORT_FORM = "https://report.ausbreachtracker.com/";
   var ENTRY_ID = /^\d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
   var state = { data: null, q: "", from: "", to: "", sector: "", status: "", sort: "newest" };
@@ -614,7 +617,7 @@
     var links = [];
     var guide = null;
     if (repo && branch) {
-      links.push(["Report a Breach", repo + "/issues/new?template=report-a-breach.yml"]);
+      links.push(["Report a Breach", REPORT_FORM]);
       links.push(["Readme", repo + "/blob/" + branch + "/README.md"]);
       guide = ["Breach Submission Guide", repo + "/blob/" + branch + "/CONTRIBUTING.md"];
       links.push(guide);

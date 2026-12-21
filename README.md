@@ -91,14 +91,14 @@ websites. A link that is flagged, or that could not be checked, is left out.
 
 Reports are crowdsourced. Anyone can send one in, and every report must link to a public page that reports the breach. A report is marked UNVERIFIED until a person has checked it against its source, and VERIFIED once they have.
 
-For now, sending in a report needs a GitHub account, which is free to create. A simple form on this website, with no account needed, is planned soon.
+You don't need an account to send a report. The [website form](https://report.ausbreachtracker.com/) asks no name, email or login, and a person checks every report sent through it before it appears.
 
-If your GitHub account is less than 24 hours old, you can still send a report, but the robot will not publish it on its own. It waits for a person to check it, so it can take longer to appear.
+If you have a GitHub account, you can use the [GitHub report form](https://github.com/ausbreachtracker/ausbreachtracker/issues/new?template=report-a-breach.yml) instead. If your GitHub account is less than 24 hours old, you can still send a report, but the robot will not publish it on its own. It waits for a person to check it, so it can take longer to appear.
 
 ### Reporting a breach
 
 1. Find a public page that reports the breach: the organisation's own notice, or a news article.
-2. Press **Report a Breach** on the site, or open the [report form](https://github.com/ausbreachtracker/ausbreachtracker/issues/new?template=report-a-breach.yml), and fill it in. The tracker turns your answers into a submission for you.
+2. Press **Report a Breach** on the site, or open the [website form](https://report.ausbreachtracker.com/), and fill it in. People with a GitHub account can use the [GitHub report form](https://github.com/ausbreachtracker/ausbreachtracker/issues/new?template=report-a-breach.yml) instead. Either way, the tracker turns your answers into a submission for you.
 3. A robot checks new submissions every 15 minutes and replies on your report.
 
 If you would rather make the submission yourself, the [Breach Submission Guide](CONTRIBUTING.md) explains the file and the pull request. The checks are the same either way.
@@ -117,7 +117,8 @@ This tracker is currently run and maintained by a single volunteer, with AI over
 - The pages load nothing from other websites. Searching and filtering happen on your own device.
 - Links to sources open other websites, which have their own privacy rules. The tracker does not tell them where you came from.
 - Like any website, the company that hosts these pages receives the internet address (IP address) of each device that asks for them, and may log it for security. Depending on its security settings, the host may also set a security cookie of its own to tell visitors from attack traffic.
-- If you report a breach, you do it through GitHub with your own GitHub account, and your username is shown publicly on your report.
+- If you report a breach through the website form, your answers are published on GitHub, but nothing about you is: the form asks for no name, email or login, and doesn't pass on your internet address. It sets no cookies, and the tracker's request logs for it are switched off.
+- If you report a breach through GitHub's form instead, you do it with your own GitHub account, and your username is shown publicly on your report.
 
 ## For maintainers and developers
 
@@ -131,6 +132,7 @@ This tracker is currently run and maintained by a single volunteer, with AI over
 | `config/` | The trusted source list and the settings. |
 | `.github/workflows/tracker.yml` | When the robot runs and how the site is published. |
 | `wrangler.jsonc` and `site/_headers` | Only used if the site is hosted on Cloudflare. |
+| `worker/` | The website report form, which runs on Cloudflare. See [docs/WEBSITE-FORM.md](docs/WEBSITE-FORM.md). |
 
 The guide for whoever looks after the tracker is [docs/MAINTAINING.md](docs/MAINTAINING.md).
 
