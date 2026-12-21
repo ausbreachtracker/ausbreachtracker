@@ -375,7 +375,7 @@
     var toggle = el("button", "day__toggle");
     toggle.type = "button";
     toggle.setAttribute("aria-expanded", "true");
-    toggle.appendChild(el("span", "", label));
+    toggle.appendChild(el("span", "day__label", label));
     var counter = el("span", "day__count", "");
     toggle.appendChild(counter);
     heading.appendChild(toggle);
