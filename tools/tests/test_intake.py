@@ -322,7 +322,8 @@ class ActingOnAReport(unittest.TestCase):
 
     def test_website_reports_over_the_daily_limit_wait_for_a_person(self):
         limit = SETTINGS["website_form"]["max_reports_per_day"]
-        for number in range(1, limit + 1):
+        # Numbered from 1000, so none is the report's own issue (12).
+        for number in range(1000, 1000 + limit):
             self.gh.issues.append({"number": number, "created_at": "2026-12-17T20:00:00Z",
                                    "user": {"login": APP}})
         self.gh.issues.append({"number": 99, "created_at": "2026-12-17T20:00:00Z",
@@ -335,7 +336,7 @@ class ActingOnAReport(unittest.TestCase):
 
     def test_website_reports_under_the_daily_limit_go_through(self):
         limit = SETTINGS["website_form"]["max_reports_per_day"]
-        for number in range(1, limit):
+        for number in range(1000, 1000 + limit - 1):
             self.gh.issues.append({"number": number, "created_at": "2026-12-17T20:00:00Z",
                                    "user": {"login": APP}})
         for number in range(100, 100 + limit):

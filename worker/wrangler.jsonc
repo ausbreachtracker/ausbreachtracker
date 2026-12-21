@@ -39,6 +39,6 @@
   "vars": {
     "GITHUB_REPO": "ausbreachtracker/ausbreachtracker",
     "APP_LOGIN": "ausbreachtracker-form[bot]",
-    "DAILY_LIMIT": "10"
+    "DAILY_LIMIT": "30"
   }
 }
