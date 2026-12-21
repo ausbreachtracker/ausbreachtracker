@@ -1,0 +1,20 @@
+{
+  "organisation": "Minimax",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-21",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.minimax.com.au/pages/security-notice"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers",
+    "home addresses",
+    "order history"
+  ],
+  "third_party": "Yotpo",
+  "summary": "Minimax said Yotpo, which manages its product reviews, told it someone had got into Yotpo's systems and some customers' information was affected: possibly names, email addresses, phone numbers, postal addresses, country and order details. Passwords and payment information were not accessed."
+}
