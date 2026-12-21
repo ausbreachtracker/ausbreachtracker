@@ -435,6 +435,10 @@ def stats_page(records: list[dict], settings: dict, site_url: str, repo_url: str
     sections = [
         ("by-month", "By month", "The month each breach was disclosed, newest first.",
          chart(month_counts(records))),
+        ("by-month-excluding-yotpo", "By month (excluding Yotpo)",
+         "The month each breach was disclosed, newest first, leaving out reports that came "
+         "through Yotpo.",
+         chart(month_counts([record for record in records if record["third_party"] != "Yotpo"]))),
         ("by-day", "By day of the week", "The day of the week each breach was disclosed.",
          chart(day_counts(records))),
         ("by-sector", "By sector", "The sector of the organisation breached, most first.",
