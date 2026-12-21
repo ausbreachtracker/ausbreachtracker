@@ -1,0 +1,19 @@
+{
+  "organisation": "GUESS Australia",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-21",
+  "occurred": "2026-12-10",
+  "occurred_is": "found",
+  "sources": [
+    "https://guessau.zendesk.com/hc/en-us/articles/18804104706831-Cyber-incident-an-update-for-our-customers"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers",
+    "order history"
+  ],
+  "third_party": "Yotpo",
+  "summary": "GUESS Australia said its provider Yotpo confirmed on 13 December that someone got into Yotpo's systems and downloaded data about online store customers. Names, email addresses, phone numbers and order details may have been accessed. Card, bank and login details, physical addresses and ID were not."
+}
