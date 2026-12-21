@@ -42,6 +42,11 @@ def robot_comment(sha):
             "user": {"login": BOT_NAME, "type": "Bot"}, "author_association": "NONE"}
 
 
+def draft_robot_comment(sha):
+    return {"body": f"note <!-- breach-tracker-bot draft-checked:{sha} -->",
+            "user": {"login": BOT_NAME, "type": "Bot"}, "author_association": "NONE"}
+
+
 class FakeGitHub:
     """Records every action so tests can check exactly what the robot did."""
 
@@ -843,6 +848,131 @@ class Abuse(SweepCase):
         self.gh.pull = angry_pull
         changed, log = self.sweep()
         self.assertTrue(all("\n" not in line and "::" not in line for line in log), log)
+
+
+class DraftChecks(SweepCase):
+    """A maintainer's draft gets the duplicate check only, and is never published."""
+
+    def own_draft(self, number=7, **kwargs):
+        kwargs.setdefault("login", "example-owner")
+        kwargs.setdefault("association", "OWNER")
+        self.submit(number, draft=True, **kwargs)
+
+    def published_nearby(self):
+        write_entry(self.root, "2026-12-15-sample-widgets",
+                    good_entry(disclosed="2026-12-15",
+                               sources=["https://www.abc.net.au/news/earlier/3"]))
+
+    def test_draft_that_may_repeat_an_entry_gets_a_note(self):
+        self.published_nearby()
+        self.own_draft()
+        changed, log = self.sweep()
+        self.assertFalse(changed)
+        self.assertEqual(self.did("merge") + self.did("add_label"), [])
+        self.assertEqual([action[1] for action in self.did("comment")], [7])
+        text = self.comment_text()
+        self.assertIn("`2026-12-15-sample-widgets`", text)
+        self.assertIn("may be a duplicate", text)
+        self.assertIn(f"breach-tracker-bot draft-checked:{7:040x}", text)
+        self.assertNotIn(sweep.MARKER_START, text)
+        self.assertIn("#7: draft may be a duplicate", "\n".join(log))
+
+    def test_draft_using_a_published_file_name_gets_a_note(self):
+        write_entry(self.root, GOOD_ID, good_entry())
+        self.own_draft()
+        self.sweep()
+        self.assertIn("file name already exists", self.comment_text())
+
+    def test_draft_with_no_duplicate_gets_no_comment(self):
+        self.own_draft()
+        changed, log = self.sweep()
+        self.assertEqual(self.gh.downloads, [7])
+        self.assertEqual(self.gh.actions, [("ensure_labels",), ("fast_forward",)])
+        self.assertIn("1 draft(s) by maintainers looked at for duplicates", "\n".join(log))
+
+    def test_same_version_is_not_noted_twice(self):
+        self.published_nearby()
+        self.own_draft()
+        self.gh.existing_comments[7] = [draft_robot_comment(f"{7:040x}")]
+        self.sweep()
+        self.assertEqual(self.did("comment"), [])
+        self.assertEqual(self.gh.downloads, [])
+
+    def test_changed_draft_is_checked_again(self):
+        self.published_nearby()
+        self.own_draft()
+        self.gh.existing_comments[7] = [draft_robot_comment("0" * 40)]
+        self.sweep()
+        self.assertEqual(len(self.did("comment")), 1)
+
+    def test_stranger_copying_the_marker_cannot_stop_the_note(self):
+        self.published_nearby()
+        self.own_draft()
+        self.gh.existing_comments[7] = [{
+            "body": f"<!-- breach-tracker-bot draft-checked:{7:040x} -->",
+            "user": {"login": "mallory", "type": "User"}, "author_association": "NONE",
+        }]
+        self.sweep()
+        self.assertEqual(len(self.did("comment")), 1)
+
+    def test_strangers_drafts_are_still_left_alone(self):
+        self.published_nearby()
+        self.submit(draft=True)
+        self.sweep()
+        self.assertEqual(self.gh.downloads, [])
+        self.assertEqual(self.gh.actions, [("ensure_labels",), ("fast_forward",)])
+
+    def test_draft_that_does_not_add_one_entry_is_not_downloaded(self):
+        self.own_draft(status="M")
+        self.gh.summary[7] = {"deletions": 1}
+        self.sweep()
+        self.assertEqual(self.gh.downloads, [])
+        self.assertEqual(self.did("comment"), [])
+
+    def test_submissions_are_handled_before_drafts(self):
+        self.own_draft(8)
+        self.submit_distinct(500)
+        self.sweep()
+        self.assertEqual(self.gh.downloads, [500, 8])
+
+    def test_draft_checks_are_capped_per_run(self):
+        for number in range(1, sweep.MAX_DRAFT_CHECKS_PER_RUN + 4):
+            self.own_draft(number)
+        changed, log = self.sweep()
+        self.assertEqual(len(self.gh.downloads), sweep.MAX_DRAFT_CHECKS_PER_RUN)
+        self.assertIn("3 draft(s) by maintainers not looked at this run", "\n".join(log))
+
+    def test_drafts_are_not_checked_when_time_is_up(self):
+        ticks = iter([0] + [10_000] * 5)
+        self.clock = lambda: next(ticks)
+        self.own_draft()
+        changed, log = self.sweep()
+        self.assertEqual(self.gh.downloads, [])
+        self.assertIn("ran out of time", "\n".join(log))
+
+    def test_dry_run_posts_no_note(self):
+        self.published_nearby()
+        self.own_draft()
+        changed, log = self.sweep(dry_run=True)
+        self.assertEqual(self.gh.actions, [])
+        self.assertIn("#7: draft may be a duplicate", "\n".join(log))
+
+    def test_draft_notes_do_not_use_up_the_checks_on_a_submission(self):
+        self.submit(labels=("needs-review",))
+        self.gh.existing_comments[7] = [draft_robot_comment(f"{n:040x}")
+                                        for n in range(100, 100 + sweep.MAX_CHECKS_PER_PULL)]
+        self.gh.existing_comments[7].append(draft_robot_comment(f"{7:040x}"))
+        self.sweep()
+        self.assertEqual(len(self.did("merge")), 1)
+
+    def test_one_draft_that_cannot_be_read_does_not_stop_the_others(self):
+        self.own_draft(6)
+        del self.gh.files[6]            # reading this one blows up
+        self.published_nearby()
+        self.own_draft(7)
+        changed, log = self.sweep()
+        self.assertEqual([action[1] for action in self.did("comment")], [7])
+        self.assertIn("#6: draft could not be checked for duplicates (KeyError)", "\n".join(log))
 
 
 class Verifying(SweepCase):

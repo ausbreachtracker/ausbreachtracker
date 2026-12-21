@@ -369,9 +369,12 @@ ordinary website.
 - Each pull request has 60 seconds to download. One that cannot be downloaded
   or read is set aside with a note and is not tried again unless it changes.
 - The robot always reads the newest open pull requests, and handles new ones
-  before ones already set aside. Drafts are left alone and use up nothing. Each
-  run settles at most 50 new pull requests, opens at most 150, and stops
-  starting new work after 9 minutes. A backlog cannot hide a real submission.
+  before ones already set aside. Drafts are never published. Drafts from
+  anyone but a maintainer are left alone and use up nothing. A maintainer's
+  draft only gets the duplicate check, at most 20 a run and after everything
+  else, with a comment if it may repeat a published entry. Each run settles at
+  most 50 new pull requests, opens at most 150, and stops starting new work
+  after 9 minutes. A backlog cannot hide a real submission.
 - The robot checks any one pull request at most 5 times, and stops altogether
   on one with 100 or more comments. It cannot be made to post comments without
   end.
