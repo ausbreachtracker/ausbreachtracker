@@ -1,0 +1,22 @@
+{
+  "organisation": "Airtasker",
+  "parent": "",
+  "sector": "technology",
+  "disclosed": "2026-11-14",
+  "occurred": "2026-11-10",
+  "occurred_is": "found",
+  "sources": [
+    "https://support.airtasker.com/hc/en-au/articles/64280722804505-November-2026-Third-Party-Security-Incident"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers",
+    "identity documents",
+    "financial details",
+    "passwords",
+    "other"
+  ],
+  "third_party": "",
+  "summary": "Airtasker said someone accessed a system it uses for customer support enquiries, found and closed on 10 November. Names, emails, phone numbers and enquiry details were involved, and for some people ID, card or password details shared in support messages. Stored payment details were not."
+}
