@@ -1,0 +1,17 @@
+{
+  "organisation": "test report A",
+  "parent": "",
+  "sector": "other",
+  "disclosed": "2026-12-22",
+  "occurred": "2026-12-21",
+  "occurred_is": "",
+  "sources": [
+    "https://fakewebsite.com"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses"
+  ],
+  "third_party": "",
+  "summary": ""
+}
