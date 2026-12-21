@@ -7,6 +7,8 @@
     for people. It links to each report's page.
   * stats/ : bar charts of the reports by month, day of the week, sector, kind
     of data leaked and supplier, and of how long breaches took to be made public.
+  * suppliers/yotpo/ : every report whose breach came through Yotpo, newest
+    first, with the same cards as the main page.
   * feed.xml : the newest reports as an RSS feed.
   * sitemap.xml and robots.txt : tell search engines where the pages are.
 
@@ -498,6 +500,33 @@ def stats_page(records: list[dict], settings: dict, site_url: str, repo_url: str
     )
 
 
+def supplier_page(records: list[dict], settings: dict, site_url: str, repo_url: str) -> str:
+    """Every report whose breach came through Yotpo, newest first, with the
+    same cards as the main page."""
+    site = settings["site"]
+    # Newest first already.
+    reports = [record for record in records if record["third_party"] == "Yotpo"]
+    count = len(reports)
+    preview = None
+    if site_url:
+        preview = {"type": "website", "site_name": site["title"], "title": "Yotpo breaches",
+                   "url": f"{site_url}suppliers/yotpo/", "image": f"{site_url}{PREVIEW_IMAGE}"}
+    return page(
+        up="../../", title=f"Yotpo breaches | {site['title']}",
+        description=f"Every report on {site['title']} where the breach came through Yotpo, newest first.",
+        heading="Yotpo breaches",
+        intro=(f"Every report on {site['title']} where the breach came through Yotpo, "
+               "an outside supplier, newest first."),
+        counts=f"{count} report{'' if count == 1 else 's'}.",
+        top_links=[("All reports, newest first", "../../")],
+        main=('<section class="day">\n'
+              + "\n".join(report_card(record, settings["sectors"]) for record in reports)
+              + "\n</section>"),
+        footer_links=footer_links("../../", "../../breaches/", site_url, repo_url),
+        preview=preview, listed=True, feed=feed_link(settings, site_url),
+    )
+
+
 def published(record: dict) -> str:
     """When a report was made public, as a feed gives dates.
 
@@ -562,9 +591,10 @@ def feed(records: list[dict], settings: dict, site_url: str, now: datetime) -> s
 
 
 def sitemap(records: list[dict], site_url: str) -> str:
-    """The main page, the A to Z page, the stats page and every verified
-    report's page."""
-    addresses = [site_url, f"{site_url}breaches/", f"{site_url}stats/"] + [
+    """The main page, the A to Z page, the stats page, the Yotpo page and
+    every verified report's page."""
+    addresses = [site_url, f"{site_url}breaches/", f"{site_url}stats/",
+                 f"{site_url}suppliers/yotpo/"] + [
         f"{site_url}breaches/{record['id']}/" for record in records
         if record["status"] == "verified"
     ]
@@ -590,6 +620,9 @@ def write(out: Path, records: list[dict], settings: dict, site_url: str,
     (out / "stats").mkdir()
     (out / "stats" / "index.html").write_text(
         stats_page(records, settings, site_url, repo_url, now), encoding="utf-8")
+    (out / "suppliers" / "yotpo").mkdir(parents=True)
+    (out / "suppliers" / "yotpo" / "index.html").write_text(
+        supplier_page(records, settings, site_url, repo_url), encoding="utf-8")
     if site_url:
         (out / "feed.xml").write_text(feed(records, settings, site_url, now), encoding="utf-8")
         (out / "sitemap.xml").write_text(sitemap(records, site_url), encoding="utf-8")

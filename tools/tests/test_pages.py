@@ -219,7 +219,8 @@ class Sitemap(PagesFixture):
         urlset = ET.fromstring(self.read("sitemap.xml"))
         space = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
         self.assertEqual([loc.text for loc in urlset.findall("s:url/s:loc", space)],
-                         [SITE, f"{SITE}breaches/", f"{SITE}stats/", f"{SITE}breaches/{OTHER_ID}/"])
+                         [SITE, f"{SITE}breaches/", f"{SITE}stats/", f"{SITE}suppliers/yotpo/",
+                          f"{SITE}breaches/{OTHER_ID}/"])
         # Nothing else. A page blocked here could not be read, so a search
         # engine would never see that it asks not to be listed.
         self.assertEqual(self.read("robots.txt"), f"Sitemap: {SITE}sitemap.xml\n")
@@ -399,6 +400,44 @@ class StatsPage(PagesFixture):
         self.assertIn("No reports give the date the breach was found yet.", page)
         self.assertIn("No reports give the date the breach happened yet.", page)
         self.assertIn("<strong>0 of 0</strong> reports came through an outside supplier.", page)
+
+
+class SupplierPage(PagesFixture):
+    def test_the_yotpo_page_lists_only_reports_through_yotpo_newest_first(self):
+        for entry_id, supplier in (("2026-12-10-alpha", "Yotpo"), ("2026-12-11-bravo", "Bazaarvoice"),
+                                   ("2026-12-12-charlie", ""), ("2026-12-13-delta", "Yotpo")):
+            write_entry(self.root, entry_id, good_entry(
+                organisation=entry_id[11:].title(), disclosed=entry_id[:10], third_party=supplier,
+                sources=[f"https://www.abc.net.au/news/{entry_id}"]))
+        self.build()
+        page = self.read("suppliers", "yotpo", "index.html")
+        self.assertEqual(re.findall(r'<h2 class="entry__name">([^<]+)</h2>', page), ["Delta", "Alpha"])
+        self.assertIn('<p class="masthead__counts">2 reports.</p>', page)
+        self.assertIn('<link rel="stylesheet" href="../../style.css">', page)
+        # The same card as on the report's own page.
+        card = re.search(r"<article .*?</article>",
+                         self.read("breaches", "2026-12-13-delta", "index.html"), re.S).group(0)
+        self.assertIn(card, page)
+
+    def test_the_yotpo_page_is_written_with_no_reports_and_carries_the_same_security_rules(self):
+        self.build()
+        page = self.read("suppliers", "yotpo", "index.html")
+        self.assertIn('<p class="masthead__counts">0 reports.</p>', page)
+
+        def rules(text):
+            return (re.search(r'http-equiv="Content-Security-Policy" content="([^"]+)"', text).group(1),
+                    re.search(r'<meta name="referrer" content="([^"]+)"', text).group(1))
+
+        self.assertEqual(rules(page), rules(self.read("index.html")))
+        self.assertNotIn("<script", page)
+        self.assertEqual(re.findall(FEED_LINK, page), [f"{SITE}feed.xml"])
+
+    def test_the_menu_links_to_the_yotpo_page(self):
+        self.build()
+        main = self.read("index.html")
+        menu = main[main.index('<nav class="sidenav"'):main.index("</nav>")]
+        self.assertIn('<a href="suppliers/yotpo/">Yotpo breaches</a>', menu)
+
 
 class SiteAddress(PagesFixture):
     def test_shipped_settings_carry_a_usable_site_address(self):
