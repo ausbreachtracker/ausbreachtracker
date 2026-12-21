@@ -273,6 +273,8 @@ def check_url(value) -> tuple[str | None, list[Finding]]:
         return None, [fix("A source link does not point to an ordinary website name.")]
     if parts.fragment:
         return None, [fix("Remove the part of the source link after the # sign.")]
+    if "@" in parts.path or "@" in parts.query:
+        return None, [fix("A source link contains an @ sign, which is not allowed.")]
     if not URL_PATH_RE.match(parts.path) or not URL_QUERY_RE.match(parts.query):
         return None, [fix("A source link contains characters that are not allowed.")]
     return host, []

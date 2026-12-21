@@ -75,6 +75,8 @@ test("link problems mirror validate.check_url", () => {
   assert.match(linkProblem("https://localhost/"), /ordinary website/);
   assert.match(linkProblem("https://xn--80ak6aa92e.com/"), /ordinary website/);
   assert.match(linkProblem("https://abc.net.au/a#b"), /# sign/);
+  assert.match(linkProblem("https://www.abc.net.au/@someone"), /@ sign/);
+  assert.match(linkProblem("https://www.abc.net.au/news/1?by=@someone"), /@ sign/);
   assert.match(linkProblem("https://abc.net.au/a<b>"), /characters/);
   assert.match(linkProblem(`https://abc.net.au/${"a".repeat(300)}`), /under 300/);
 });
