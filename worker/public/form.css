@@ -1,0 +1,137 @@
+/* The website report form. The colours, font and type sizes are copied from
+   site/style.css, so the form looks like the tracker. If those change there,
+   change them here too. Light or dark follows the device's setting. */
+
+@font-face {
+  font-family: "Overpass";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/overpass-latin-wght-normal.woff2") format("woff2");
+}
+
+:root {
+  --ink: #000;
+  --paper: #fff;
+  --muted: #4a4f57;
+  --field: #f1f2f4;
+  --red: #c8102e;
+  --gutter: 1rem;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #f1f1ef;
+    --paper: #121416;
+    --muted: #a7adb5;
+    --field: #1d2025;
+    --red: #ff8a98;
+    color-scheme: dark;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Overpass", "Helvetica Neue", Arial, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+}
+
+a { color: inherit; text-decoration-thickness: 0.09em; text-underline-offset: 0.18em; }
+
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.page { max-width: 44rem; margin: 0 auto; }
+
+.crumb { margin: 0; padding: 0.75rem var(--gutter) 0; font-weight: 700; font-size: 1rem; }
+.crumb a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+
+.masthead { padding: 1rem var(--gutter) 1rem; border-bottom: 6px solid var(--ink); }
+.masthead h1 { margin: 0; font-size: clamp(2rem, 9vw, 3rem); font-weight: 900; line-height: 0.95; letter-spacing: -0.015em; }
+.masthead__tagline { margin: 0.625rem 0 0; color: var(--muted); }
+
+.intro { padding: 1rem var(--gutter) 0.25rem; }
+.intro p { margin: 0 0 0.75rem; }
+.alt { color: var(--muted); font-size: 0.9375rem; }
+
+.note { margin: 0.25rem var(--gutter) 1rem; padding: 0.875rem 1rem; border: 2px solid var(--ink); background: var(--field); }
+.note h2 { margin: 0 0 0.375rem; font-size: 1.0625rem; font-weight: 800; }
+.note h2 + ul + h2 { margin-top: 0.75rem; }
+.note ul { margin: 0.25rem 0 0; padding-left: 1.25rem; }
+.note li { margin: 0.125rem 0; }
+.note p { margin: 0; }
+.note--warn { border-left-width: 10px; }
+
+.banner { margin: 1rem var(--gutter); padding: 0.875rem 1rem; border: 3px solid var(--red); font-weight: 700; }
+
+.report { display: grid; gap: 1.25rem; padding: 0.5rem var(--gutter) 1.5rem; border-top: 2px solid var(--ink); }
+
+.q { display: grid; gap: 0.3rem; min-width: 0; margin: 0; padding: 0; border: 0; }
+.q legend, .q__label { padding: 0; margin: 0; font-weight: 800; font-size: 1.0625rem; }
+.q__opt { font-weight: 400; color: var(--muted); font-size: 0.9375rem; }
+.q__help { margin: 0; color: var(--muted); font-size: 0.9375rem; }
+
+.q input[type="text"], .q input[type="date"], .q select, .q textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 3rem;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--field);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+}
+.q textarea { min-height: 6rem; resize: vertical; }
+.q input::placeholder, .q textarea::placeholder { color: var(--muted); }
+
+/* iPhone and iPad: without this, a date box can come out wider than its space
+   (the same fix as in site/style.css). */
+@supports (-webkit-touch-callout: none) {
+  .q input[type="date"] { -webkit-appearance: none; appearance: none; }
+}
+
+.checks { display: grid; grid-template-columns: 1fr 1fr; gap: 0.25rem 0.75rem; margin-top: 0.25rem; }
+.checks .wide { grid-column: 1 / -1; }
+.checks label, .tick label { display: flex; gap: 0.5rem; align-items: flex-start; min-height: 2.75rem; padding-top: 0.5rem; font-size: 1rem; }
+.checks input, .tick input { flex: none; width: 1.25rem; height: 1.25rem; margin: 0.1rem 0 0; accent-color: var(--ink); }
+
+.bad input[type="text"], .bad input[type="date"], .bad select, .bad textarea { border: 3px solid var(--red); }
+.err { margin: 0; color: var(--red); font-weight: 700; font-size: 0.9375rem; }
+
+/* Kept off screen: people never see it, simple robots fill it in. */
+.hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+
+.send {
+  justify-self: start;
+  min-height: 3.25rem;
+  padding: 0.5rem 1.25rem;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--ink);
+  color: var(--paper);
+  font: inherit;
+  font-weight: 800;
+  font-size: 1.125rem;
+  cursor: pointer;
+}
+
+.done { padding: 1.25rem var(--gutter) 1.5rem; }
+.done h2 { margin: 0 0 0.75rem; font-size: 1.75rem; font-weight: 900; line-height: 1.1; }
+.done p { margin: 0 0 0.875rem; }
+.issue { display: block; margin: 0 0 1rem; padding: 0.875rem 1rem; border: 2px solid var(--ink); background: var(--field); font-weight: 800; overflow-wrap: anywhere; }
+.steps { margin: 0 0 1rem; padding-left: 1.25rem; }
+.steps li { margin: 0.25rem 0; }
+
+.footer { margin-top: 2.5rem; padding: 1.25rem var(--gutter) 2.5rem; border-top: 6px solid var(--ink); }
+.footer__note { margin: 0; color: var(--muted); font-size: 0.9375rem; }

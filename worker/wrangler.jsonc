@@ -1,0 +1,44 @@
+// Settings for the website report form on Cloudflare (a Worker of its own,
+// separate from the "ausbreachtracker" Worker in the top folder).
+//
+// "routes" puts the form at report.ausbreachtracker.com. Cloudflare makes the
+//   DNS record and the certificate for it when the Worker is first deployed.
+// "workers_dev" and "preview_urls" are off, so the form has no other address.
+// "observability" is off: Cloudflare keeps no logs of the requests, so
+//   nothing about visitors is stored.
+// "ratelimits": at most 3 sends a minute from one connection, counted by
+//   Cloudflare in each of its locations.
+// "vars": the repository, the GitHub App's name as GitHub shows it on issues,
+//   and the daily limit. Keep APP_LOGIN and DAILY_LIMIT the same as
+//   "website_form" in config/settings.json.
+// Secrets are not in this file. They are added in the Cloudflare dashboard:
+//   GITHUB_APP_ID, GITHUB_APP_PRIVATE_KEY and FORM_SECRET.
+//   See docs/WEBSITE-FORM.md.
+{
+  "name": "ausbreachtracker-report",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-19",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "report.ausbreachtracker.com", "custom_domain": true }
+  ],
+  "assets": {
+    "directory": "./public"
+  },
+  "observability": {
+    "enabled": false
+  },
+  "ratelimits": [
+    {
+      "name": "RATE_LIMITER",
+      "namespace_id": "1001",
+      "simple": { "limit": 3, "period": 60 }
+    }
+  ],
+  "vars": {
+    "GITHUB_REPO": "ausbreachtracker/ausbreachtracker",
+    "APP_LOGIN": "ausbreachtracker-form[bot]",
+    "DAILY_LIMIT": "10"
+  }
+}

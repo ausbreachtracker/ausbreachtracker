@@ -475,6 +475,7 @@ Use these in order, stopping when the flood stops.
 | `tools/tests/` | Checks for the tools. |
 | `.github/workflows/tracker.yml` | Tells GitHub when to run the robot. |
 | `SECURITY.md` | How to report a security problem privately. |
+| `worker/` | The website report form, a Cloudflare Worker of its own. How it works and how to set it up: [WEBSITE-FORM.md](WEBSITE-FORM.md). |
 
 ## For anyone working on the tools
 
@@ -483,6 +484,13 @@ From the repository folder:
 ```
 cd tools
 python3 -m unittest discover -s tests -t .
+```
+
+The website form has its own tests, run with Node:
+
+```
+cd worker
+npm test
 ```
 
 To see what the robot would decide without changing anything:

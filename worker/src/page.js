@@ -1,0 +1,177 @@
+// The pages the Worker sends: the form, and what a visitor sees after sending.
+// Plain HTML with no JavaScript. Styles, the font and the icon come from the
+// Worker's own public/ folder, so nothing is loaded from another website.
+
+import { QUESTIONS, SECTORS, OCCURRED_KINDS, DATA_TYPES, PRIVACY_LABEL } from "./questions.js";
+
+export const TRACKER_URL = "https://ausbreachtracker.com/";
+export const GITHUB_FORM_URL =
+  "https://github.com/ausbreachtracker/ausbreachtracker/issues/new?template=report-a-breach.yml";
+
+export function escape(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+// The checkboxes that need the full width on a phone.
+const WIDE = new Set([
+  "ID documents (driver's licence, passport, Medicare card)",
+  "Order or purchase history",
+  "Account details (usernames, member numbers)",
+  "The notice or article doesn't say",
+]);
+
+function shell(title, main) {
+  return `<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>${escape(title)} - Breach Tracker</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/form.css">
+</head>
+<body>
+<div class="page">
+<p class="crumb"><a href="${TRACKER_URL}">&larr; Back to the tracker</a></p>
+<header class="masthead">
+<h1>Report a breach</h1>
+<p class="masthead__tagline">Tell us about a hack or data leak affecting Australians. No account needed, and we don't ask who you are.</p>
+</header>
+<main id="main">
+${main}
+</main>
+<footer class="footer"><p class="footer__note">This page sets no cookies, stores nothing in your browser and loads nothing from other websites.</p></footer>
+</div>
+</body>
+</html>
+`;
+}
+
+function label(field, id, optional = false) {
+  const text = QUESTIONS[field].replace(/ \(optional\)$/, "");
+  const extra = optional ? ' <span class="q__opt">(optional)</span>' : "";
+  return `<label class="q__label" for="${id}">${escape(text)}${extra}</label>`;
+}
+
+function help(text, id) {
+  return `<p class="q__help" id="${id}">${text}</p>`;
+}
+
+function error(problems, field) {
+  return problems[field] ? `<p class="err" id="${field}-err">${escape(problems[field])}</p>` : "";
+}
+
+function described(problems, field) {
+  return problems[field] ? `${field}-help ${field}-err` : `${field}-help`;
+}
+
+function wrap(problems, field, inner) {
+  return `<div class="q${problems[field] ? " bad" : ""}">${inner}</div>`;
+}
+
+function textInput(field, answers, problems, helpText, optional = false) {
+  const invalid = problems[field] ? ' aria-invalid="true"' : "";
+  return wrap(problems, field, label(field, field, optional) + help(helpText, `${field}-help`)
+    + error(problems, field)
+    + `<input type="text" id="${field}" name="${field}" maxlength="200" value="${escape(answers[field])}" aria-describedby="${described(problems, field)}"${invalid}${optional ? "" : " required"}>`);
+}
+
+function dateInput(field, answers, problems, helpText, optional = false) {
+  const invalid = problems[field] ? ' aria-invalid="true"' : "";
+  return wrap(problems, field, label(field, field, optional) + help(helpText, `${field}-help`)
+    + error(problems, field)
+    + `<input type="date" id="${field}" name="${field}" min="1990-01-01" value="${escape(answers[field])}" aria-describedby="${described(problems, field)}"${invalid}${optional ? "" : " required"}>`);
+}
+
+function select(field, answers, problems, helpText, choices, optional = false) {
+  const options = choices.map((choice) =>
+    `<option${choice === answers[field] ? " selected" : ""}>${escape(choice)}</option>`).join("");
+  return wrap(problems, field, label(field, field, optional) + help(helpText, `${field}-help`)
+    + error(problems, field)
+    + `<select id="${field}" name="${field}" aria-describedby="${described(problems, field)}"${optional ? "" : " required"}><option value="">Choose one</option>${options}</select>`);
+}
+
+/** The form. `answers` and `problems` fill it back in after a mistake. */
+export function formPage({ stamp, answers = {}, problems = {}, banner = "" }) {
+  const given = {
+    organisation: "", parent: "", sector: "", disclosed: "", occurred: "", occurred_is: "",
+    sources: [], data_exposed: [], third_party: "", summary: "", privacy: false, ...answers,
+  };
+  const count = Object.keys(problems).length;
+  const top = banner
+    ? `<div class="banner" role="alert">${escape(banner)}</div>`
+    : count
+      ? `<div class="banner" role="alert">Please fix the ${count === 1 ? "point" : `${count} points`} marked below and send again.</div>`
+      : `<div class="intro">
+<p>Your report becomes a public page on GitHub. A person checks every report sent from this form before it appears on the tracker.</p>
+<p class="alt">Have a GitHub account? You can also use the <a href="${GITHUB_FORM_URL}">GitHub form</a>.</p>
+</div>
+<div class="note">
+<h2>What we can list</h2>
+<ul><li>A <strong>hack or data leak</strong> that affects people in Australia.</li><li>It must have a <strong>public link</strong> anyone can open: the organisation's own notice, a news article, or a government or ASX announcement.</li></ul>
+<h2>What we can't list</h2>
+<ul><li>Outages only, with no data taken.</li><li>Rumours or hacker claims with no public notice or article.</li><li>Anything that only exists in your inbox.</li></ul>
+</div>
+<div class="note note--warn"><p><strong>Never paste an email, a screenshot or anyone's personal details.</strong> Everything you send here is published on GitHub, permanently.</p></div>`;
+
+  const checks = DATA_TYPES.map((choice) => {
+    const checked = given.data_exposed.includes(choice) ? " checked" : "";
+    return `<label${WIDE.has(choice) ? ' class="wide"' : ""}><input type="checkbox" name="data_exposed" value="${escape(choice)}"${checked}> ${escape(choice)}</label>`;
+  }).join("");
+
+  const fields = [
+    textInput("organisation", given, problems,
+      'The name as the notice or article writes it. Leave off endings like "Pty Ltd".'),
+    textInput("parent", given, problems,
+      'Only if the source names one. Example: Kathmandu and Rip Curl are owned by "KMD Brands".', true),
+    select("sector", given, problems, 'Pick the closest. "Other" is fine if none fit.', SECTORS),
+    dateInput("disclosed", given, problems,
+      "The date the organisation first told people, or the date of the earliest news article."),
+    dateInput("occurred", given, problems,
+      "Only if the notice or article says. If it went on for several days, put the first day.", true),
+    select("occurred_is", given, problems, "Skip this if you left the date above blank.", OCCURRED_KINDS, true),
+    wrap(problems, "sources", label("sources", "sources")
+      + help("One to three web addresses, one per line. Each must start with https://. Not accepted: a copy of an email, a screenshot, a Facebook or Reddit post, or a shared Google Drive file.", "sources-help")
+      + error(problems, "sources")
+      + `<textarea id="sources" name="sources" rows="3" maxlength="1200" placeholder="Paste your own link(s) here, one per line" aria-describedby="${described(problems, "sources")}" required>${escape(given.sources.join("\n"))}</textarea>`),
+    `<fieldset class="q${problems.data_exposed ? " bad" : ""}" aria-describedby="${described(problems, "data_exposed")}"><legend>${escape(QUESTIONS.data_exposed)}</legend>`
+      + help("Tick everything the notice or article says was taken or exposed. If it doesn't say, tick the last box.", "data_exposed-help")
+      + error(problems, "data_exposed")
+      + `<div class="checks">${checks}</div></fieldset>`,
+    textInput("third_party", given, problems,
+      'Sometimes the breach happens at a supplier, not the organisation itself. Examples: "Yotpo", "Bazaarvoice".', true),
+    wrap(problems, "summary", label("summary", "summary", true)
+      + help("One or two plain sentences, up to 300 characters. No web addresses.", "summary-help")
+      + error(problems, "summary")
+      + `<textarea id="summary" name="summary" rows="4" maxlength="600" aria-describedby="${described(problems, "summary")}">${escape(given.summary)}</textarea>`),
+    `<div class="q tick${problems.privacy ? " bad" : ""}"><p class="q__label">Before you send</p>${error(problems, "privacy")}`
+      + `<label><input type="checkbox" name="privacy" value="yes"${given.privacy ? " checked" : ""} required> ${escape(PRIVACY_LABEL)}</label></div>`,
+  ].join("\n");
+
+  return shell("Report a breach", `${top}
+<form class="report" method="post" action="/">
+<input type="hidden" name="stamp" value="${escape(stamp)}">
+<div class="hp" aria-hidden="true"><label for="website_url">Leave this empty</label><input type="text" id="website_url" name="website_url" tabindex="-1" autocomplete="off"></div>
+${fields}
+<button type="submit" class="send">Send report</button>
+</form>`);
+}
+
+/** After a report was sent. `url` is the public issue, or empty when there is none to show. */
+export function thanksPage(url) {
+  const link = url
+    ? `<p>It is now a public page on GitHub:</p>
+<a class="issue" href="${escape(url)}">${escape(url.replace(/^https:\/\//, ""))}</a>
+<ol class="steps"><li>A robot checks it within about 15 minutes and replies there.</li><li>A person then checks it before it appears on the tracker.</li></ol>
+<p>You don't need an account to read the replies. Keep the link if you want to follow it.</p>`
+    : "<p>A person will check it before it appears on the tracker.</p>";
+  return shell("Thanks", `<div class="done">
+<h2>Thanks, your report is in.</h2>
+${link}
+<p><a href="${TRACKER_URL}"><strong>Back to the tracker</strong></a></p>
+</div>`);
+}

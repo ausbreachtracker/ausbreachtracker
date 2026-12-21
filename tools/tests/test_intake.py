@@ -490,3 +490,28 @@ class ClosingAReport(unittest.TestCase):
         pull, merged = intake.closed_pull_from_environment({"PR_NUMBER": "40"})
         self.assertEqual((pull["number"], merged), (40, False))
         self.assertIn("left alone", intake.close_report(pull, merged, self.gh))
+
+
+class WebsiteFormIssueText(unittest.TestCase):
+    """worker/test/sample-issue.md is the issue text the website form writes
+    (the Worker's own tests check that). intake.py must read it as it reads a
+    report from GitHub's form."""
+
+    def test_the_website_forms_issue_text_reads_as_a_form_report(self):
+        text = (REPO_ROOT / "worker" / "test" / "sample-issue.md").read_text(encoding="utf-8")
+        answers = intake.parse_form(text)
+        self.assertTrue(intake.is_form_report(answers))
+        entry, problems = intake.build_entry(answers, SETTINGS)
+        self.assertEqual(problems, [])
+        self.assertEqual(entry, good_entry(
+            parent="Sample Holdings",
+            occurred="2026-12-01",
+            occurred_is="found",
+            sources=["https://www.abc.net.au/news/2026-12-17/sample-widgets-breach/1",
+                     "https://www.sbs.com.au/news/article/sample-widgets/1"],
+            data_exposed=["names", "identity documents", "order history"],
+            third_party="Yotpo",
+            summary="The store said a supplier's system was accessed.",
+        ))
+        entry_id = validate.expected_id(entry)
+        self.assertEqual(intake.problems_with(entry, entry_id, SETTINGS, NOW), [])
