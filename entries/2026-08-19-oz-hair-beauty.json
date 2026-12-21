@@ -11,8 +11,11 @@
     "https://haveibeenpwned.com/Breach/OzHairAndBeauty"
   ],
   "data_exposed": [
-    "names"
+    "names",
+    "email addresses",
+    "phone numbers",
+    "order history"
   ],
   "third_party": "",
-  "summary": "Oz Hair & Beauty said limited personal information of some customers, held by a third-party provider, was accessed. It said no card details, passwords, payment information or street addresses were accessed. An extortion group later published data it said came from the company."
+  "summary": "Oz Hair & Beauty said customers' names, email addresses and/or mobile numbers and purchase data, held by a third-party provider, were accessed. It said no card, password, payment, invoice or street address details were involved. An extortion group later published data it said came from the company."
 }
