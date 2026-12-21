@@ -1,0 +1,21 @@
+{
+  "organisation": "Nick Scali",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-08-31",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.nickscali.com.au/security-incident",
+    "https://announcements.asx.com.au/asxpdf/20260813/pdf/072qq7npwsg9kd.pdf"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers",
+    "home addresses",
+    "order history"
+  ],
+  "third_party": "",
+  "summary": "Nick Scali said someone got unauthorised access to some of its systems, which held the details on customers' sales orders, such as names, email addresses, delivery addresses and phone numbers. It said sales orders hold no card details, it had no evidence of misuse, and it was contacting customers."
+}
