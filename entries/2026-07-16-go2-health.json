@@ -1,0 +1,17 @@
+{
+  "organisation": "GO2 Health",
+  "parent": "",
+  "sector": "health",
+  "disclosed": "2026-07-16",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.abc.net.au/news/2026-07-21/go2-health-everton-park-medical-clinic-data-breach/106940168",
+    "https://www.cyberdaily.au/security/13944-go2-health-confirms-limited-data-breach-patient-data-remains-largely-secure"
+  ],
+  "data_exposed": [
+    "identity documents"
+  ],
+  "third_party": "",
+  "summary": "GO2 Health, a medical clinic in Everton Park in Brisbane, said its main email inbox was accessed in April after a phishing attack. Some patients' DVA numbers and other details sent to the inbox may have been accessed. Its main patient system was not. Affected patients were emailed on 16 July."
+}
