@@ -1,0 +1,18 @@
+{
+  "organisation": "Officeworks",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-19",
+  "occurred": "2026-10-15",
+  "occurred_is": "",
+  "sources": [
+    "https://www.abc.net.au/news/2026-12-19/kmart-yotpo-data-breach/107519640",
+    "https://www.channelnews.com.au/five-weeks-of-silence-jb-hi-fi-officeworks-review-partner-sat-on-customer-data-hack/"
+  ],
+  "data_exposed": [
+    "email addresses",
+    "order history"
+  ],
+  "third_party": "Bazaarvoice",
+  "summary": "Officeworks told customers in an email that their email addresses and order IDs were accessed in the breach at Bazaarvoice, which runs its product ratings and reviews. It said no passwords, credit card details or other payment information were accessed."
+}
