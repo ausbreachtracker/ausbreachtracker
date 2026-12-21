@@ -1402,3 +1402,60 @@ class FormReports(SweepCase):
         changed, log = self.sweep()
         self.assertIn(("add_label", 7, "needs-review"), self.gh.actions)
         self.assertIn("held for a person", "\n".join(log))
+
+
+class WebsiteFormReports(SweepCase):
+    """Pull requests made from reports sent through the website form, which
+    have no GitHub account behind them."""
+
+    def submit_website(self, number=7, issue=12, **kwargs):
+        kwargs.setdefault("body", sweep.WEBSITE_MARKER.format(issue=issue))
+        self.submit_form(number, issue, **kwargs)
+
+    def issue_comments(self, issue=12):
+        return [action[2] for action in self.did("comment") if action[1] == issue]
+
+    def test_the_robot_reads_the_website_marker(self):
+        pull_request = form_pull(7, 12, body=sweep.WEBSITE_MARKER.format(issue=12))
+        ctx = type("Ctx", (), {"gh": self.gh})()
+        self.assertEqual(sweep.intake_of(pull_request, ctx), sweep.Intake("", 12, website=True))
+
+    def test_a_good_website_report_still_waits_for_a_person(self):
+        self.submit_website()
+        self.assert_held("website form")
+        self.assertEqual(self.did("merge"), [])
+        (note,) = self.issue_comments()
+        self.assertIn("without a GitHub account", note)
+        self.assertIn("do not need to do anything", note)
+
+    def test_no_account_is_looked_up_for_a_website_report(self):
+        looked_up = []
+        real_user = self.gh.user
+        self.gh.user = lambda login: looked_up.append(login) or real_user(login)
+        self.submit_website()
+        self.sweep()
+        self.assertEqual(looked_up, [])
+
+    def test_the_blocked_list_does_not_touch_website_reports(self):
+        (self.root / "config" / "blocked-users.txt").write_text("website\n", encoding="utf-8")
+        self.submit_website()
+        self.assert_held("website form")
+
+    def test_website_marker_must_name_the_issue_in_the_branch_name(self):
+        self.submit_website(body=sweep.WEBSITE_MARKER.format(issue=13))
+        self.assert_held("not an ordinary user account")
+
+    def test_website_marker_pasted_into_an_ordinary_pull_request_changes_nothing(self):
+        self.submit(head_ref="form/issue-12", body=sweep.WEBSITE_MARKER.format(issue=12))
+        self.sweep()
+        self.assertEqual([action[1] for action in self.did("merge")], [7])
+        self.assertEqual(self.issue_comments(), [])
+
+    def test_website_reports_do_not_count_towards_a_persons_daily_limit(self):
+        for number in (1, 2, 3):
+            self.gh.closed.append(form_pull(number, number, state="closed",
+                                            created="2026-12-17T20:00:00Z",
+                                            body=sweep.WEBSITE_MARKER.format(issue=number)))
+        self.submit_form()
+        self.sweep()
+        self.assertEqual([action[1] for action in self.did("merge")], [7])

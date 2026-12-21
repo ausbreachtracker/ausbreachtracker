@@ -178,6 +178,28 @@ issue; opening and closing it again does not re-run the workflow, so make such
 an entry yourself. Closing a form pull request closes its issue whatever the
 switch says.
 
+### Reports from the website form
+
+The website form at report.ausbreachtracker.com (code in `worker/`) is for
+people without a GitHub account. It asks the same questions and opens the same
+kind of issue, as the tracker's own GitHub App, so the "Report form" workflow
+turns it into a pull request in the same way. What is different:
+
+- The issue and the pull request name no person. The pull request says it came
+  from the website form.
+- The blocked list and the per-account limits do not apply, because there is
+  no account. Instead, at most `max_reports_per_day` website reports in a day
+  (under `website_form` in `config/settings.json`) become pull requests. Any
+  more are labelled `needs-review` and wait for you, with no pull request.
+- The robot still runs every check, then always holds the pull request for a
+  person with the note "This report was sent through the website form, without
+  a GitHub account". Review it like any held form report and merge it if it is
+  right.
+
+`app_login` under `website_form` must be the GitHub App's name as GitHub shows
+it on the issues it opens, ending in `[bot]`. Only issues opened by that App,
+as a robot account, are treated as website reports.
+
 ## Everyday jobs
 
 | Job | How |
@@ -194,6 +216,7 @@ switch says.
 | Change the advice link | Edit `advice_link` in `config/settings.json`. It needs a short `label` and an `https` `url`. Delete `advice_link` to take the link off the page. |
 | Show what a notice said | See "Adding the wording of a notice" below. |
 | Change the limits | Edit the numbers under `limits` in `config/settings.json`. |
+| Change the website form's daily limit | Edit `max_reports_per_day` under `website_form` in `config/settings.json`. |
 
 Changes you make to `main` are published within a minute or two when automatic
 running is on.
@@ -444,7 +467,7 @@ Use these in order, stopping when the flood stops.
 | `config/trusted-sources.txt` | Websites the robot will accept links from. |
 | `config/blocked-users.txt` | Accounts the robot never accepts from. |
 | `config/crude-words.txt` | Words that make a submission wait for a person when one of its names contains them. |
-| `config/settings.json` | Site title and address, advice link, sectors, data types, breach words and limits. |
+| `config/settings.json` | Site title and address, advice link, sectors, data types, breach words, limits, and the website form's GitHub App name and daily limit. |
 | `site/` | The main web page, and `preview.png`, the picture shown in link previews. `site/fonts/` holds the Overpass typeface and its licence. The report pages, the site map page, the stats page, the feed and the sitemap are written by the site builder. |
 | `site/_headers` | For hosting on Cloudflare: the security rules Cloudflare sends with every file. They repeat the rules inside `site/index.html`. |
 | `wrangler.jsonc` | For hosting on Cloudflare: the name of the site there, and which folder holds the built website. |

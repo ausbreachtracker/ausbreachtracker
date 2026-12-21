@@ -89,6 +89,9 @@ form becomes a pull request opened by the tracker's own robot account, and the
 rules about your account below apply to you, the person who filled in the form.
 The robot replies on your report as well as on the pull request.
 
+A report sent through the website form, without a GitHub account, goes through
+the same checks but always waits for a person before it is published.
+
 Your entry is **accepted automatically** when all of these are true:
 
 - The pull request adds exactly one new file in `entries`, and changes nothing else.

@@ -10,7 +10,8 @@
     themselves, or puts the "verified" label on it after the robot accepted it.
   * A pull request that the report form's workflow opened is checked as if
     the person who filled in the form had sent it, and that person is told
-    the outcome on their issue.
+    the outcome on their issue. A report sent through the website form, with
+    no GitHub account, always waits for a person.
   * A draft is never merged or labelled. A draft that adds one entry only
     gets the duplicate check, and a comment if the entry may repeat one
     already published.
@@ -75,11 +76,16 @@ DRAFT_MARKER = DRAFT_MARKER_START + "{sha} -->"
 # the person who filled in the form. Only a workflow of this repository can
 # open a pull request as that account, and nobody outside can edit one, so the
 # line can be trusted. The account checks are then made on that person.
+#
+# A report sent through the website form has no GitHub account behind it. Its
+# line says "website" instead of naming anyone, and the robot always holds it
+# for a person.
 INTAKE_BRANCH_RE = re.compile(r"^form/issue-(?P<issue>[1-9][0-9]{0,8})\Z")
 INTAKE_MARKER = "<!-- breach-tracker-intake: submitter={submitter} issue={issue} -->"
+WEBSITE_MARKER = "<!-- breach-tracker-intake: website issue={issue} -->"
 INTAKE_MARKER_RE = re.compile(
-    r"^<!-- breach-tracker-intake: submitter=(?P<submitter>[A-Za-z0-9][A-Za-z0-9-]{0,38}) "
-    r"issue=(?P<issue>[1-9][0-9]{0,8}) -->\r?$",
+    r"^<!-- breach-tracker-intake: (?:submitter=(?P<submitter>[A-Za-z0-9][A-Za-z0-9-]{0,38})"
+    r"|(?P<website>website)) issue=(?P<issue>[1-9][0-9]{0,8}) -->\r?$",
     re.MULTILINE,
 )
 
@@ -128,6 +134,10 @@ NOT_AN_ENTRY = (
     "so it is not handled automatically. A maintainer will review it."
 )
 UNREADABLE = "The robot could not read this submission, so a person needs to check it."
+WEBSITE_HELD = (
+    "This report was sent through the website form, without a GitHub account, "
+    "so a person checks it before it is published."
+)
 DRAFT_NOTE_INTRO = (
     "This draft may repeat an entry that is already published. The robot never "
     "publishes a draft, so nothing else happens until it is marked ready for review."
@@ -195,9 +205,11 @@ def tidy(line: str) -> str:
 
 @dataclass(frozen=True)
 class Intake:
-    """Where a form report came from: the issue, and who filled in the form."""
+    """Where a form report came from: the issue, and who filled in the form.
+    A report from the website form has no submitter, and `website` is True."""
     submitter: str
     issue: int
+    website: bool = False
 
 
 def intake_of(pull: dict, ctx: Context) -> Intake | None:
@@ -212,7 +224,8 @@ def intake_of(pull: dict, ctx: Context) -> Intake | None:
     marker = INTAKE_MARKER_RE.search(str(pull.get("body") or ""))
     if branch is None or marker is None or branch.group("issue") != marker.group("issue"):
         return None
-    return Intake(marker.group("submitter"), int(marker.group("issue")))
+    return Intake(marker.group("submitter") or "", int(marker.group("issue")),
+                  website=marker.group("website") is not None)
 
 
 def submitter_login(pull: dict, ctx: Context) -> str:
@@ -225,17 +238,25 @@ def submitter_login(pull: dict, ctx: Context) -> str:
 
 def account_gate(pull: dict, ctx: Context) -> list[Finding]:
     """Checks on the submitter that need no downloads and no look-ups."""
-    if intake_of(pull, ctx) is None and (pull.get("user") or {}).get("type") != "User":
+    intake = intake_of(pull, ctx)
+    if intake is None and (pull.get("user") or {}).get("type") != "User":
         return [review("The submitter is not an ordinary user account.")]
+    if intake is not None and intake.website:
+        # No account to check. author_findings holds it for a person.
+        return []
     if submitter_login(pull, ctx).lower() in ctx.blocked:
         return [review("Submissions from this account are always checked by a person.")]
     return []
 
 
 def author_findings(pull: dict, ctx: Context) -> list[Finding]:
-    """Account age and how much this account has sent lately, to slow down spam."""
-    if intake_of(pull, ctx) is None and pull.get("author_association") in MAINTAINER_ROLES:
+    """Account age and how much this account has sent lately, to slow down spam.
+    A report from the website form has no account, so it always waits for a person."""
+    intake = intake_of(pull, ctx)
+    if intake is None and pull.get("author_association") in MAINTAINER_ROLES:
         return []
+    if intake is not None and intake.website:
+        return [review(WEBSITE_HELD)]
     login = submitter_login(pull, ctx)
     limits = ctx.settings["limits"]
     findings = []
