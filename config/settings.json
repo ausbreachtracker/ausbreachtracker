@@ -59,6 +59,6 @@
   },
   "website_form": {
     "app_login": "ausbreachtracker-form[bot]",
-    "max_reports_per_day": 10
+    "max_reports_per_day": 30
   }
 }

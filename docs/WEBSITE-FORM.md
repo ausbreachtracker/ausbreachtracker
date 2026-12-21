@@ -13,7 +13,7 @@ with its code in `worker/`.
    - a hidden field that people never see but simple robots fill in,
    - a form sent within 5 seconds of the page loading,
    - more than 3 sends a minute from one connection, and
-   - more than 10 website reports in a day, all together.
+   - more than 30 website reports in a day, all together.
 3. The Worker opens a public GitHub issue with the answers, signed in as the
    tracker's own GitHub App. The App can only read and write issues on this
    repository, nothing else.
