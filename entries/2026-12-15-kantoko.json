@@ -1,0 +1,14 @@
+{
+  "organisation": "Kantoko",
+  "parent": "",
+  "sector": "health",
+  "disclosed": "2026-12-15",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://help.kantoko.com.au/hc/en-au/articles/18778959921295-Kantoko-security-incident-update"
+  ],
+  "data_exposed": [],
+  "third_party": "",
+  "summary": "Kantoko said it found unauthorised access to some personal information it holds, involving the Kantoko app and a third-party system it uses to analyse data. It has contacted affected patients and told the OAIC, the Australian Cyber Security Centre and Services Australia."
+}
