@@ -1,0 +1,15 @@
+{
+  "organisation": "NSW Health",
+  "parent": "",
+  "sector": "health",
+  "disclosed": "2026-11-04",
+  "occurred": "2026-10-29",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.abc.net.au/news/2026-11-04/cyber-security-nsw-police-investigate-cyber-breach-at-nsw-health/107344174",
+    "https://www.cyberdaily.au/security/14396-breached-nsw-police-investigating-major-cyber-security-incident-impacting-nsw-health"
+  ],
+  "data_exposed": [],
+  "third_party": "",
+  "summary": "Police are investigating unauthorised access to NSW Health's Oral Health Fee For Service Scheme website, found on 29 October. Police said about 4GB was taken, including personal identification information about dentists who provide care under the scheme. No patient data was involved."
+}
