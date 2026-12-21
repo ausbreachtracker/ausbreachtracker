@@ -1,0 +1,14 @@
+{
+  "organisation": "Amana Living",
+  "parent": "",
+  "sector": "health",
+  "disclosed": "2026-12-18",
+  "occurred": "2026-12-11",
+  "occurred_is": "",
+  "sources": [
+    "https://www.amanaliving.com.au/about-us/news-and-events/cyber-security-incident"
+  ],
+  "data_exposed": [],
+  "third_party": "",
+  "summary": "Amana Living said an outside party got into one of its computer systems on 11 December and copied a limited amount of information, including personal information about a small number of people, who will be contacted. It did not say what kinds. It is aware of threats to publish the information."
+}
