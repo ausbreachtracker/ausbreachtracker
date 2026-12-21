@@ -1,0 +1,19 @@
+{
+  "organisation": "ALEXANDRA",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-20",
+  "occurred": "2026-12-10",
+  "occurred_is": "found",
+  "sources": [
+    "https://alexandraaustralia.com/pages/yotpo-data-notice"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers",
+    "order history"
+  ],
+  "third_party": "Yotpo",
+  "summary": "ALEXANDRA said Yotpo, which runs its product reviews and The CLUB rewards program, told it a third party had accessed one of Yotpo's internal systems and downloaded data. Some customers' names, email addresses, phone numbers and past order details were involved. Card details and passwords were not."
+}
