@@ -8,6 +8,7 @@ from tracker.github import GitHubError
 from .helpers import GOOD_ID, NOW, REPO_ROOT, good_entry, make_root, write_entry
 
 SETTINGS = validate.load_settings(REPO_ROOT)
+APP = SETTINGS["website_form"]["app_login"]
 FORM = REPO_ROOT / ".github" / "ISSUE_TEMPLATE" / "report-a-breach.yml"
 CHECKBOX = ("### Before you submit\n\n- [x] I've included a public link, and nothing I've "
             "written includes an email, screenshot or anyone's personal details (including mine).")
@@ -230,6 +231,9 @@ class FakeGitHub:
     def list_issues_by(self, login, since):
         return [item for item in self.issues if item["user"]["login"] == login]
 
+    def list_recent_issues(self, since):
+        return list(self.issues)
+
     def branch_exists(self, branch):
         return branch in self.branches
 
@@ -293,6 +297,51 @@ class ActingOnAReport(unittest.TestCase):
         outcome = self.process(author="some-app[bot]", author_type="Bot")
         self.assertIn("left alone", outcome)
         self.assertEqual(self.gh.actions, [])
+
+    def test_website_form_report_becomes_a_pull_request_with_the_website_marker(self):
+        outcome = self.process(author=APP, author_type="Bot")
+        self.assertEqual(outcome, "opened pull request #40")
+        (_, _, head, _, body), = self.did("create_pull")
+        self.assertIn(sweep.WEBSITE_MARKER.format(issue=12), body)
+        self.assertNotIn("submitter=", body)
+        self.assertIn("without a GitHub account", body)
+        pull = {"user": {"login": "github-actions[bot]", "type": "Bot"},
+                "head": {"ref": head, "repo": {"full_name": self.gh.repo}}, "body": body}
+        ctx = type("Ctx", (), {"gh": self.gh})()
+        self.assertEqual(sweep.intake_of(pull, ctx), sweep.Intake("", 12, website=True))
+
+    def test_the_app_is_only_trusted_as_a_robot_account(self):
+        outcome = self.process(author=APP, author_type="User")
+        self.assertEqual(outcome, "opened pull request #40")
+        (_, _, _, _, body), = self.did("create_pull")
+        self.assertIn(sweep.INTAKE_MARKER.format(submitter=APP, issue=12), body)
+
+    def test_the_blocked_list_is_not_applied_to_the_website_form(self):
+        (self.root / "config" / "blocked-users.txt").write_text(APP + "\n", encoding="utf-8")
+        self.assertEqual(self.process(author=APP, author_type="Bot"), "opened pull request #40")
+
+    def test_website_reports_over_the_daily_limit_wait_for_a_person(self):
+        limit = SETTINGS["website_form"]["max_reports_per_day"]
+        for number in range(1, limit + 1):
+            self.gh.issues.append({"number": number, "created_at": "2026-12-17T20:00:00Z",
+                                   "user": {"login": APP}})
+        self.gh.issues.append({"number": 99, "created_at": "2026-12-17T20:00:00Z",
+                               "user": {"login": "alice"}})   # someone else's
+        outcome = self.process(author=APP, author_type="Bot")
+        self.assertIn("too many", outcome)
+        self.assertEqual(self.labels(), ["needs-review"])
+        self.assertIn("website form", self.did("comment")[0][2])
+        self.assertEqual(self.did("create_pull"), [])
+
+    def test_website_reports_under_the_daily_limit_go_through(self):
+        limit = SETTINGS["website_form"]["max_reports_per_day"]
+        for number in range(1, limit):
+            self.gh.issues.append({"number": number, "created_at": "2026-12-17T20:00:00Z",
+                                   "user": {"login": APP}})
+        for number in range(100, 100 + limit):
+            self.gh.issues.append({"number": number, "created_at": "2026-12-17T20:00:00Z",
+                                   "user": {"login": "alice"}})
+        self.assertEqual(self.process(author=APP, author_type="Bot"), "opened pull request #40")
 
     def test_blocked_account_waits_for_a_person(self):
         (self.root / "config" / "blocked-users.txt").write_text("Alice\n", encoding="utf-8")

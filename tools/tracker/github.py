@@ -165,6 +165,19 @@ class GitHub:
         ) or []
         return [item for item in items if "pull_request" not in item]
 
+    def list_recent_issues(self, since: datetime) -> list[dict]:
+        """Issues (not pull requests) touched since a moment, by anyone.
+
+        One page of 100, newest first. GitHub's `since` goes by the time an
+        issue was last touched, so the caller still checks when each was opened.
+        """
+        stamp = since.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        items = self.api(
+            f"repos/{self.repo}/issues?state=all&since={stamp}"
+            "&sort=created&direction=desc&per_page=100"
+        ) or []
+        return [item for item in items if "pull_request" not in item]
+
     def ensure_labels(self, labels: dict[str, tuple[str, str]]) -> None:
         existing = {item["name"] for item in
                     self.api(f"repos/{self.repo}/labels?per_page=100") or []}

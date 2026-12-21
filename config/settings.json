@@ -56,5 +56,9 @@
     "max_auto_accepts_per_day": 30,
     "duplicate_window_days": 7,
     "max_sources": 3
+  },
+  "website_form": {
+    "app_login": "ausbreachtracker-form[bot]",
+    "max_reports_per_day": 10
   }
 }

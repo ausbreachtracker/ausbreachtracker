@@ -16,6 +16,13 @@ read as data. The script:
 
 Issues that are not form reports are left alone.
 
+The website form (report.ausbreachtracker.com, code in worker/) sends its
+reports the same way: it opens an issue with the same questions, as the
+tracker's own GitHub App. Those issues have no person's account behind them,
+so the blocked list and the per-account limit do not apply. A daily limit on
+all website reports together applies instead, and the robot always holds the
+pull request for a person.
+
 With --closed-pull it does the opposite job: when a pull request made from a
 form report is closed without being merged, the report's issue is closed too,
 with a note pointing at the pull request. (A merged one closes its issue by
@@ -35,7 +42,8 @@ from types import SimpleNamespace
 
 from . import validate
 from .github import LOGIN_RE, GitHub, GitHubError
-from .sweep import INTAKE_MARKER, LABEL_REVIEW, LABELS, intake_of, parse_time, tidy
+from .sweep import (INTAKE_MARKER, LABEL_REVIEW, LABELS, WEBSITE_MARKER, intake_of,
+                    parse_time, tidy)
 from .validate import FIX, Finding, fix
 
 LABEL_FIX = "needs-fix"
@@ -111,6 +119,10 @@ HELD_BLOCKED = (
 )
 HELD_RATE = (
     "Thanks for the report. This account has sent several reports in the last day, "
+    "so this one waits for a person."
+)
+HELD_WEBSITE_RATE = (
+    "Thanks for the report. The website form has sent several reports in the last day, "
     "so this one waits for a person."
 )
 HELD_EXISTS = (
@@ -281,6 +293,13 @@ def problems_with(entry: dict, entry_id: str, settings: dict, now: datetime) -> 
 # Acting on a report
 # --------------------------------------------------------------------------
 
+def from_website(report: Report, settings: dict) -> bool:
+    """Whether the issue was opened by the website form's GitHub App. GitHub
+    sets the author's name and type, so nobody else can appear as the App."""
+    return (report.author_type == "Bot"
+            and report.author.lower() == settings["website_form"]["app_login"].lower())
+
+
 def hold(gh: GitHub, issue: int, text: str) -> None:
     gh.comment(issue, text)
     gh.add_label(issue, LABEL_REVIEW)
@@ -292,23 +311,34 @@ def process(report: Report, gh: GitHub, root: Path, now: datetime | None = None)
     answers = parse_form(report.body)
     if not is_form_report(answers):
         return "not a form report, left alone"
-    if report.author_type != "User":
+    settings = validate.load_settings(root)
+    website = from_website(report, settings)
+    if report.author_type != "User" and not website:
         return "not from an ordinary user account, left alone"
 
-    settings = validate.load_settings(root)
     gh.ensure_labels(INTAKE_LABELS)
-    if report.author.lower() in validate.load_blocked(root):
+    if not website and report.author.lower() in validate.load_blocked(root):
         hold(gh, report.issue, HELD_BLOCKED)
         return "blocked account, waiting for a person"
 
     since = now - timedelta(days=1)
+    if website:
+        # Counted from recent issues, not with GitHub's "creator" filter,
+        # which is only known to work for people's accounts.
+        listed = [item for item in gh.list_recent_issues(since)
+                  if str((item.get("user") or {}).get("login") or "").lower()
+                  == report.author.lower()]
+        limit = settings["website_form"]["max_reports_per_day"]
+    else:
+        listed = gh.list_issues_by(report.author, since)
+        limit = settings["limits"]["max_submissions_per_author_per_day"]
     earlier = [
-        item for item in gh.list_issues_by(report.author, since)
+        item for item in listed
         if int(item.get("number") or 0) != report.issue
         and (parse_time(item.get("created_at")) or now) >= since
     ]
-    if len(earlier) >= settings["limits"]["max_submissions_per_author_per_day"]:
-        hold(gh, report.issue, HELD_RATE)
+    if len(earlier) >= limit:
+        hold(gh, report.issue, HELD_WEBSITE_RATE if website else HELD_RATE)
         return "too many reports today, waiting for a person"
 
     entry, problems = build_entry(answers, settings)
@@ -335,12 +365,20 @@ def process(report: Report, gh: GitHub, root: Path, now: datetime | None = None)
     # Otherwise an earlier run pushed the file but could not open the pull
     # request. The branch holds the same answers, so only that step is left.
     base = str(gh.repo_info()["default_branch"])
-    body = (
-        INTAKE_MARKER.format(submitter=report.author, issue=report.issue) + "\n\n"
-        f"Sent through the report form by `{report.author}` in #{report.issue}. "
-        "The robot checks it like any other submission.\n\n"
-        f"Closes #{report.issue}"
-    )
+    if website:
+        body = (
+            WEBSITE_MARKER.format(issue=report.issue) + "\n\n"
+            f"Sent through the website form, without a GitHub account, in #{report.issue}. "
+            "The robot checks it like any other submission, then holds it for a person.\n\n"
+            f"Closes #{report.issue}"
+        )
+    else:
+        body = (
+            INTAKE_MARKER.format(submitter=report.author, issue=report.issue) + "\n\n"
+            f"Sent through the report form by `{report.author}` in #{report.issue}. "
+            "The robot checks it like any other submission.\n\n"
+            f"Closes #{report.issue}"
+        )
     pull = gh.create_pull(f"Add {entry_id} (report form)", branch, base, body)
     number = int(pull["number"])
     gh.comment(report.issue, THANKS.format(number=number))
