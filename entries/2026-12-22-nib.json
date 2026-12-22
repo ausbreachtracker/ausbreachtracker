@@ -1,0 +1,21 @@
+{
+  "organisation": "nib",
+  "parent": "",
+  "sector": "finance",
+  "disclosed": "2026-12-22",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.itnews.com.au/news/nib-breach-hits-internal-document-storage-system-631240",
+    "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03177817-2A1718478"
+  ],
+  "data_exposed": [
+    "names",
+    "dates of birth",
+    "financial details",
+    "account details",
+    "other"
+  ],
+  "third_party": "",
+  "summary": "nib told the ASX someone accessed an internal document storage system holding 2020-21 names, dates of birth, customer numbers and contact details of about 60,000 policyholders. In a separate breach at a provider, data on under 50 GU Health members was accessed and may include claims or bank details."
+}
