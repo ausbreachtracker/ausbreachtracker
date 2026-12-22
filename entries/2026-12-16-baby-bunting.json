@@ -1,0 +1,19 @@
+{
+  "organisation": "Baby Bunting",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-16",
+  "occurred": "2026-10-15",
+  "occurred_is": "",
+  "sources": [
+    "https://investors.babybunting.com.au/cyber-security",
+    "https://www.bazaarvoice.com/press/cybersecurity-incident-nov-2026"
+  ],
+  "data_exposed": [
+    "email addresses",
+    "order history",
+    "other"
+  ],
+  "third_party": "Bazaarvoice",
+  "summary": "Baby Bunting said the breach at Bazaarvoice, which sends its product review emails, involved email addresses, order numbers, totals and dates, town or city, and part of the IP address. Names, postal addresses, phone numbers, items bought, passwords and payment details were not involved."
+}
