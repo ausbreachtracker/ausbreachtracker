@@ -11,13 +11,10 @@
   "data_exposed": [
     "names",
     "email addresses",
-    "phone numbers",
-    "home addresses",
-    "dates of birth",
-    "passwords",
     "order history",
-    "account details"
+    "account details",
+    "other"
   ],
-  "third_party": "Bazzarvoice",
+  "third_party": "Bazaarvoice",
   "summary": "JB Hi-Fi’s own IT systems were not involved in this incident. Bazaarvoice have advised us that between 15 and 22 October 2026, an unauthorised third party gained access to customer data held within its platform, including some JB Hi-Fi customer information."
 }
