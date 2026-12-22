@@ -6,10 +6,14 @@
   "occurred": "2026-12-08",
   "occurred_is": "found",
   "sources": [
+    "https://www.forhealth.com.au/notification-of-cyber-incident/",
     "https://www.cyberdaily.au/security/14590-exclusive-aussie-healthcare-provider-forhealth-discloses-cyber-security-incident",
     "https://thenightly.com.au/australia/listed-every-aussie-company-targeted-by-hacks-c-23282109"
   ],
-  "data_exposed": [],
+  "data_exposed": [
+    "health information",
+    "other"
+  ],
   "third_party": "",
-  "summary": "ForHealth Group said it became aware on 8 December of a cyber incident in which some personal information was accessed, without saying what kind. An extortion group claimed responsibility and claimed to hold patient records. ForHealth said its clinics and services were unaffected."
+  "summary": "ForHealth Group said someone accessed a single account in an internal system, found on 8 December. On 18 December it said the personal information accessed included health information, with no evidence card or bank details were. An extortion group claimed to hold patient records."
 }
