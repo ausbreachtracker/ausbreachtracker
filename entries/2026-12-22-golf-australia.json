@@ -1,0 +1,20 @@
+{
+  "organisation": "Golf Australia",
+  "parent": "",
+  "sector": "other",
+  "disclosed": "2026-12-22",
+  "occurred": "2026-12-18",
+  "occurred_is": "found",
+  "sources": [
+    "https://golf.com.au/news/ga-connect-cyber-incident-update",
+    "https://www.australiangolfdigest.com.au/golf-australia-cyber-attack-miclub-identified-as-entry-point-in-breach-affecting-more-than-4400-golfers/"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "home addresses",
+    "dates of birth"
+  ],
+  "third_party": "MiClub",
+  "summary": "Golf Australia said attackers used club software provider MiClub's connection credentials to get into its GA CONNECT handicapping system, found on 18 December. Names, emails and dates of birth of 4,405 golfers at 38 clubs were accessed, and a few home addresses. No passwords or payment details were."
+}
