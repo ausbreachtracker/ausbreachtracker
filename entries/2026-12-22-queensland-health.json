@@ -1,0 +1,22 @@
+{
+  "organisation": "Queensland Health",
+  "parent": "",
+  "sector": "health",
+  "disclosed": "2026-12-22",
+  "occurred": "2026-12-07",
+  "occurred_is": "",
+  "sources": [
+    "https://www.intelligentcio.com/apac/2026/12/22/queensland-health-confirms-data-breach-affecting-nearly-29000-individuals/",
+    "https://www.ipcrime.com/2026/12/22/australia-queensland-health-maple-licensing-provider-data-incident-december-2026"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers",
+    "home addresses",
+    "dates of birth",
+    "other"
+  ],
+  "third_party": "",
+  "summary": "Queensland Health said someone accessed MAPLE, an outside platform it uses for licensing, between 7 and 10 December. Names, dates of birth, addresses, phone numbers, emails and licence details of 28,965 people and 6,841 businesses were involved. It found no sign patient records were accessed."
+}
