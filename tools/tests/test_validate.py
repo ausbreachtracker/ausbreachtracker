@@ -52,6 +52,14 @@ class EntryForm(unittest.TestCase):
     def test_very_old_date_is_rejected(self):
         self.assertTrue(self.check("1999-01-01-sample-widgets", disclosed="1999-01-01"))
 
+    def test_updated_is_a_date_from_the_disclosed_date_to_today(self):
+        for value in ("", "2026-12-17", "2026-12-18"):
+            self.assertEqual(self.check(updated=value), [], value)
+        self.assertIn("future", messages(self.check(updated="2026-12-19")))
+        self.assertIn("earlier than the disclosed date", messages(self.check(updated="2026-12-16")))
+        for value in ("2026-02-30", "18/12/2026", "2026-12-18T09:00+11:00", 20261218, ["2026-12-18"]):
+            self.assertIn("updated date must look like", messages(self.check(updated=value)), repr(value))
+
     def test_occurred_must_not_be_after_disclosed(self):
         self.assertEqual(self.check(occurred="2026-12-01"), [])
         self.assertIn("later", messages(self.check(occurred="2026-12-18")))

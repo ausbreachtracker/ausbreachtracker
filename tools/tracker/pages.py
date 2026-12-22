@@ -9,7 +9,7 @@
     of data leaked and supplier, and of how long breaches took to be made public.
   * suppliers/yotpo/ : every report whose breach came through Yotpo, newest
     first, with the same cards as the main page.
-  * feed.xml : the newest reports as an RSS feed.
+  * feed.xml : the newest reports, and updates to reports, as an RSS feed.
   * sitemap.xml and robots.txt : tell search engines where the pages are.
 
 Each page shows what the main page shows for that report. A summary, or the
@@ -531,15 +531,13 @@ def supplier_page(records: list[dict], settings: dict, site_url: str, repo_url: 
     )
 
 
-def published(record: dict) -> str:
-    """When a report was made public, as a feed gives dates.
-
-    A report with only a date counts from the start of that day, in UTC.
-    """
-    written, moment = validate.parse_disclosed(record["disclosed"])
+def feed_time(value: str) -> datetime:
+    """The moment a feed item counts from. A date without a time counts from
+    the start of that day, in UTC."""
+    written, moment = validate.parse_disclosed(value)
     if moment is None:
         moment = datetime(written.year, written.month, written.day, tzinfo=timezone.utc)
-    return format_datetime(moment)
+    return moment
 
 
 def feed_text(record: dict, sectors: dict) -> str:
@@ -548,7 +546,9 @@ def feed_text(record: dict, sectors: dict) -> str:
     parts = [f"<p><strong>{word}.</strong> {note}</p>"]
     if record["summary"]:
         parts.append(f"<p>{esc(record['summary'])}</p>")
-    facts = [f"Sector: {esc(sector_label(record['sector'], sectors))}"]
+    written, _ = validate.parse_disclosed(record["disclosed"])
+    facts = [f"Disclosed: {day_text(written)}",
+             f"Sector: {esc(sector_label(record['sector'], sectors))}"]
     if record["parent"]:
         facts.append(f"Part of: {esc(record['parent'])}")
     if record["data_exposed"]:
@@ -565,8 +565,26 @@ def feed_text(record: dict, sectors: dict) -> str:
     return "".join(parts)
 
 
+def feed_items(records: list[dict]) -> list[tuple[datetime, dict, bool]]:
+    """The newest feed items, newest first, as (when, report, whether it is an
+    update).
+
+    Every report is an item from the time it was published here, not the date
+    it was disclosed, so an older breach that is added late still gets in. The
+    disclosed date stands in when the time is not known. A report with an
+    `updated` date is also a second item on that day.
+    """
+    items = [(feed_time(record["published"] or record["disclosed"]), record, False)
+             for record in records]
+    items += [(feed_time(record["updated"]), record, True)
+              for record in records if record["updated"]]
+    # Items with the same time stay in the order of the main page.
+    items.sort(key=lambda item: item[0], reverse=True)
+    return items[:FEED_SIZE]
+
+
 def feed(records: list[dict], settings: dict, site_url: str, now: datetime) -> str:
-    """The newest reports as an RSS 2.0 feed, newest first."""
+    """The newest reports and updates as an RSS 2.0 feed, newest first."""
     site = settings["site"]
     lines = [
         '<?xml version="1.0" encoding="UTF-8"?>',
@@ -578,16 +596,25 @@ def feed(records: list[dict], settings: dict, site_url: str, now: datetime) -> s
         "<language>en-AU</language>",
         f"<lastBuildDate>{format_datetime(now.astimezone(timezone.utc))}</lastBuildDate>",
     ]
-    for record in records[:FEED_SIZE]:
+    for when, record, is_update in feed_items(records):
         link = f"{site_url}breaches/{record['id']}/"
+        title = f"{record['organisation']} data breach"
+        guid = f'<guid isPermaLink="true">{esc(link)}</guid>'
+        text = feed_text(record, settings["sectors"])
+        if is_update:
+            # Feed readers tell items apart by guid, so each update needs its own.
+            title = f"Update: {title}"
+            guid = f'<guid isPermaLink="false">{esc(link)}#updated-{record["updated"]}</guid>'
+            day = day_text(date.fromisoformat(record["updated"]))
+            text = f"<p>New information was added to this report on {day}.</p>{text}"
         lines += [
             "<item>",
-            f"<title>{esc(record['organisation'])} data breach</title>",
+            f"<title>{esc(title)}</title>",
             f"<link>{esc(link)}</link>",
-            f'<guid isPermaLink="true">{esc(link)}</guid>',
-            f"<pubDate>{published(record)}</pubDate>",
+            guid,
+            f"<pubDate>{format_datetime(when)}</pubDate>",
             f"<category>{esc(sector_label(record['sector'], settings['sectors']))}</category>",
-            f"<description>{esc(feed_text(record, settings['sectors']))}</description>",
+            f"<description>{esc(text)}</description>",
             "</item>",
         ]
     lines += ["</channel>", "</rss>"]
