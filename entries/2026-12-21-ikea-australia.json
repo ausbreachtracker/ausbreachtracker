@@ -1,0 +1,15 @@
+{
+  "organisation": "IKEA Australia",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-21",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.ikea.com/au/en/newsroom/corporate-news/yotpo-data-security-incident-and-ikea-australia-pub7c4d0a10/",
+    "https://www.euronews.com/2026/12/21/ikea-customers-data-exposed-in-breach-at-third-party-provider"
+  ],
+  "data_exposed": [],
+  "third_party": "Yotpo",
+  "summary": "IKEA Australia said Yotpo, which manages its customer ratings and reviews, confirmed that certain IKEA customer data was accessed and downloaded from Yotpo's systems without authorisation. Customers who reviewed an IKEA product in 2024 or earlier may be affected. IKEA's own systems were not."
+}
