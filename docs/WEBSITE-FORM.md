@@ -110,9 +110,11 @@ Then delete the `.pem` file from your computer.
 - **The daily limit**: change `DAILY_LIMIT` in `worker/wrangler.jsonc` and
   `max_reports_per_day` under `website_form` in `config/settings.json`, to the
   same number.
-- **The questions**: they must stay word for word the same as in
-  `.github/ISSUE_TEMPLATE/report-a-breach.yml`. Change both, and
-  `worker/src/questions.js`. The tests check that they match.
+- **The questions**: the questions and their choices must be word for word the
+  same in `.github/ISSUE_TEMPLATE/report-a-breach.yml`,
+  `worker/src/questions.js` and `tools/tracker/intake.py`. Change all three. The
+  one exception is the kinds of organisation: `intake.py` reads only the word in
+  brackets at the end of each. The tests check that they match.
 - **Turning the form off**: in the Cloudflare dashboard, open the Worker, then
   **Settings**, **Domains & Routes**, and remove report.ausbreachtracker.com.
   To stop it sending anything at once, delete the `GITHUB_APP_PRIVATE_KEY`

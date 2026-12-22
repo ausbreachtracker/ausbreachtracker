@@ -6,9 +6,10 @@ done on the GitHub website or in the GitHub phone app. No code is needed.
 ## How it fits together
 
 - Each breach is one small file in the `entries` folder.
-- People submit a breach by opening a pull request that adds one file, or by
-  filling in the "Report a breach" issue form. The "Report form" workflow turns
-  a form report into that pull request for them (see "Form reports" below).
+- People submit a breach by filling in the website form or GitHub's "Report a
+  breach" issue form, or by opening a pull request that adds one file. The
+  "Report form" workflow turns a report from either form into that pull request
+  for them (see "Form reports" below).
 - A robot (the "Tracker" workflow on the Actions tab) checks open pull requests.
   One that passes every check is merged and published with a red **UNVERIFIED**
   marker. Anything else is left open with the label `needs-review` and a comment
@@ -18,9 +19,9 @@ done on the GitHub website or in the GitHub phone app. No code is needed.
   things under "Turning an entry green" below.
 - The website is rebuilt from the `entries` folder each time something changes.
   Each rebuild also writes a page for every report, a site map page, a stats
-  page, an RSS feed and a sitemap for search engines. The page of a report that
-  is not verified yet asks search engines not to list it, and the sitemap leaves
-  it out until it is verified.
+  page, a page of the reports that came through Yotpo, an RSS feed and a sitemap
+  for search engines. The page of a report that is not verified yet asks search
+  engines not to list it, and the sitemap leaves it out until it is verified.
 
 ## One-time setup
 
@@ -142,10 +143,12 @@ Open the pull request and read the robot's comment.
 
 ## Form reports
 
-The "Report a Breach" button on the site opens a GitHub issue form. When the
-issue is opened, the "Report form" workflow (`tools/tracker/intake.py`) reads
-the answers, writes the entry file, pushes it on a branch named `form/issue-N`
-and opens a pull request as `github-actions[bot]`. The robot then checks that
+The "Report a Breach" button on the site opens the website form, which is
+covered under "Reports from the website form" below. That form links to GitHub's
+issue form, for people with a GitHub account. When someone sends GitHub's form,
+it opens an issue, and the "Report form" workflow (`tools/tracker/intake.py`)
+reads the answers, writes the entry file, pushes it on a branch named
+`form/issue-N` and opens a pull request as `github-actions[bot]`. The robot then checks that
 pull request like any other, with the blocked list, the 24-hour rule and the
 3-a-day rule applied to the person who filled in the form, and posts its
 accept or hold comment on their issue as well. Merging the pull request closes
@@ -206,7 +209,7 @@ as a robot account, are treated as website reports.
 | Job | How |
 | --- | --- |
 | Remove an entry | Delete its file from the `entries` folder. |
-| Correct an entry | Edit its file in the `entries` folder. If the date or organisation changes, rename the file to match. |
+| Correct an entry | Edit its file in the `entries` folder. If the date or organisation changes, rename the file to match. In the same change, put the new name in place of the old one in `verified.txt`, and rename the entry's file in `notices` if it has one. Otherwise the report loses its green marker and the wording of its notice. |
 | Add new information to an entry | Edit its file in the `entries` folder, and add a line under `disclosed` with today's date, such as `"updated": "2026-12-22",`. The RSS feed then lists the report again as an update. If the line is already there, change its date. Leave the line alone when you only correct a mistake. |
 | Trust another news site | Add its website name on a new line in `config/trusted-sources.txt`. |
 | Stop trusting a site | Delete its line from `config/trusted-sources.txt`. |
@@ -277,7 +280,7 @@ Form of the submission:
 
 Sources:
 
-- One to three links, all `https`, all on websites in
+- One to three links, all `https`, with no @ sign in them, all on websites in
   `config/trusted-sources.txt`.
 - Each link is a plain article address. A link with a question mark in it, or
   one that points to a search page, waits for a person. A search page repeats
@@ -379,13 +382,15 @@ ordinary website.
 - The text of a form report is handed to the "Report form" workflow through
   the environment, never on a command line, and is only read as data. The
   workflow checks out `main` only, and can do nothing but push one entry file
-  on a `form/` branch, open a pull request, and label and comment on issues.
+  on a `form/` branch, open a pull request, and label, comment on and close
+  issues.
 - The robot treats a pull request as a form report only when all three hold:
   it was opened by `github-actions[bot]`, its branch is in this repository and
   named `form/issue-N`, and its text carries the workflow's hidden line naming
-  the submitter and the same issue. Nobody outside can open a pull request as
-  that account or edit one, and a copy of the line in someone's own pull
-  request changes nothing: they are still checked as themselves.
+  the same issue and the submitter. For a report from the website form, the line
+  says "website" instead of naming a submitter. Nobody outside can open a pull
+  request as that account or edit one, and a copy of the line in someone's own
+  pull request changes nothing: they are still checked as themselves.
 - The robot can only merge a pull request that adds one valid entry file. It
   cannot merge a change to the tools, the website, the settings or the
   workflow. Those always need a person.
@@ -408,8 +413,10 @@ ordinary website.
   file somewhere else is never published.
 - The website loads nothing from other websites, and refuses to show itself
   inside a frame on someone else's page.
-- The repository holds no passwords or keys. Nothing here needs any. Do not add
-  secrets to the repository settings.
+- The repository holds no passwords or keys, and nothing in it needs any. Do not
+  add secrets to the repository settings. The website form needs three secrets,
+  which are kept in its Worker's settings on Cloudflare (see
+  [WEBSITE-FORM.md](WEBSITE-FORM.md)).
 
 ### Settings to switch on
 
@@ -445,6 +452,13 @@ Use these in order, stopping when the flood stops.
 3. Change the `TRACKER_AUTORUN` variable to `off`. The site stays up. Nothing new
    is accepted until you switch it back on.
 
+If the flood comes through the website form, step 1 does not help, because
+there is no account to block. The form limits itself to 3 sends a minute from
+one connection and `max_reports_per_day` reports a day in total. Step 3 stops
+its reports becoming pull requests, but they still arrive as issues. To stop
+them altogether, see "Turning the form off" in
+[WEBSITE-FORM.md](WEBSITE-FORM.md).
+
 ### Only a person can stop these
 
 - **A bad change you merge yourself.** Read any pull request that touches
@@ -470,12 +484,13 @@ Use these in order, stopping when the flood stops.
 | `config/blocked-users.txt` | Accounts the robot never accepts from. |
 | `config/crude-words.txt` | Words that make a submission wait for a person when one of its names contains them. |
 | `config/settings.json` | Site title and address, advice link, sectors, data types, breach words, limits, and the website form's GitHub App name and daily limit. |
-| `site/` | The main web page, and `preview.png`, the picture shown in link previews. `site/fonts/` holds the Overpass typeface and its licence. The report pages, the site map page, the stats page, the feed and the sitemap are written by the site builder. |
+| `site/` | The main web page, and `preview.png`, the picture shown in link previews. `site/fonts/` holds the Overpass typeface and its licence. The report pages, the site map page, the stats page, the Yotpo page, the feed and the sitemap are written by the site builder. |
 | `site/_headers` | For hosting on Cloudflare: the security rules Cloudflare sends with every file. They repeat the rules inside `site/index.html`. |
 | `wrangler.jsonc` | For hosting on Cloudflare: the name of the site there, and which folder holds the built website. |
 | `tools/tracker/` | The robot and the site builder. Python, with nothing to install. The known-bad-site check also uses the `curl` program. |
 | `tools/tests/` | Checks for the tools. |
 | `.github/workflows/tracker.yml` | Tells GitHub when to run the robot. |
+| `.github/workflows/report-form.yml` | Tells GitHub to turn a form report into a pull request when it arrives, and to close its issue if that pull request is closed without being merged. |
 | `SECURITY.md` | How to report a security problem privately. |
 | `worker/` | The website report form, a Cloudflare Worker of its own. How it works and how to set it up: [WEBSITE-FORM.md](WEBSITE-FORM.md). |
 

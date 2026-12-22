@@ -1,10 +1,13 @@
 # Reporting a breach
 
 Anyone can add a breach to the tracker. The easiest way is the
-[report form](https://github.com/ausbreachtracker/ausbreachtracker/issues/new?template=report-a-breach.yml):
-answer its questions and the tracker makes the submission for you. This guide is
-for making it yourself, by opening a pull request that adds one small file to
-the `entries` folder. The checks below are the same either way.
+[website form](https://report.ausbreachtracker.com/), which needs no account. If
+you have a GitHub account, you can use the
+[GitHub report form](https://github.com/ausbreachtracker/ausbreachtracker/issues/new?template=report-a-breach.yml)
+instead. Answer the questions on either form and the tracker makes the
+submission for you. This guide is for making it yourself, by opening a pull
+request that adds one small file to the `entries` folder. The checks below are
+the same either way.
 
 ## What belongs here
 
@@ -74,7 +77,7 @@ visible in the project's history after it is deleted.
 | `disclosed` | Yes | The date the breach became public, written `2026-12-17`. If the source gives a time, add it with the time zone, like `2026-12-17T14:30+11:00`. |
 | `occurred` | No | The date the breach happened, written `2026-12-01`. If it ran over several days, put the first day. If the source only says when the breach was found, put that date and set `occurred_is` to `found`. Leave as `""` only if the source gives no date at all. |
 | `occurred_is` | No | What kind of date `occurred` is. Leave as `""` for the exact date the breach happened. Put `about` if the source gives an approximate date, such as "on or about". Put `found` if it is the date the breach was found. |
-| `sources` | Yes | One to three links to pages that report this breach. Each must start with `https://`. Use the plain article address, with nothing after a question mark. |
+| `sources` | Yes | One to three links to pages that report this breach. Each must start with `https://` and have no @ sign in it. Use the plain article address, with nothing after a question mark. |
 | `data_exposed` | No | Any of: `names`, `email addresses`, `phone numbers`, `home addresses`, `dates of birth`, `passwords`, `identity documents`, `financial details`, `health information`, `tax file numbers`, `employment records`, `order history`, `account details`, `other`. Use `[]` if the source does not say. An entry with `[]` is not accepted automatically. |
 | `third_party` | No | The outside supplier the breach came through, if the source names one. |
 | `summary` | No | One or two plain sentences, up to 300 characters, with no web addresses. It is only shown once a person has checked the entry. |
@@ -84,9 +87,10 @@ code in the text lines are not accepted.
 
 ## What happens next
 
-A robot looks at new pull requests every 15 minutes. A report sent through the
-form becomes a pull request opened by the tracker's own robot account, and the
-rules about your account below apply to you, the person who filled in the form.
+A robot looks at new pull requests every 15 minutes. A report sent through
+GitHub's form becomes a pull request opened by the tracker's own robot account,
+and the rules about your account below apply to you, the person who filled in the
+form.
 The robot replies on your report as well as on the pull request.
 
 A report sent through the website form, without a GitHub account, goes through

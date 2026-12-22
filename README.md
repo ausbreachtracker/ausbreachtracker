@@ -36,8 +36,9 @@ It covers breaches made public from the second half of 2026 onwards. For older b
 [CyberTrackerAU](https://cybertrackerau.com/).
 
 Every report links to a public page, such as the organisation's own notice or a news article, so you can check it
-yourself. The website is one list, built to be read on a phone. Each report also has its own page you can
-link to, and new reports and updates can be followed through an RSS feed.
+yourself. The website is one main list, built to be read on a phone, with a stats page and a page of every report
+that came through the supplier Yotpo. Each report also has its own page you can link to, and new reports and updates
+can be followed through an RSS feed.
 
 The tracker is specifically about hacks and leaked data. An outage on its own is not listed.
 
@@ -45,14 +46,19 @@ The tracker is specifically about hacks and leaked data. An outage on its own is
 
 - **See the newest reports first.** Reports are ordered by the date each breach was made public. Where the source
   says so, a report also shows when the breach happened or was found, what kinds of data were exposed, and the
-  outside supplier it came through.
+  outside supplier it came through. The list can also be put in A to Z order, under **Search and filter**.
 - **Search and filter.** Search by organisation, parent company or supplier, and narrow the list by date, by sector,
   or to checked or unchecked reports. The search forgives punctuation and small spelling slips.
+- **Switch to Compact View.** This shows one line per report, with the organisation, the date and the kind of data.
+  Press **+** to open the full report, or a column heading to sort by organisation or date.
+- **See the stats.** The [stats page](https://ausbreachtracker.com/stats/) charts the reports by month, day of the
+  week, sector, kind of data and supplier, and shows how long breaches took to be made public.
 - **Check the source.** Each report links to between one and three public pages.
 - **Report a breach.** See [Reporting a breach](#reporting-a-breach).
 - **Find out what to do next.** The site links to
   [Protecting Your Personal Information](https://www.nsw.gov.au/departments-and-agencies/id-support-nsw/learn/news/your-personal-information-has-been-exposed-a-data-breach-now-what),
-  advice from ID Support NSW for people whose details were in a breach.
+  advice from ID Support NSW for people whose details were in a breach. The menu also links to the
+  [cyber.gov.au reporting page](https://www.cyber.gov.au/submit-a-report), under "What to do if you've been affected".
 
 ## How it works
 
@@ -86,6 +92,7 @@ websites. A link that is flagged, or that could not be checked, is left out.
 | **Exposed** | The kinds of data the source says were involved. |
 | **Through** | The outside supplier the breach came through, if there was one. |
 | **Sources** | Links to the public pages the report is based on. |
+| **Added** | When the report was added to the tracker. Shown on the main page only. |
 
 ## Where the reports come from
 
@@ -131,6 +138,7 @@ This tracker is currently run and maintained by a single volunteer, with AI over
 | `tools/tests/` | The tests. |
 | `config/` | The trusted source list and the settings. |
 | `.github/workflows/tracker.yml` | When the robot runs and how the site is published. |
+| `.github/workflows/report-form.yml` | Turns a report sent through either form into a pull request. |
 | `wrangler.jsonc` and `site/_headers` | Only used if the site is hosted on Cloudflare. |
 | `worker/` | The website report form, which runs on Cloudflare. See [docs/WEBSITE-FORM.md](docs/WEBSITE-FORM.md). |
 
@@ -141,6 +149,13 @@ The tools are plain Python, with nothing extra to install. To run the tests:
 ```bash
 cd tools
 python3 -m unittest discover -t . -s tests
+```
+
+The website form has its own tests, run with Node from the repository folder:
+
+```bash
+cd worker
+npm test
 ```
 
 ## Reporting a security problem
