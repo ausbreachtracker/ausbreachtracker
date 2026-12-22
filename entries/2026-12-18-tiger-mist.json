@@ -1,0 +1,20 @@
+{
+  "organisation": "Tiger Mist",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-18",
+  "occurred": "2026-12-13",
+  "occurred_is": "found",
+  "sources": [
+    "https://au.tigermist.com/pages/security"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers",
+    "home addresses",
+    "order history"
+  ],
+  "third_party": "Yotpo",
+  "summary": "Tiger Mist said Yotpo, which used to send its marketing messages, told it on 13 December that an unauthorised party downloaded data from one of Yotpo's systems. Names, emails, phone numbers, postal addresses and order details may be involved. Yotpo has not said passwords or card details were."
+}
