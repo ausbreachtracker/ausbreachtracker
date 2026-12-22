@@ -37,7 +37,7 @@ It covers breaches made public from the second half of 2026 onwards. For older b
 
 Every report links to a public page, such as the organisation's own notice or a news article, so you can check it
 yourself. The website is one list, built to be read on a phone. Each report also has its own page you can
-link to, and new reports can be followed through an RSS feed.
+link to, and new reports and updates can be followed through an RSS feed.
 
 The tracker is specifically about hacks and leaked data. An outage on its own is not listed.
 

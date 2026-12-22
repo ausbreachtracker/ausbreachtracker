@@ -212,6 +212,43 @@ class Feed(PagesFixture):
         self.assertIn('<p class="masthead__counts">55 reports.</p>', self.read("breaches", "index.html"))
 
 
+    def test_an_updated_report_is_in_the_feed_again_as_an_update(self):
+        self.add_two()
+        write_entry(self.root, "2026-12-01-older-org", good_entry(
+            organisation="Older Org", disclosed="2026-12-01", updated="2026-12-17",
+            sources=["https://www.abc.net.au/news/older/3"]))
+        self.build()
+        items = self.channel().findall("item")
+        # After the new reports of the same day, and the report keeps its own item.
+        self.assertEqual([item.find("title").text for item in items],
+                         ["Sample Widgets data breach", "Update: Older Org data breach",
+                          "Other Org data breach", "Older Org data breach"])
+        update, first = items[1], items[3]
+        link = f"{SITE}breaches/2026-12-01-older-org/"
+        self.assertEqual((update.find("link").text, first.find("link").text), (link, link))
+        self.assertEqual(first.find("guid").text, link)
+        self.assertEqual(update.find("guid").text, f"{link}#updated-2026-12-17")
+        self.assertEqual(update.find("guid").get("isPermaLink"), "false")
+        self.assertEqual(parsedate_to_datetime(update.find("pubDate").text).isoformat(),
+                         "2026-12-17T00:00:00+00:00")
+        note = "New information was added to this report on 17 Dec 2026."
+        self.assertIn(note, update.find("description").text)
+        self.assertNotIn(note, first.find("description").text)
+
+    def test_an_update_to_a_report_too_old_for_the_feed_still_gets_in(self):
+        for number in range(1, 56):
+            day = date(2026, 10, 1) + timedelta(days=number)
+            write_entry(self.root, f"{day.isoformat()}-org-{number}", good_entry(
+                organisation=f"Org {number}", disclosed=day.isoformat(),
+                updated="2026-12-18" if number == 1 else "",
+                sources=[f"https://www.abc.net.au/news/org-{number}"]))
+        self.build()
+        titles = [item.find("title").text for item in self.channel().findall("item")]
+        self.assertEqual(len(titles), pages.FEED_SIZE)
+        self.assertEqual(titles[0], "Update: Org 1 data breach")
+        self.assertNotIn("Org 1 data breach", titles)
+
+
 class Sitemap(PagesFixture):
     def test_sitemap_lists_verified_pages_and_the_robots_file_points_to_it(self):
         self.add_two()
