@@ -1,0 +1,14 @@
+{
+  "organisation": "Veritas Check",
+  "parent": "",
+  "sector": "other",
+  "disclosed": "2026-12-17",
+  "occurred": "2026-12-14",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.veritascheck.com.au/"
+  ],
+  "data_exposed": [],
+  "third_party": "",
+  "summary": "Veritas Check, which provides National Police Checks, said that on 14 December it identified a cyber security incident involving unauthorised access to customer data. It is still investigating what was accessed or may have been stolen, and expects its systems to be offline until 11 January 2027."
+}
