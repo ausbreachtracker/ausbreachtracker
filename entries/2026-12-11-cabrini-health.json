@@ -7,11 +7,12 @@
   "occurred_is": "",
   "sources": [
     "https://www.cabrini.com.au/cyber-incident-update-11-december/",
+    "https://www.cabrini.com.au/cyber-incident-update-17-december-2026/",
     "https://www.cyberdaily.au/security/14599-exclusive-cabrini-health-investigating-cyber-incident-following-2027-dataleaks-hack-claims"
   ],
   "data_exposed": [
     "other"
   ],
   "third_party": "",
-  "summary": "Cabrini Health said it found unauthorised access to a single staff account. Some information used in administering patient health information was involved, and core patient records were not accessed. Cabrini said its investigation was complete and it was contacting those affected."
+  "summary": "Cabrini Health said it found unauthorised access to a single staff account. Some information used in administering patient health information was involved, but core patient records were not. On 17 December it said data from the incident had been published online, and it is contacting those affected."
 }
