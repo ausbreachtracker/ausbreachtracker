@@ -2,6 +2,7 @@
 
 import json
 import re
+import subprocess
 import xml.etree.ElementTree as ET
 from datetime import date, datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
@@ -9,7 +10,7 @@ from email.utils import parsedate_to_datetime
 from tracker import pages
 
 from .helpers import GOOD_ID, good_entry, write_entry
-from .test_build import BuildFixture
+from .test_build import GIT_ENV, BuildFixture, commit_all
 
 SITE = "https://ausbreachtracker.com/"
 FEED_LINK = r'<link rel="alternate" type="application/rss\+xml" title="Breach Tracker" href="([^"]+)">'
@@ -210,6 +211,73 @@ class Feed(PagesFixture):
         self.assertEqual(items[0].find("title").text, "Org 55 data breach")
         self.assertEqual(items[-1].find("title").text, "Org 6 data breach")
         self.assertIn('<p class="masthead__counts">55 reports.</p>', self.read("breaches", "index.html"))
+
+
+    def test_an_updated_report_is_in_the_feed_again_as_an_update(self):
+        self.add_two()
+        write_entry(self.root, "2026-12-01-older-org", good_entry(
+            organisation="Older Org", disclosed="2026-12-01", updated="2026-12-17",
+            sources=["https://www.abc.net.au/news/older/3"]))
+        self.build()
+        items = self.channel().findall("item")
+        # After the new reports of the same day, and the report keeps its own item.
+        self.assertEqual([item.find("title").text for item in items],
+                         ["Sample Widgets data breach", "Update: Older Org data breach",
+                          "Other Org data breach", "Older Org data breach"])
+        update, first = items[1], items[3]
+        link = f"{SITE}breaches/2026-12-01-older-org/"
+        self.assertEqual((update.find("link").text, first.find("link").text), (link, link))
+        self.assertEqual(first.find("guid").text, link)
+        self.assertEqual(update.find("guid").text, f"{link}#updated-2026-12-17")
+        self.assertEqual(update.find("guid").get("isPermaLink"), "false")
+        self.assertEqual(parsedate_to_datetime(update.find("pubDate").text).isoformat(),
+                         "2026-12-17T00:00:00+00:00")
+        note = "New information was added to this report on 17 Dec 2026."
+        self.assertIn(note, update.find("description").text)
+        self.assertNotIn(note, first.find("description").text)
+
+    def test_an_update_to_a_report_too_old_for_the_feed_still_gets_in(self):
+        for number in range(1, 56):
+            day = date(2026, 10, 1) + timedelta(days=number)
+            write_entry(self.root, f"{day.isoformat()}-org-{number}", good_entry(
+                organisation=f"Org {number}", disclosed=day.isoformat(),
+                updated="2026-12-18" if number == 1 else "",
+                sources=[f"https://www.abc.net.au/news/org-{number}"]))
+        self.build()
+        titles = [item.find("title").text for item in self.channel().findall("item")]
+        self.assertEqual(len(titles), pages.FEED_SIZE)
+        self.assertEqual(titles[0], "Update: Org 1 data breach")
+        self.assertNotIn("Org 1 data breach", titles)
+
+
+    def test_an_older_breach_added_late_goes_in_by_the_time_it_was_published(self):
+        for number in range(1, 56):
+            day = date(2026, 10, 1) + timedelta(days=number)
+            write_entry(self.root, f"{day.isoformat()}-org-{number}", good_entry(
+                organisation=f"Org {number}", disclosed=day.isoformat(),
+                sources=[f"https://www.abc.net.au/news/org-{number}"]))
+        commit_all(self.root, "start", "2026-12-16T01:00:00+00:00", init=True)
+        # Written on a branch on the 16th, and merged on the 17th.
+        git = lambda *args, **env: subprocess.run(["git", *args], cwd=self.root, check=True,
+                                                  capture_output=True, env=dict(GIT_ENV, **env))
+        git("checkout", "-q", "-b", "news")
+        write_entry(self.root, "2026-06-05-late-org", good_entry(
+            organisation="Late Org", disclosed="2026-06-05",
+            sources=["https://www.abc.net.au/news/late/4"]))
+        commit_all(self.root, "late", "2026-12-16T02:00:00+00:00")
+        git("checkout", "-q", "main")
+        git("merge", "-q", "--no-ff", "-m", "merge", "news",
+            GIT_AUTHOR_DATE="2026-12-17T03:30:00+00:00", GIT_COMMITTER_DATE="2026-12-17T03:30:00+00:00")
+        self.build()
+        items = self.channel().findall("item")
+        self.assertEqual(len(items), pages.FEED_SIZE)
+        # First, dated when it was merged, and it says when it was disclosed.
+        self.assertEqual(items[0].find("title").text, "Late Org data breach")
+        self.assertEqual(parsedate_to_datetime(items[0].find("pubDate").text).isoformat(),
+                         "2026-12-17T03:30:00+00:00")
+        self.assertIn("Disclosed: 5 Jun 2026<br>", items[0].find("description").text)
+        # The ones that arrived together keep the order of the main page.
+        self.assertEqual(items[1].find("title").text, "Org 55 data breach")
 
 
 class Sitemap(PagesFixture):

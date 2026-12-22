@@ -105,7 +105,8 @@ Two things differ from the GitHub Pages copy:
 - Cloudflare sends the security rules in `site/_headers` with every file.
 - A report's "Added" time comes from the repository's history. If Cloudflare
   builds from a copy that holds only part of the history, the builder leaves
-  the "Added" line off every report, and the build log says so.
+  the "Added" line off every report, and the build log says so. The RSS feed
+  then goes by the date each breach was disclosed, not the time it was added.
 
 ## Turning an entry green
 
@@ -206,6 +207,7 @@ as a robot account, are treated as website reports.
 | --- | --- |
 | Remove an entry | Delete its file from the `entries` folder. |
 | Correct an entry | Edit its file in the `entries` folder. If the date or organisation changes, rename the file to match. |
+| Add new information to an entry | Edit its file in the `entries` folder, and add a line under `disclosed` with today's date, such as `"updated": "2026-12-22",`. The RSS feed then lists the report again as an update. If the line is already there, change its date. Leave the line alone when you only correct a mistake. |
 | Trust another news site | Add its website name on a new line in `config/trusted-sources.txt`. |
 | Stop trusting a site | Delete its line from `config/trusted-sources.txt`. |
 | Stop a spammer | Add their GitHub username on a new line in `config/blocked-users.txt`. Their submissions then always wait for you, and the robot does not even download them. |

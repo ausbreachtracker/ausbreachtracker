@@ -32,7 +32,8 @@ MAX_SUMMARY_LENGTH = 300
 MAX_URL_LENGTH = 300
 
 REQUIRED_FIELDS = ("organisation", "sector", "disclosed", "sources")
-OPTIONAL_FIELDS = ("parent", "occurred", "occurred_is", "data_exposed", "third_party", "summary")
+OPTIONAL_FIELDS = ("parent", "updated", "occurred", "occurred_is", "data_exposed", "third_party",
+                   "summary")
 ALL_FIELDS = REQUIRED_FIELDS + OPTIONAL_FIELDS
 
 _LETTERS = "A-Za-z0-9À-ÖØ-öø-ÿ"
@@ -343,6 +344,21 @@ def check_entry(entry: dict, entry_id: str, settings: dict,
             findings.append(fix("The disclosed date is in the future."))
         if written < EARLIEST_DISCLOSED:
             findings.append(fix("The disclosed date is too far in the past."))
+
+    updated = entry.get("updated")
+    if updated not in (None, ""):
+        updated_date = None
+        if isinstance(updated, str) and DATE_RE.match(updated):
+            try:
+                updated_date = date.fromisoformat(updated)
+            except ValueError:
+                updated_date = None
+        if updated_date is None:
+            findings.append(fix("The updated date must look like `2026-12-22`."))
+        elif updated_date > (now + timedelta(hours=14)).date():
+            findings.append(fix("The updated date is in the future."))
+        elif written is not None and updated_date < written:
+            findings.append(fix("The updated date is earlier than the disclosed date."))
 
     occurred = entry.get("occurred")
     if occurred not in (None, ""):
