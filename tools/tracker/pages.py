@@ -531,15 +531,13 @@ def supplier_page(records: list[dict], settings: dict, site_url: str, repo_url: 
     )
 
 
-def published(value: str) -> str:
-    """A disclosed or updated date, as a feed gives dates.
-
-    One without a time counts from the start of that day, in UTC.
-    """
+def feed_time(value: str) -> datetime:
+    """The moment a feed item counts from. A date without a time counts from
+    the start of that day, in UTC."""
     written, moment = validate.parse_disclosed(value)
     if moment is None:
         moment = datetime(written.year, written.month, written.day, tzinfo=timezone.utc)
-    return format_datetime(moment)
+    return moment
 
 
 def feed_text(record: dict, sectors: dict) -> str:
@@ -548,7 +546,9 @@ def feed_text(record: dict, sectors: dict) -> str:
     parts = [f"<p><strong>{word}.</strong> {note}</p>"]
     if record["summary"]:
         parts.append(f"<p>{esc(record['summary'])}</p>")
-    facts = [f"Sector: {esc(sector_label(record['sector'], sectors))}"]
+    written, _ = validate.parse_disclosed(record["disclosed"])
+    facts = [f"Disclosed: {day_text(written)}",
+             f"Sector: {esc(sector_label(record['sector'], sectors))}"]
     if record["parent"]:
         facts.append(f"Part of: {esc(record['parent'])}")
     if record["data_exposed"]:
@@ -565,18 +565,22 @@ def feed_text(record: dict, sectors: dict) -> str:
     return "".join(parts)
 
 
-def feed_items(records: list[dict]) -> list[tuple[dict, bool]]:
-    """The newest feed items, newest first, as (report, whether it is an update).
+def feed_items(records: list[dict]) -> list[tuple[datetime, dict, bool]]:
+    """The newest feed items, newest first, as (when, report, whether it is an
+    update).
 
-    Every report is an item on the day it was disclosed. A report with an
-    `updated` date is also a second item on that day, after the day's new
-    reports.
+    Every report is an item from the time it was published here, not the date
+    it was disclosed, so an older breach that is added late still gets in. The
+    disclosed date stands in when the time is not known. A report with an
+    `updated` date is also a second item on that day.
     """
-    items = [(record["disclosed"][:10], record, False) for record in records]
-    items += [(record["updated"], record, True) for record in records if record["updated"]]
-    # Reports come newest first already, and the sort keeps their order within a day.
+    items = [(feed_time(record["published"] or record["disclosed"]), record, False)
+             for record in records]
+    items += [(feed_time(record["updated"]), record, True)
+              for record in records if record["updated"]]
+    # Items with the same time stay in the order of the main page.
     items.sort(key=lambda item: item[0], reverse=True)
-    return [(record, is_update) for _, record, is_update in items[:FEED_SIZE]]
+    return items[:FEED_SIZE]
 
 
 def feed(records: list[dict], settings: dict, site_url: str, now: datetime) -> str:
@@ -592,17 +596,15 @@ def feed(records: list[dict], settings: dict, site_url: str, now: datetime) -> s
         "<language>en-AU</language>",
         f"<lastBuildDate>{format_datetime(now.astimezone(timezone.utc))}</lastBuildDate>",
     ]
-    for record, is_update in feed_items(records):
+    for when, record, is_update in feed_items(records):
         link = f"{site_url}breaches/{record['id']}/"
         title = f"{record['organisation']} data breach"
         guid = f'<guid isPermaLink="true">{esc(link)}</guid>'
-        when = published(record["disclosed"])
         text = feed_text(record, settings["sectors"])
         if is_update:
             # Feed readers tell items apart by guid, so each update needs its own.
             title = f"Update: {title}"
             guid = f'<guid isPermaLink="false">{esc(link)}#updated-{record["updated"]}</guid>'
-            when = published(record["updated"])
             day = day_text(date.fromisoformat(record["updated"]))
             text = f"<p>New information was added to this report on {day}.</p>{text}"
         lines += [
@@ -610,7 +612,7 @@ def feed(records: list[dict], settings: dict, site_url: str, now: datetime) -> s
             f"<title>{esc(title)}</title>",
             f"<link>{esc(link)}</link>",
             guid,
-            f"<pubDate>{when}</pubDate>",
+            f"<pubDate>{format_datetime(when)}</pubDate>",
             f"<category>{esc(sector_label(record['sector'], settings['sectors']))}</category>",
             f"<description>{esc(text)}</description>",
             "</item>",

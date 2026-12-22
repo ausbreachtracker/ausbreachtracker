@@ -2,6 +2,7 @@
 
 import json
 import re
+import subprocess
 import xml.etree.ElementTree as ET
 from datetime import date, datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
@@ -9,7 +10,7 @@ from email.utils import parsedate_to_datetime
 from tracker import pages
 
 from .helpers import GOOD_ID, good_entry, write_entry
-from .test_build import BuildFixture
+from .test_build import GIT_ENV, BuildFixture, commit_all
 
 SITE = "https://ausbreachtracker.com/"
 FEED_LINK = r'<link rel="alternate" type="application/rss\+xml" title="Breach Tracker" href="([^"]+)">'
@@ -247,6 +248,36 @@ class Feed(PagesFixture):
         self.assertEqual(len(titles), pages.FEED_SIZE)
         self.assertEqual(titles[0], "Update: Org 1 data breach")
         self.assertNotIn("Org 1 data breach", titles)
+
+
+    def test_an_older_breach_added_late_goes_in_by_the_time_it_was_published(self):
+        for number in range(1, 56):
+            day = date(2026, 10, 1) + timedelta(days=number)
+            write_entry(self.root, f"{day.isoformat()}-org-{number}", good_entry(
+                organisation=f"Org {number}", disclosed=day.isoformat(),
+                sources=[f"https://www.abc.net.au/news/org-{number}"]))
+        commit_all(self.root, "start", "2026-12-16T01:00:00+00:00", init=True)
+        # Written on a branch on the 16th, and merged on the 17th.
+        git = lambda *args, **env: subprocess.run(["git", *args], cwd=self.root, check=True,
+                                                  capture_output=True, env=dict(GIT_ENV, **env))
+        git("checkout", "-q", "-b", "news")
+        write_entry(self.root, "2026-06-05-late-org", good_entry(
+            organisation="Late Org", disclosed="2026-06-05",
+            sources=["https://www.abc.net.au/news/late/4"]))
+        commit_all(self.root, "late", "2026-12-16T02:00:00+00:00")
+        git("checkout", "-q", "main")
+        git("merge", "-q", "--no-ff", "-m", "merge", "news",
+            GIT_AUTHOR_DATE="2026-12-17T03:30:00+00:00", GIT_COMMITTER_DATE="2026-12-17T03:30:00+00:00")
+        self.build()
+        items = self.channel().findall("item")
+        self.assertEqual(len(items), pages.FEED_SIZE)
+        # First, dated when it was merged, and it says when it was disclosed.
+        self.assertEqual(items[0].find("title").text, "Late Org data breach")
+        self.assertEqual(parsedate_to_datetime(items[0].find("pubDate").text).isoformat(),
+                         "2026-12-17T03:30:00+00:00")
+        self.assertIn("Disclosed: 5 Jun 2026<br>", items[0].find("description").text)
+        # The ones that arrived together keep the order of the main page.
+        self.assertEqual(items[1].find("title").text, "Org 55 data breach")
 
 
 class Sitemap(PagesFixture):

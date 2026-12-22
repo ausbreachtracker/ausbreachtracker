@@ -105,7 +105,8 @@ Two things differ from the GitHub Pages copy:
 - Cloudflare sends the security rules in `site/_headers` with every file.
 - A report's "Added" time comes from the repository's history. If Cloudflare
   builds from a copy that holds only part of the history, the builder leaves
-  the "Added" line off every report, and the build log says so.
+  the "Added" line off every report, and the build log says so. The RSS feed
+  then goes by the date each breach was disclosed, not the time it was added.
 
 ## Turning an entry green
 

@@ -44,8 +44,12 @@ def history_is_partial(root: Path) -> bool:
             and result.stdout.decode("utf-8", errors="replace").strip() == "true")
 
 
-def added_times(root: Path) -> dict[str, str]:
+def added_times(root: Path, published: bool = False) -> dict[str, str]:
     """When each entry file first arrived in the repository, from git history.
+
+    With `published`, the time it reached the main branch instead. That is
+    later for an entry that waited in a pull request before it was merged,
+    and an entry whose file was renamed counts from the renaming.
 
     Gives no times at all when the history is partial. A missing time leaves
     the "Added" line off a report. A wrong one would mislead.
@@ -54,7 +58,8 @@ def added_times(root: Path) -> dict[str, str]:
         return {}
     try:
         result = subprocess.run(
-            ["git", "log", "--diff-filter=A", "--name-only", "--format=%x00%cI", "--", "entries/"],
+            ["git", "log", *(["--first-parent", "-m", "--no-renames"] if published else []),
+             "--diff-filter=A", "--name-only", "--format=%x00%cI", "--", "entries/"],
             capture_output=True, cwd=root, timeout=120,
         )
     except (OSError, subprocess.TimeoutExpired):
@@ -131,6 +136,7 @@ def build_records(root: Path, settings: dict, now: datetime,
     entries, problems = validate.load_entries(root, settings, now)
     verified = set(validate.load_verified(root))
     added = added_times(root)
+    published = added_times(root, published=True)
     notices, notice_problems = validate.load_notices(root, set(entries))
     records = []
     withheld: dict[str, dict] = {}
@@ -171,6 +177,7 @@ def build_records(root: Path, settings: dict, now: datetime,
             "notice": notices.get(entry_id, "") if is_verified else "",
             "status": "verified" if is_verified else "unverified",
             "added": added.get(entry_id, ""),
+            "published": published.get(entry_id, ""),
         }
         records.append(record)
     records.sort(key=sort_key, reverse=True)
