@@ -10,6 +10,7 @@
     "https://www.theguardian.com/australia-news/2026/dec/23/several-government-bodies-shut-down-online-services-over-christmas-break-amid-australias-cyber-attack-crisis"
   ],
   "data_exposed": [
+    "names",
     "email addresses",
     "phone numbers",
     "home addresses",
@@ -19,5 +20,5 @@
     "other"
   ],
   "third_party": "",
-  "summary": "Petbarn told customers someone accessed one of its customer databases on 18 December. The data may include contact and order details, dates of birth, gender, IP addresses and incomplete card or PayPal details. Petbarn said full card numbers were not stored there. It is still investigating."
+  "summary": "Petbarn told customers someone accessed one of its customer databases on 18 and 19 December. The data may include names, contact and order details, dates of birth, gender, IP addresses and partial card or PayPal details. It said full card numbers and PayPal passwords were not stored there."
 }
