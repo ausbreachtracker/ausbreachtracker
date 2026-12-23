@@ -1,0 +1,20 @@
+{
+  "organisation": "Queensland Health",
+  "parent": "",
+  "sector": "health",
+  "disclosed": "2026-12-23",
+  "occurred": "2026-12-21",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.cdsb.qld.gov.au/news/cyber-response",
+    "https://7news.com.au/news/cyber-attack/queensland-health-reveals-three-more-cyberattacks-amid-fears-for-sensitive-patient-data-c-23336891"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers",
+    "other"
+  ],
+  "third_party": "Learning On-Line and IAG",
+  "summary": "Two outside providers to Queensland Health were breached. Learning On-Line, reported 21 December, exposed names, payroll numbers and work emails of 29,267 staff. IAG, found 12 December, exposed work contact details of fewer than 20 staff. Learning On-Line holds no patient records."
+}
