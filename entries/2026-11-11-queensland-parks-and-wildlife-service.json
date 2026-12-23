@@ -1,0 +1,22 @@
+{
+  "organisation": "Queensland Parks and Wildlife Service",
+  "parent": "",
+  "sector": "government",
+  "disclosed": "2026-11-11",
+  "occurred": "2026-10-28",
+  "occurred_is": "",
+  "sources": [
+    "https://parks.qld.gov.au/contactus/important-security-update",
+    "https://www.detsi.qld.gov.au/our-department/news-media/mediareleases/booking-site-data-breach",
+    "https://www.abc.net.au/news/2026-11-12/queensland-parks-booking-system-hacked/107376788"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers",
+    "home addresses",
+    "other"
+  ],
+  "third_party": "Bookeasy",
+  "summary": "Queensland Parks and Wildlife Service said someone accessed the platform of Bookeasy, its booking provider, between 28 October and 1 November. Names, phone numbers, email addresses, booking details and possibly home addresses may be involved. It said identity documents were not."
+}
