@@ -1,0 +1,19 @@
+{
+  "organisation": "Maggie Beer Holdings",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-22",
+  "occurred": "2026-12-13",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.maggiebeer.com.au/pages/notice"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers",
+    "order history"
+  ],
+  "third_party": "Yotpo",
+  "summary": "Maggie Beer Holdings said its reviews provider Yotpo told it on 13 December that someone downloaded data on customers of Maggie Beer, The Hamper Emporium and Gifts Australia. Names, emails, some phone numbers and some order details were involved. Postal addresses were not."
+}
