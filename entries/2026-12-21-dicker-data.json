@@ -3,14 +3,16 @@
   "parent": "",
   "sector": "technology",
   "disclosed": "2026-12-21",
-  "occurred": "",
+  "updated": "2026-12-23",
+  "occurred": "2026-12-19",
   "occurred_is": "",
   "sources": [
-    "https://www.dickerdata.com.au/blog/cyber-security-incident-update"
+    "https://www.dickerdata.com.au/blog/cyber-security-incident-update",
+    "https://www.arnnet.com.au/article/4263580/dicker-datas-microsoft-csp-management-environments-breached.html"
   ],
   "data_exposed": [
     "other"
   ],
   "third_party": "",
-  "summary": "Full account access possibly granted via delegated admin access to client's microsoft tenancies."
+  "summary": "Dicker Data said someone used stolen credentials to get into systems it uses to manage partners' Microsoft services. 62 tenancies run by 53 partners were targeted, up from 57 and 48, and several were accessed. It has found no evidence that data was stolen or lost."
 }
