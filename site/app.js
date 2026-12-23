@@ -626,11 +626,13 @@
 
     var repo = safeLink(site.repo_url);
     var branch = typeof site.branch === "string" && BRANCH.test(site.branch) ? site.branch : "";
-    // The same links go at the top, the bottom and in the side menu.
+    // The same links go at the top, the bottom and in the side menu. The side
+    // menu also has one for mistakes and updates, straight after the first.
     var links = [];
+    var report = ["Report a Breach", REPORT_FORM];
     var guide = null;
     if (repo && branch) {
-      links.push(["Report a Breach", REPORT_FORM]);
+      links.push(report);
       links.push(["Readme", repo + "/blob/" + branch + "/README.md"]);
       guide = ["Breach Submission Guide", repo + "/blob/" + branch + "/CONTRIBUTING.md"];
       links.push(guide);
@@ -654,6 +656,11 @@
       }
       return link;
     }
+    function addToMenu(pair) {
+      var item = el("li");
+      item.appendChild(pageLink(pair));
+      side.appendChild(item);
+    }
     // The switch between the full list and the compact table. It goes at the
     // top only, straight after the Breach Submission Guide.
     var viewLink = el("a", "", compact.on ? "Full View" : "Compact View");
@@ -666,9 +673,8 @@
       top.appendChild(pageLink(pair));
       if (pair === guide) { top.appendChild(viewLink); }
       bottom.appendChild(pageLink(pair));
-      var item = el("li");
-      item.appendChild(pageLink(pair));
-      side.appendChild(item);
+      addToMenu(pair);
+      if (pair === report) { addToMenu(["Report a mistake or update", REPORT_FORM + "update"]); }
     });
     var updated = stampLabel(state.data.generated);
     document.getElementById("updated").textContent = updated ? "List updated " + updated + "." : "";
