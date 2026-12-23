@@ -108,7 +108,9 @@ jobs:
 
   lock:
     name: Close editing when a person changes the pull request
-    if: github.event_name == 'pull_request' && github.event.action == 'synchronize'
+    if: >-
+      github.event_name == 'pull_request' && github.event.action == 'synchronize' &&
+      startsWith(github.event.pull_request.head.ref, 'form/issue-')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
