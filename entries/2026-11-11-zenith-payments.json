@@ -1,0 +1,14 @@
+{
+  "organisation": "Zenith Payments",
+  "parent": "",
+  "sector": "finance",
+  "disclosed": "2026-11-11",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.zenithpayments.com.au/notice/"
+  ],
+  "data_exposed": [],
+  "third_party": "",
+  "summary": "Zenith Payments found unauthorised activity in parts of its systems. On 1 December it said a small number of people linked to two of its payment products had personal information involved, and that it had contacted them. It didn't say what kinds of data, or name the products."
+}
