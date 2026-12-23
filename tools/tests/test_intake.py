@@ -3,7 +3,7 @@ import shutil
 import unittest
 
 from tracker import intake, sweep, validate
-from tracker.github import GitHubError
+from tracker.github import BOT_EMAIL, BOT_NAME, GitHubError
 
 from .helpers import GOOD_ID, NOW, REPO_ROOT, good_entry, make_root, write_entry
 
@@ -211,9 +211,15 @@ class FakeGitHub:
         self.entries = {}      # pull request number -> the entry it adds
         self.issue_states = {} # number -> "open" or "closed"
         self.next_pull = 40
+        self.issue_text = None      # (author, author type, text) of the issue now
+        self.authors = [BOT_EMAIL]  # who made each commit of the pull request
+        self.pull_comments = []
+        self.push_refused = False
 
     def issue(self, number):
-        return {"number": number, "state": self.issue_states.get(number, "open")}
+        login, kind, body = self.issue_text or ("", "", "")
+        return {"number": number, "state": self.issue_states.get(number, "open"),
+                "user": {"login": login, "type": kind}, "body": body}
 
     def close_issue(self, number):
         self.actions.append(("close_issue", number))
@@ -265,8 +271,19 @@ class FakeGitHub:
     def pulls_for_branch(self, branch):
         return list(self.pulls.get(branch, []))
 
-    def commit_and_push(self, branch, path, message):
-        self.actions.append(("commit_and_push", branch, path, message))
+    def pull_commits(self, number):
+        return [{"commit": {"author": {"email": email}}} for email in self.authors]
+
+    def comments(self, number):
+        return self.pull_comments
+
+    def rename_pull(self, number, title):
+        self.actions.append(("rename_pull", number, title))
+
+    def commit_and_push(self, branch, path, message, replacing=""):
+        if replacing and self.push_refused:
+            raise GitHubError("git push: stale info")
+        self.actions.append(("commit_and_push", branch, path, message, *([replacing] if replacing else [])))
 
     def create_pull(self, title, head, base, body):
         self.actions.append(("create_pull", title, head, base, body))
@@ -490,6 +507,107 @@ class ActingOnAReport(unittest.TestCase):
                          intake.Report(3, "bob", "", ""))
 
 
+class EditingAReport(unittest.TestCase):
+    """The website form changed the issue's text, for someone with an edit code."""
+
+    HEAD = f"{40:040x}"
+
+    def setUp(self):
+        self.root = make_root()
+        self.addCleanup(shutil.rmtree, self.root, True)
+        self.gh = FakeGitHub()
+        self.gh.pulls["form/issue-12"] = [{"number": 40, "state": "open", "head": {"sha": self.HEAD}}]
+        self.gh.entries[40] = good_entry()
+
+    def edit(self, editor=APP, author=APP, author_type="Bot", **changes):
+        self.gh.issue_text = (author, author_type, form_body(**changes))
+        return intake.process_edit(12, editor, self.gh, self.root, NOW)
+
+    def did(self, name):
+        return [action for action in self.gh.actions if action[0] == name]
+
+    def assert_not_added(self, outcome, words):
+        self.assertIn("not added", outcome)
+        self.assertEqual(self.did("commit_and_push"), [])
+        (_, number, text), = self.did("comment")
+        self.assertEqual(number, 12)
+        self.assertIn(words, text)
+        self.assertIn("#40", text)
+
+    def test_an_edit_replaces_the_entry_in_the_pull_request(self):
+        self.assertEqual(self.edit(parent="Sample Holdings"), "updated pull request #40")
+        self.assertEqual(self.did("commit_and_push"),
+                         [("commit_and_push", "form/issue-12", f"entries/{GOOD_ID}.json",
+                           f"Report form: {GOOD_ID} (issue #12, edited)", self.HEAD)])
+        written = json.loads((self.root / "entries" / f"{GOOD_ID}.json").read_text(encoding="utf-8"))
+        self.assertEqual(written, good_entry(parent="Sample Holdings"))
+        self.assertEqual(self.did("comment"), [("comment", 40, intake.EDITED_NOTE)])
+        self.assertEqual(self.did("add_label"), [])
+
+    def test_a_new_date_or_name_moves_the_file_and_renames_the_pull_request(self):
+        self.edit(disclosed="2026-12-16")
+        self.assertEqual(self.did("commit_and_push")[0][2], "entries/2026-12-16-sample-widgets.json")
+        self.assertEqual(self.did("rename_pull"),
+                         [("rename_pull", 40, "Add 2026-12-16-sample-widgets (report form)")])
+
+    def test_an_edit_that_changes_nothing_does_nothing(self):
+        self.assertIn("nothing in the entry changed", self.edit())
+        self.assertEqual(self.did("commit_and_push") + self.did("comment"), [])
+
+    def test_wording_someone_else_changed_is_never_overwritten(self):
+        self.gh.authors = [BOT_EMAIL, "person@example.com"]
+        self.assert_not_added(self.edit(parent="Sample Holdings"), "already changed the wording")
+        self.assertEqual(self.did("add_label"), [("add_label", 12, "editing-closed")])
+
+    def test_a_change_made_at_the_same_moment_is_not_overwritten(self):
+        self.gh.push_refused = True
+        self.assert_not_added(self.edit(parent="Sample Holdings"), "could not be updated")
+
+    def test_only_the_website_form_can_edit_and_only_its_own_reports(self):
+        for changes in ({"editor": "mallory"}, {"editor": ""}, {"editor": "other-app[bot]"},
+                        {"author": "alice", "author_type": "User", "editor": "alice"},
+                        {"author": APP, "author_type": "User"}):
+            self.assertIn("left alone", self.edit(parent="Sample Holdings", **changes), changes)
+        self.assertEqual(self.gh.actions, [])
+
+    def test_nothing_happens_once_the_report_is_dealt_with(self):
+        self.gh.issue_states[12] = "closed"
+        self.assertIn("already closed", self.edit(parent="Sample Holdings"))
+        self.gh.issue_states[12] = "open"
+        self.gh.pulls["form/issue-12"][0]["state"] = "closed"
+        self.assertIn("no open pull request", self.edit(parent="Sample Holdings"))
+        self.assertEqual(self.gh.actions, [])
+
+    def test_an_edit_into_an_entry_already_listed_is_not_added(self):
+        write_entry(self.root, "2026-12-16-sample-widgets", good_entry(disclosed="2026-12-16"))
+        self.assert_not_added(self.edit(disclosed="2026-12-16"), "already has an entry")
+
+    def test_unreadable_answers_are_not_added(self):
+        self.assert_not_added(self.edit(disclosed="17/12/2026"), "could not be turned into an entry")
+
+    def test_the_number_of_edits_is_limited(self):
+        note = {"user": {"login": BOT_NAME}, "body": intake.EDITED_NOTE}
+        copied = {"user": {"login": "mallory"}, "body": intake.EDITED_NOTE}
+        self.gh.pull_comments = [note] * (intake.MAX_EDITS - 1) + [copied] * 5
+        self.assertEqual(self.edit(parent="Sample Holdings"), "updated pull request #40")
+        self.assertEqual(self.did("add_label"), [("add_label", 12, "editing-closed")])
+        self.gh.actions.clear()
+        self.gh.pull_comments.append(note)
+        self.assert_not_added(self.edit(parent="Other Holdings"), "too many times")
+
+    def test_a_persons_push_closes_editing_on_a_website_report_only(self):
+        def pushed(body):
+            pull, _ = intake.closed_pull_from_environment({
+                "PR_NUMBER": "40", "PR_AUTHOR": BOT_NAME, "PR_AUTHOR_TYPE": "Bot",
+                "PR_HEAD_REF": "form/issue-12", "PR_HEAD_REPO": "owner/tracker", "PR_BODY": body})
+            return intake.close_editing(pull, self.gh)
+        self.assertIn("left alone", pushed("no marker"))
+        self.assertIn("left alone", pushed(sweep.INTAKE_MARKER.format(submitter="alice", issue=12)))
+        self.assertEqual(self.gh.actions, [])
+        self.assertEqual(pushed(sweep.WEBSITE_MARKER.format(issue=12)), "closed editing on issue #12")
+        self.assertEqual(self.did("add_label"), [("add_label", 12, "editing-closed")])
+
+
 class ClosingAReport(unittest.TestCase):
     """A form-made pull request closed without merging closes its issue."""
 
@@ -564,3 +682,12 @@ class WebsiteFormIssueText(unittest.TestCase):
         ))
         entry_id = validate.expected_id(entry)
         self.assertEqual(intake.problems_with(entry, entry_id, SETTINGS, NOW), [])
+        # The form keeps a hidden line at the end, to check an edit code with.
+        hidden = f"\n<!-- edit-code-check: {'0' * 64} -->\n"
+        self.assertEqual(intake.build_entry(intake.parse_form(text + hidden), SETTINGS), (entry, []))
+
+    def test_the_form_looks_for_the_label_that_closes_editing(self):
+        source = (REPO_ROOT / "worker" / "src" / "edit.js").read_text(encoding="utf-8")
+        self.assertIn(f'CLOSED_LABEL = "{intake.LABEL_EDITING_CLOSED}"', source)
+        self.assertIn(f"after {intake.MAX_EDITS} edits",
+                      (REPO_ROOT / "worker" / "src" / "index.js").read_text(encoding="utf-8"))

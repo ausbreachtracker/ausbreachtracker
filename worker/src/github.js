@@ -7,12 +7,18 @@
 //      token for an installation token that lasts up to an hour,
 //   3. counts the App's issues in the last day, reads the open ones to look for
 //      the same breach, and opens the new issue.
+// Changing a report with an edit code reads that one issue and rewrites its text.
 // Nothing about the person sending the report is passed to GitHub.
 
 const API = "https://api.github.com";
 const USER_AGENT = "ausbreachtracker-form";
 
-export class GitHubError extends Error {}
+export class GitHubError extends Error {
+  constructor(message, status = 0) {
+    super(message);
+    this.status = status;
+  }
+}
 
 const encoder = new TextEncoder();
 
@@ -74,7 +80,7 @@ async function call(fetcher, path, token, method = "GET", body = undefined) {
     },
     body: body ? JSON.stringify(body) : undefined,
   });
-  if (!response.ok) throw new GitHubError(`${method} ${path}: ${response.status}`);
+  if (!response.ok) throw new GitHubError(`${method} ${path}: ${response.status}`, response.status);
   return response.json();
 }
 
@@ -119,6 +125,17 @@ export class GitHub {
       await this.installationToken(),
     );
     return items.filter((item) => !item.pull_request);
+  }
+
+  /** One issue. */
+  async issue(number) {
+    return call(this.fetcher, `/repos/${this.env.GITHUB_REPO}/issues/${number}`, await this.installationToken());
+  }
+
+  /** Replace an issue's title and text. */
+  async updateIssue(number, title, body) {
+    await call(this.fetcher, `/repos/${this.env.GITHUB_REPO}/issues/${number}`,
+      await this.installationToken(), "PATCH", { title, body });
   }
 
   /** Open the issue. Returns { number, url }. */

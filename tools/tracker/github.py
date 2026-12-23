@@ -107,6 +107,13 @@ class GitHub:
     def pull(self, number: int) -> dict:
         return self.api(f"repos/{self.repo}/pulls/{int(number)}")
 
+    def pull_commits(self, number: int) -> list[dict]:
+        """The commits of a pull request (one page of 100)."""
+        return self.api(f"repos/{self.repo}/pulls/{int(number)}/commits?per_page=100") or []
+
+    def rename_pull(self, number: int, title: str) -> None:
+        self.api(f"repos/{self.repo}/pulls/{int(number)}", "PATCH", {"title": title})
+
     def pull_files(self, number: int) -> list[dict]:
         """Every file a pull request changes, read page by page up to FILE_PAGES."""
         files: list[dict] = []
@@ -365,8 +372,15 @@ class GitHub:
                 subjects.append(subject)
         return subjects
 
-    def commit_and_push(self, base: str, path: str, message: str) -> None:
+    def commit_and_push(self, base: str, path: str, message: str, replacing: str = "") -> None:
+        """Commit one file and push it to a branch. With `replacing`, the new
+        commit takes the place of everything on that branch, but only while the
+        branch is still at the commit named. If anyone has pushed to it since,
+        git refuses."""
+        if replacing and not SHA_RE.match(replacing):
+            raise GitHubError("unexpected commit id")
+        lease = [f"--force-with-lease=refs/heads/{base}:{replacing}"] if replacing else []
         self.git("add", "--", path)
         self.git("-c", f"user.name={BOT_NAME}", "-c", f"user.email={BOT_EMAIL}",
                  "commit", "--quiet", "-m", message)
-        self.git("push", "--quiet", "origin", f"HEAD:refs/heads/{base}")
+        self.git("push", "--quiet", *lease, "origin", f"HEAD:refs/heads/{base}")

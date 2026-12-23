@@ -7,7 +7,7 @@
 // tools/tracker/validate.py.
 
 import { QUESTIONS } from "./questions.js";
-import { comparable, linkProblem } from "./check.js";
+import { comparable, linkProblem, readIssue } from "./check.js";
 import { TRACKER_URL } from "./page.js";
 
 // "duplicate_window_days" in config/settings.json. A test checks it matches.
@@ -37,9 +37,7 @@ export function sameReport(one, other) {
 
 /** The answers in the text of a form report, or null if it is not one. */
 export function readReport(body) {
-  const answers = {};
-  const parts = String(body ?? "").replace(/\r\n?/g, "\n").split(/^### (\S.*?)[ \t]*$/m);
-  for (let i = 1; i < parts.length; i += 2) answers[parts[i]] ??= parts[i + 1].trim();
+  const answers = readIssue(body);
   const organisation = answers[QUESTIONS.organisation];
   const disclosed = answers[QUESTIONS.disclosed];
   const sources = answers[QUESTIONS.sources];

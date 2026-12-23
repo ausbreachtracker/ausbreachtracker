@@ -42,7 +42,7 @@ export function env(overrides = {}) {
 }
 
 /** A stand-in for GitHub's API, and for the tracker's own data, that records each call. */
-export function fakeGitHub({ recent = [], open = [], entries = [], fail = false } = {}) {
+export function fakeGitHub({ recent = [], open = [], entries = [], issues = {}, fail = false } = {}) {
   const calls = [];
   const fetcher = async (url, init = {}) => {
     calls.push({ url, method: init.method || "GET", headers: init.headers, body: init.body });
@@ -54,6 +54,11 @@ export function fakeGitHub({ recent = [], open = [], entries = [], fail = false 
     if (url.endsWith("/access_tokens")) return Response.json({ token: "installation-token" });
     if (url.includes("/issues?state=open")) return Response.json(open);
     if (url.includes("/issues?")) return Response.json(recent);
+    const one = /\/issues\/(\d+)$/.exec(url);
+    if (one && issues[one[1]]) {
+      if (init.method === "PATCH") Object.assign(issues[one[1]], JSON.parse(init.body));
+      return Response.json(issues[one[1]]);
+    }
     if (url.endsWith("/issues")) {
       return Response.json({ number: 123, html_url: "https://github.com/owner/tracker/issues/123" });
     }

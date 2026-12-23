@@ -77,6 +77,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .banner p { margin: 0 0 0.875rem; font-weight: 400; }
 
 .report { display: grid; gap: 1.25rem; padding: 0.5rem var(--gutter) 1.5rem; border-top: 2px solid var(--ink); }
+.report--first { border-top: 0; padding-top: 1.25rem; }
 
 .q { display: grid; gap: 0.3rem; min-width: 0; margin: 0; padding: 0; border: 0; }
 .q legend, .q__label { padding: 0; margin: 0; font-weight: 800; font-size: 1.0625rem; }
@@ -133,6 +134,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .done h2 { margin: 0 0 0.75rem; font-size: 1.75rem; font-weight: 900; line-height: 1.1; }
 .done p { margin: 0 0 0.875rem; }
 .issue { display: block; margin: 0 0 1rem; padding: 0.875rem 1rem; border: 2px solid var(--ink); background: var(--field); font-weight: 800; overflow-wrap: anywhere; }
+.code { font-size: 1.25rem; font-weight: 800; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+.done .note { margin-left: 0; margin-right: 0; }
+.done .note p { margin: 0 0 0.5rem; }
 .steps { margin: 0 0 1rem; padding-left: 1.25rem; }
 .steps li { margin: 0.25rem 0; }
 

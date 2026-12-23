@@ -23,6 +23,12 @@ so the blocked list and the per-account limit do not apply. A daily limit on
 all website reports together applies instead, and the robot always holds the
 pull request for a person.
 
+Someone who kept their edit code can change a website report while it waits.
+The form then rewrites the issue's text, and this script, run again, puts the
+new answers in the pull request. It stops doing that once anyone else has
+changed the pull request, so nobody's wording is ever overwritten. With
+--changed-pull, it marks the report's issue so the form turns edits away too.
+
 With --closed-pull it does the opposite job: when a pull request made from a
 form report is closed without being merged, the report's issue is closed too,
 with a note pointing at the pull request. (A merged one closes its issue by
@@ -41,17 +47,23 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from . import validate
-from .github import LOGIN_RE, GitHub, GitHubError
+from .github import BOT_EMAIL, BOT_NAME, LOGIN_RE, GitHub, GitHubError
 from .sweep import (INTAKE_MARKER, LABEL_REVIEW, LABELS, MAX_OPEN_LISTED, WEBSITE_MARKER,
                     OpenReports, intake_of, parse_time, tidy)
 from .validate import FIX, Finding, fix
 
 LABEL_FIX = "needs-fix"
+# On a website report's issue: the form no longer accepts edits to it. The same
+# name is in worker/src/edit.js.
+LABEL_EDITING_CLOSED = "editing-closed"
 INTAKE_LABELS = {
     LABEL_REVIEW: LABELS[LABEL_REVIEW],
     LABEL_FIX: ("e99695", "A form report that could not be turned into an entry. Waiting for a person."),
+    LABEL_EDITING_CLOSED: ("c5def5", "The person who sent this can no longer edit it with their code."),
 }
+MAX_EDITS = 10      # times the sender can change one report
 BRANCH = "form/issue-{issue}"
+PULL_TITLE = "Add {entry_id} (report form)"
 
 # The question on the form for each entry field. These must match the labels
 # in .github/ISSUE_TEMPLATE/report-a-breach.yml; a test checks that they do.
@@ -130,6 +142,15 @@ HELD_EXISTS = (
     "Thanks for the report. The tracker already has an entry for this organisation on "
     "this date. A person will check whether this report adds anything."
 )
+EDITED_MARKER = "<!-- breach-tracker-intake edited -->"
+EDITED_NOTE = (
+    "The person who sent this report has edited it with their edit code, so this pull "
+    "request has changed. Please check it again before merging.\n\n" + EDITED_MARKER
+)
+EDIT_NOT_ADDED = (
+    "Thanks for the update. Your changes are saved here, but they were not added to pull "
+    "request #{number}, because {why}. A person will look at them."
+)
 CLOSED_NOTE = (
     "The pull request made from this report (#{number}) was closed without being merged, "
     "so this report is closed too. Any reason given is on the pull request."
@@ -146,7 +167,7 @@ class Report:
 
 
 def closed_pull_from_environment(env) -> tuple[dict, bool]:
-    """The closed pull request as the workflow hands it over: (details, was it merged)."""
+    """The closed or changed pull request as the workflow hands it over: (details, was it merged)."""
     number = str(env.get("PR_NUMBER") or "")
     if not number.isdigit() or not 0 < int(number) < 10**9:
         raise ValueError("PR_NUMBER is missing or is not a number")
@@ -279,6 +300,11 @@ def build_entry(answers: dict[str, str], settings: dict) -> tuple[dict, list[Fin
     return entry, problems
 
 
+def entry_text(entry: dict) -> bytes:
+    """An entry as it is written to its file."""
+    return json.dumps(entry, indent=2, ensure_ascii=False).encode("utf-8") + b"\n"
+
+
 def problems_with(entry: dict, entry_id: str, settings: dict, now: datetime) -> list[Finding]:
     """The form checks, worded for someone who never saw the file."""
     findings = [finding for finding in validate.check_entry(entry, entry_id, settings, now)
@@ -377,7 +403,7 @@ def process(report: Report, gh: GitHub, root: Path, now: datetime | None = None)
     if pushed_earlier and gh.pulls_for_branch(branch):
         return "already turned into a pull request earlier"
     if not pushed_earlier:
-        (root / path).write_bytes(json.dumps(entry, indent=2, ensure_ascii=False).encode("utf-8") + b"\n")
+        (root / path).write_bytes(entry_text(entry))
         gh.commit_and_push(branch, str(path), f"Report form: {entry_id} (issue #{report.issue})")
     # Otherwise an earlier run pushed the file but could not open the pull
     # request. The branch holds the same answers, so only that step is left.
@@ -397,10 +423,91 @@ def process(report: Report, gh: GitHub, root: Path, now: datetime | None = None)
             "The robot checks it like any other submission.\n\n"
             f"{repeat}Closes #{report.issue}"
         )
-    pull = gh.create_pull(f"Add {entry_id} (report form)", branch, base, body)
+    pull = gh.create_pull(PULL_TITLE.format(entry_id=entry_id), branch, base, body)
     number = int(pull["number"])
     gh.comment(report.issue, THANKS.format(number=number))
     return f"opened pull request #{number}"
+
+
+def process_edit(number: int, editor: str, gh: GitHub, root: Path,
+                 now: datetime | None = None) -> str:
+    """The text of an issue was changed. If the website form did it, for someone
+    with an edit code, put the new answers in the report's pull request."""
+    now = now or datetime.now(timezone.utc)
+    settings = validate.load_settings(root)
+    # Read afresh: two quick edits could otherwise be handled out of order.
+    issue = gh.issue(number)
+    user = issue.get("user") or {}
+    report = Report(number, str(user.get("login") or ""), str(user.get("type") or ""),
+                    str(issue.get("body") or ""))
+    if not from_website(report, settings) or editor.lower() != report.author.lower():
+        return "not an edit from the website form, left alone"
+    if issue.get("state") != "open":
+        return "the report is already closed, left alone"
+    answers = parse_form(report.body)
+    if not is_form_report(answers):
+        return "not a form report, left alone"
+    branch = BRANCH.format(issue=number)
+    pull = next((item for item in gh.pulls_for_branch(branch) if item.get("state") == "open"), None)
+    if pull is None:
+        return "no open pull request, so only the issue has changed"
+    pull_number = int(pull["number"])
+    head = str((pull.get("head") or {}).get("sha") or "")
+    gh.ensure_labels(INTAKE_LABELS)
+
+    def not_added(why: str) -> str:
+        gh.comment(number, EDIT_NOT_ADDED.format(number=pull_number, why=why))
+        return f"not added to pull request #{pull_number}: {why}"
+
+    commits = gh.pull_commits(pull_number)
+    if not commits or any(((item.get("commit") or {}).get("author") or {}).get("email") != BOT_EMAIL
+                          for item in commits):
+        gh.add_label(number, LABEL_EDITING_CLOSED)
+        return not_added("someone has already changed the wording there")
+    edits = sum(1 for comment in gh.comments(pull_number)
+                if (comment.get("user") or {}).get("login") == BOT_NAME
+                and EDITED_MARKER in (comment.get("body") or ""))
+    if edits >= MAX_EDITS:
+        gh.add_label(number, LABEL_EDITING_CLOSED)
+        return not_added("this report has been edited too many times")
+
+    entry, problems = build_entry(answers, settings)
+    entry_id = validate.expected_id(entry) or ""
+    if problems or problems_with(entry, entry_id, settings, now):
+        return not_added("they could not be turned into an entry")
+    path = Path("entries") / f"{entry_id}.json"
+    if (root / path).exists():
+        return not_added("the tracker already has an entry for this organisation on this date")
+    base = str(gh.repo_info()["default_branch"])
+    try:
+        before = OpenReports(gh, root, base, settings, now, []).read(pull_number)
+        if (before.entry_id, before.entry) == (entry_id, entry):
+            return "nothing in the entry changed"
+    except GitHubError:
+        pass   # it cannot be compared, so write it again
+    (root / path).write_bytes(entry_text(entry))
+    try:
+        gh.commit_and_push(branch, str(path), f"Report form: {entry_id} (issue #{number}, edited)",
+                           replacing=head)
+    except GitHubError:
+        return not_added("the pull request could not be updated")
+    gh.rename_pull(pull_number, PULL_TITLE.format(entry_id=entry_id))
+    gh.comment(pull_number, EDITED_NOTE)
+    if edits + 1 >= MAX_EDITS:
+        gh.add_label(number, LABEL_EDITING_CLOSED)
+    return f"updated pull request #{pull_number}"
+
+
+def close_editing(pull: dict, gh: GitHub) -> str:
+    """Someone pushed to a pull request. If it came from the website form, the
+    sender can no longer edit the report. The robot's own pushes never get
+    here: GitHub starts no workflow for them."""
+    intake = intake_of(pull, SimpleNamespace(gh=gh))
+    if intake is None or not intake.website:
+        return "not a website report, left alone"
+    gh.ensure_labels(INTAKE_LABELS)
+    gh.add_label(intake.issue, LABEL_EDITING_CLOSED)
+    return f"closed editing on issue #{intake.issue}"
 
 
 def close_report(pull: dict, merged: bool, gh: GitHub) -> str:
@@ -425,16 +532,26 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--closed-pull", action="store_true",
                         help="a pull request was closed: close its report's issue if the "
                              "pull request came from the form and was not merged")
+    parser.add_argument("--changed-pull", action="store_true",
+                        help="someone pushed to a pull request: if it came from the website "
+                             "form, stop the sender from editing it")
     args = parser.parse_args(argv)
     root = Path(args.root)
     try:
-        if args.closed_pull:
+        if args.changed_pull:
+            pull, _ = closed_pull_from_environment(os.environ)
+            print(f"Pull request #{pull['number']}: {close_editing(pull, GitHub(args.repo, root))}")
+        elif args.closed_pull:
             pull, merged = closed_pull_from_environment(os.environ)
             outcome = close_report(pull, merged, GitHub(args.repo, root))
             print(f"Pull request #{pull['number']}: {outcome}")
         else:
             report = report_from_environment(os.environ)
-            outcome = process(report, GitHub(args.repo, root), root)
+            if os.environ.get("ISSUE_ACTION") == "edited":
+                editor = str(os.environ.get("ISSUE_EDITOR") or "")
+                outcome = process_edit(report.issue, editor, GitHub(args.repo, root), root)
+            else:
+                outcome = process(report, GitHub(args.repo, root), root)
             print(f"Issue #{report.issue}: {outcome}")
     except (ValueError, GitHubError) as err:
         print(f"::error::{tidy(str(err))}")
