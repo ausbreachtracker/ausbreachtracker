@@ -1,0 +1,20 @@
+{
+  "organisation": "Berri Barmera Council",
+  "parent": "",
+  "sector": "government",
+  "disclosed": "2026-11-17",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.berribarmera.sa.gov.au/your-council/latest-news/important-update-regarding-bookeasy-security-incident"
+  ],
+  "data_exposed": [
+    "names",
+    "home addresses",
+    "email addresses",
+    "phone numbers",
+    "other"
+  ],
+  "third_party": "Bookeasy",
+  "summary": "Berri Barmera Council in South Australia said campsite customers' names, addresses, email addresses, phone numbers and booking details may have been accessed in a security incident at Bookeasy, its booking provider. No access to credit card details had been identified."
+}
