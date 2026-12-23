@@ -1,0 +1,21 @@
+{
+  "organisation": "ACT Government",
+  "parent": "",
+  "sector": "government",
+  "disclosed": "2026-11-14",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.abc.net.au/news/2026-11-14/campers-personal-data-compromised-via-bookeasy-platform-hack/107386186",
+    "https://visitcanberra.com.au/traveller-information/visitor-information-centre",
+    "https://www.bookeasy.com/bookeasy-status-update/"
+  ],
+  "data_exposed": [
+    "email addresses",
+    "phone numbers",
+    "home addresses",
+    "other"
+  ],
+  "third_party": "Bookeasy",
+  "summary": "The ACT Government warned about 6,000 users after an incident at Bookeasy, which takes bookings for its parks and VisitCanberra. Bookeasy said customers' personal and booking information may have been accessed, including email addresses, addresses and phone numbers, but not credit card details."
+}
