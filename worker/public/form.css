@@ -72,6 +72,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .note--warn { border-left-width: 10px; }
 
 .banner { margin: 1rem var(--gutter); padding: 0.875rem 1rem; border: 3px solid var(--red); font-weight: 700; }
+.banner h2 { margin: 0 0 0.5rem; font-size: 1.25rem; font-weight: 900; }
+.banner ul { margin: 0 0 0.75rem; padding-left: 1.25rem; overflow-wrap: anywhere; }
+.banner p { margin: 0 0 0.875rem; font-weight: 400; }
 
 .report { display: grid; gap: 1.25rem; padding: 0.5rem var(--gutter) 1.5rem; border-top: 2px solid var(--ink); }
 

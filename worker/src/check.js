@@ -69,7 +69,8 @@ export function linkProblem(link) {
   return null;
 }
 
-function comparable(link) {
+/** A simplified form of a link, to spot the same one twice. As validate.comparable_url. */
+export function comparable(link) {
   const match = /^https:\/\/([^/?#]*)([^?#]*)(\?[^#]*)?/i.exec(link);
   const host = match[1].toLowerCase().replace(/^www\./, "");
   return host + match[2].replace(/\/+$/, "") + (match[3] || "");

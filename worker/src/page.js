@@ -95,18 +95,36 @@ function select(field, answers, problems, helpText, choices, optional = false) {
     + `<select id="${field}" name="${field}" aria-describedby="${described(problems, field)}"${optional ? "" : " required"}><option value="">Choose one</option>${options}</select>`);
 }
 
-/** The form. `answers` and `problems` fill it back in after a mistake. */
-export function formPage({ stamp, answers = {}, problems = {}, banner = "" }) {
+/** The warning above the form when the same breach may already be reported. */
+function duplicateWarning(duplicates) {
+  const items = duplicates.map(({ url, text }) => 
+    `<li><a href="${escape(url)}" target="_blank" rel="noopener">${escape(text)}</a> (opens in a new tab)</li>`).join("");
+  return `<div class="banner" role="alert">
+<h2>This may already be reported</h2>
+<ul>${items}</ul>
+<p>Your report hasn't been sent. If you have something new to add, or yours is a different breach, you can still send it. Your answers are filled in below.</p>
+<button type="submit" form="report" class="send">Send anyway</button>
+</div>`;
+}
+
+/**
+ * The form. `answers` and `problems` fill it back in after a mistake.
+ * `duplicates` are reports that may be the same, to warn about. `seen` are the
+ * keys of the ones this person has been warned about, so they are asked once.
+ */
+export function formPage({ stamp, answers = {}, problems = {}, banner = "", duplicates = [], seen = [] }) {
   const given = {
     organisation: "", parent: "", sector: "", disclosed: "", occurred: "", occurred_is: "",
     sources: [], data_exposed: [], third_party: "", summary: "", privacy: false, ...answers,
   };
   const count = Object.keys(problems).length;
-  const top = banner
-    ? `<div class="banner" role="alert">${escape(banner)}</div>`
-    : count
-      ? `<div class="banner" role="alert">Please fix the ${count === 1 ? "point" : `${count} points`} marked below and send again.</div>`
-      : `<div class="intro">
+  const top = duplicates.length
+    ? duplicateWarning(duplicates)
+    : banner
+      ? `<div class="banner" role="alert">${escape(banner)}</div>`
+      : count
+        ? `<div class="banner" role="alert">Please fix the ${count === 1 ? "point" : `${count} points`} marked below and send again.</div>`
+        : `<div class="intro">
 <p>Your report becomes a public page on GitHub. A person checks every report sent from this form before it appears on the tracker.</p>
 <p class="alt">Have a GitHub account? You can also use the <a href="${GITHUB_FORM_URL}">GitHub form</a>.</p>
 </div>
@@ -153,11 +171,12 @@ export function formPage({ stamp, answers = {}, problems = {}, banner = "" }) {
   ].join("\n");
 
   return shell("Report a breach", `${top}
-<form class="report" method="post" action="/">
+<form class="report" id="report" method="post" action="/">
 <input type="hidden" name="stamp" value="${escape(stamp)}">
+<input type="hidden" name="seen" value="${escape(seen.join(" "))}">
 <div class="hp" aria-hidden="true"><label for="website_url">Leave this empty</label><input type="text" id="website_url" name="website_url" tabindex="-1" autocomplete="off"></div>
 ${fields}
-<button type="submit" class="send">Send report</button>
+<button type="submit" class="send">${duplicates.length ? "Send anyway" : "Send report"}</button>
 </form>`);
 }
 

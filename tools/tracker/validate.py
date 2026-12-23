@@ -511,36 +511,42 @@ def check_crude_words(entry: dict, crude: list[str]) -> list[Finding]:
     return []
 
 
+def _comparable_links(entry: dict) -> set[str]:
+    return {
+        comparable_url(url) for url in entry.get("sources") or []
+        if isinstance(url, str) and check_url(url)[0]
+    }
+
+
+def same_report(entry: dict, other: dict, settings: dict) -> str:
+    """Why two entries may cover the same report: "link" when they share a
+    source link, "organisation" when they name the same organisation within a
+    few days of each other, or "" when neither is so."""
+    if _comparable_links(entry) & _comparable_links(other):
+        return "link"
+    names = [item.get("organisation") for item in (entry, other)]
+    slugs = [slugify(name) if isinstance(name, str) else "" for name in names]
+    dates = [parse_disclosed(item.get("disclosed"))[0] for item in (entry, other)]
+    window = timedelta(days=settings["limits"]["duplicate_window_days"])
+    if slugs[0] and slugs[0] == slugs[1] and all(dates) and abs(dates[0] - dates[1]) <= window:
+        return "organisation"
+    return ""
+
+
 def find_duplicates(entry: dict, entry_id: str, existing: dict[str, dict],
                     settings: dict) -> list[Finding]:
     """Look for an entry that already covers the same report."""
     findings = []
-    window = timedelta(days=settings["limits"]["duplicate_window_days"])
-    written, _ = parse_disclosed(entry.get("disclosed"))
-    organisation = entry.get("organisation")
-    slug = slugify(organisation) if isinstance(organisation, str) else ""
-    links = {
-        comparable_url(url) for url in entry.get("sources") or []
-        if isinstance(url, str) and check_url(url)[0]
-    }
     for other_id, other in sorted(existing.items()):
         if other_id == entry_id:
             continue
-        other_links = {
-            comparable_url(url) for url in other.get("sources") or []
-            if isinstance(url, str) and check_url(url)[0]
-        }
-        if links & other_links:
+        reason = same_report(entry, other, settings)
+        if reason == "link":
             findings.append(review(
                 f"A source link here is already used by the entry `{other_id}`. "
                 "This may be a duplicate."
             ))
-            continue
-        other_written, _ = parse_disclosed(other.get("disclosed"))
-        other_org = other.get("organisation")
-        other_slug = slugify(other_org) if isinstance(other_org, str) else ""
-        if (slug and slug == other_slug and written and other_written
-                and abs(written - other_written) <= window):
+        elif reason == "organisation":
             findings.append(review(
                 f"The entry `{other_id}` is for the same organisation within a few days. "
                 "This may be a duplicate."

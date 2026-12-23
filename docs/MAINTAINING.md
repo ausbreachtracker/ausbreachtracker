@@ -169,6 +169,10 @@ What you may see:
   on its branch yourself if it is nearly right, then merge. Closing the pull
   request without merging closes the issue as well, with a note pointing at
   the pull request, so put your reason on the pull request.
+- **A pull request that says "This may be the same breach as #N".** An earlier
+  pull request that is still open uses the same link, or names the same
+  organisation within 7 days. Compare the two, merge the better one and close
+  the other.
 - **An issue that is not a report**, such as someone pointing out a mistake.
   The workflow leaves those alone.
 
@@ -191,6 +195,8 @@ turns it into a pull request in the same way. What is different:
 
 - The issue and the pull request name no person. The pull request says it came
   from the website form.
+- The form warns people before they send when the same breach is already on the
+  tracker or waiting in an open form report. They can still send it.
 - The blocked list and the per-account limits do not apply, because there is
   no account. Instead, at most `max_reports_per_day` website reports in a day
   (under `website_form` in `config/settings.json`) become pull requests. Any
@@ -305,6 +311,9 @@ Duplicates and spam:
 
 - No existing entry uses the same link, or has the same organisation within
   7 days.
+- No earlier pull request that is still open does either. Strangers' drafts do
+  not count. The robot reads at most 30 open pull requests a run for this, the
+  newest first.
 - No entry with the same file name was published before and later removed.
   Otherwise a removed entry could be put back with different contents.
 - The submitting account is at least 24 hours old.

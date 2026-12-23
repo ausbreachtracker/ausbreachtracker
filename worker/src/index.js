@@ -14,7 +14,9 @@
 //   - the page was open for at least a few seconds (a signed time stamp),
 //   - this connection has not sent several reports in the last minute
 //     (Cloudflare's rate limiter; the address is not stored by the tracker),
-//   - fewer than DAILY_LIMIT reports came through this form in the last day.
+//   - fewer than DAILY_LIMIT reports came through this form in the last day,
+//   - no report of the same breach is published or waiting to be checked, or
+//     the person was told about it and pressed "Send anyway".
 //
 // Nothing about the visitor is kept or passed on: no cookies, no logs (see
 // wrangler.jsonc), and the issue holds only the answers.
@@ -22,6 +24,7 @@
 import { readForm, issueFor } from "./check.js";
 import { formPage, thanksPage } from "./page.js";
 import { makeStamp, checkStamp } from "./stamp.js";
+import { findDuplicates } from "./duplicates.js";
 import { GitHub, GitHubError } from "./github.js";
 
 const MAX_BODY_BYTES = 16384;
@@ -83,24 +86,33 @@ export async function handle(request, env, { now = Date.now(), fetcher = fetch }
   }
 
   const { answers, problems } = readForm(form, latestToday(now));
+  const seen = String(form.get("seen") ?? "").split(" ").filter((key) => /^[a-z0-9-]+$/.test(key));
   const timing = await checkStamp(env.FORM_SECRET, form.get("stamp"), seconds);
-  if (timing === "too-fast") return page(formPage({ stamp, answers, banner: BANNERS.tooFast }), 429);
-  if (timing !== "ok") return page(formPage({ stamp, answers, banner: BANNERS.stale }), 400);
-  if (Object.keys(problems).length > 0) return page(formPage({ stamp, answers, problems }), 422);
+  if (timing === "too-fast") return page(formPage({ stamp, answers, seen, banner: BANNERS.tooFast }), 429);
+  if (timing !== "ok") return page(formPage({ stamp, answers, seen, banner: BANNERS.stale }), 400);
+  if (Object.keys(problems).length > 0) return page(formPage({ stamp, answers, problems, seen }), 422);
 
   const { success } = await env.RATE_LIMITER.limit({ key: request.headers.get("cf-connecting-ip") || "unknown" });
-  if (!success) return page(formPage({ stamp, answers, banner: BANNERS.busy }), 429);
+  if (!success) return page(formPage({ stamp, answers, seen, banner: BANNERS.busy }), 429);
 
   const github = new GitHub(env, fetcher, seconds);
   try {
     if (await github.issuesInLastDay(env.APP_LOGIN) >= Number(env.DAILY_LIMIT)) {
-      return page(formPage({ stamp, answers, banner: BANNERS.daily }), 429);
+      return page(formPage({ stamp, answers, seen, banner: BANNERS.daily }), 429);
+    }
+    const duplicates = await findDuplicates(answers, github, fetcher);
+    if (duplicates.some(({ key }) => !seen.includes(key))) {
+      // The stamp that was just accepted goes back, so pressing "Send anyway"
+      // straight away is not taken for a robot.
+      return page(formPage({
+        stamp: form.get("stamp"), answers, duplicates, seen: duplicates.map(({ key }) => key),
+      }), 409);
     }
     const { title, body } = issueFor(answers);
     const issue = await github.openIssue(title, body);
     return page(thanksPage(issue.url));
   } catch (err) {
-    if (err instanceof GitHubError) return page(formPage({ stamp, answers, banner: BANNERS.github }), 502);
+    if (err instanceof GitHubError) return page(formPage({ stamp, answers, seen, banner: BANNERS.github }), 502);
     throw err;
   }
 }

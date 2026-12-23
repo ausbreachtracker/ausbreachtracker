@@ -106,6 +106,8 @@ RUN_BUDGET_SECONDS = 9 * 60  # no new work is started after this long
 MAX_COMMITS = 20             # more than this is not a simple submission
 MAX_ADDED_LINES = 200
 MAX_DRAFT_CHECKS_PER_RUN = 20  # drafts looked at for duplicates per run
+MAX_PENDING_READ = 30        # open pull requests read per run only to compare others with them
+COMPARE_SECONDS = 2 * 60     # no more of those are read in a run after this long spent on them
 
 ACCEPTED_COMMENT = (
     "Thanks for the report. This entry passed the automatic checks and has been "
@@ -158,6 +160,102 @@ class Decision:
 
 
 @dataclass
+class Reading:
+    """What a pull request adds, read as data. `entry` is None when it does not
+    add one entry that passes the form checks, and `note` says why."""
+    head_sha: str = ""
+    entry_id: str = ""
+    entry: dict | None = None
+    note: str = ""
+
+
+class OpenReports:
+    """The open pull requests that may each add an entry, so a new report can be
+    compared with the ones still waiting. Each is downloaded at most once."""
+
+    def __init__(self, gh: GitHub, root: Path, base: str, settings: dict, now: datetime,
+                 pulls: list[dict], clock: Callable[[], float] = time.monotonic):
+        self.gh, self.root, self.base = gh, root, base
+        self.settings, self.now = settings, now
+        self.pulls = pulls             # newest first
+        self.clock = clock
+        self.readings: dict[int, Reading] = {}
+        self.read_to_compare = 0
+        self.seconds_comparing = 0.0
+
+    def read(self, number: int) -> Reading:
+        """The one entry a pull request adds. Nothing is downloaded until
+        GitHub's own summary says it is one small added file."""
+        if number not in self.readings:
+            self.readings[number] = self._read(number)
+        return self.readings[number]
+
+    def _read(self, number: int) -> Reading:
+        detail = self.gh.pull(number)
+        head = listed_sha(detail)
+        if not head:
+            raise GitHubError("the pull request details were incomplete")
+        if not adds_one_small_file(detail):
+            return Reading(note="does not add one entry")
+        if self.gh.fetch_pull(number) != head:
+            return Reading(note="changed while being read; will retry next run")
+        changes = self.gh.changed_files(self.base, number)
+        match = validate.ENTRY_PATH_RE.match(changes[0][1]) if len(changes) == 1 else None
+        if len(changes) != 1 or changes[0][0] != "A" or not match:
+            return Reading(note="does not add one entry")
+        path = changes[0][1]
+        entry_id = match.group(1)
+        tree = self.gh.tree_entry(number, path)
+        if (tree is None or tree[0] != "100644" or tree[1] != "blob"
+                or self.gh.blob_size(tree[2]) > validate.MAX_ENTRY_BYTES):
+            return Reading(note="entry could not be read")
+        entry, _ = validate.parse_entry_bytes(self.gh.blob(tree[2]))
+        if entry is None or validate.check_entry(entry, entry_id, self.settings, self.now):
+            return Reading(note="entry has problems to fix first")
+        return Reading(head, entry_id, entry)
+
+    def matches(self, entry: dict, before: int | None = None) -> list[tuple[int, str]]:
+        """(number, reason) of each waiting pull request that may be the same
+        report. With `before`, only ones opened earlier than that number count,
+        so the first of two reports is never held because of the second.
+
+        Strangers' drafts are not reports yet, so they do not count. One that
+        cannot be read is passed over: it must not stop a new report.
+        """
+        found = []
+        for pull in self.pulls:
+            number = int(pull["number"])
+            if before is not None and number >= before:
+                continue
+            if pull.get("draft") and not is_own_draft(pull, self):
+                continue
+            if number not in self.readings and not self._read_to_compare(number):
+                continue
+            other = self.readings[number].entry
+            reason = validate.same_report(entry, other, self.settings) if other else ""
+            if reason:
+                found.append((number, reason))
+        return sorted(found)
+
+    def _read_to_compare(self, number: int) -> bool:
+        """Read one more pull request, unless this run has spent enough on that."""
+        if self.read_to_compare >= MAX_PENDING_READ or self.seconds_comparing > COMPARE_SECONDS:
+            return False
+        self.read_to_compare += 1
+        started = self.clock()
+        try:
+            self.read(number)
+        except Exception:   # whatever is wrong with it is not the new report's doing
+            self.readings[number] = Reading(note="could not be read")
+        self.seconds_comparing += self.clock() - started
+        return True
+
+    def closed(self, number: int) -> None:
+        """A pull request was merged, so it is no longer waiting."""
+        self.pulls = [pull for pull in self.pulls if int(pull["number"]) != number]
+
+
+@dataclass
 class Context:
     gh: GitHub
     root: Path
@@ -174,6 +272,7 @@ class Context:
     dry_run: bool
     accepted_today: int = 0
     checker: sitecheck.Checker | None = None   # None when outside look-ups are switched off
+    waiting: OpenReports | None = None         # the open pull requests, to compare others with
 
 
 def label_names(pull: dict) -> set[str]:
@@ -182,6 +281,16 @@ def label_names(pull: dict) -> set[str]:
 
 def listed_sha(pull: dict) -> str:
     return str((pull.get("head") or {}).get("sha") or "")
+
+
+def adds_one_small_file(detail: dict) -> bool:
+    """GitHub's own summary says a pull request only adds one small file."""
+    return (
+        detail.get("changed_files") == 1
+        and int(detail.get("commits") or 0) <= MAX_COMMITS
+        and int(detail.get("additions") or 0) <= MAX_ADDED_LINES
+        and int(detail.get("deletions") or 0) == 0
+    )
 
 
 def parse_time(value: str | None) -> datetime | None:
@@ -309,13 +418,7 @@ def evaluate(pull: dict, ctx: Context) -> Decision:
     if not head:
         raise GitHubError("the pull request details were incomplete")
     decision.head_sha = head
-    simple = (
-        detail.get("changed_files") == 1
-        and int(detail.get("commits") or 0) <= MAX_COMMITS
-        and int(detail.get("additions") or 0) <= MAX_ADDED_LINES
-        and int(detail.get("deletions") or 0) == 0
-    )
-    if not simple:
+    if not adds_one_small_file(detail):
         if maintainer:
             return Decision(number, "skip", note="maintainer change, not an entry")
         decision.findings = [review(NOT_AN_ENTRY)]
@@ -391,6 +494,7 @@ def assess_download(pull: dict, decision: Decision, maintainer: bool, ctx: Conte
         findings += validate.check_data_listed(entry)
         findings += validate.check_crude_words(entry, ctx.crude)
         findings += validate.find_duplicates(entry, decision.entry_id, ctx.existing, ctx.settings)
+        findings += waiting_duplicates(entry, number, ctx)
         findings += author_findings(pull, ctx)
     if not findings and ctx.accepted_today >= ctx.settings["limits"]["max_auto_accepts_per_day"]:
         return Decision(number, "skip",
@@ -407,6 +511,19 @@ def assess_download(pull: dict, decision: Decision, maintainer: bool, ctx: Conte
     if not findings:
         decision.action = "accept"
     return decision
+
+
+def waiting_duplicates(entry: dict, number: int, ctx: Context) -> list[Finding]:
+    """Earlier pull requests, still open, that may be the same report."""
+    if ctx.waiting is None:
+        return []
+    why = {"link": "uses the same source link",
+           "organisation": "is for the same organisation within a few days"}
+    return [
+        review(f"Pull request #{other}, which is still open, {why[reason]}. "
+               "This may be a duplicate.")
+        for other, reason in ctx.waiting.matches(entry, before=number)
+    ]
 
 
 def held_comment(decision: Decision, last_check: bool = False,
@@ -494,33 +611,11 @@ def check_draft(pull: dict, ctx: Context) -> Decision:
     draft is never accepted or held: this only tells whoever is preparing it.
     """
     number = int(pull["number"])
-    detail = ctx.gh.pull(number)
-    head = listed_sha(detail)
-    if not head:
-        raise GitHubError("the pull request details were incomplete")
-    simple = (
-        detail.get("changed_files") == 1
-        and int(detail.get("commits") or 0) <= MAX_COMMITS
-        and int(detail.get("additions") or 0) <= MAX_ADDED_LINES
-        and int(detail.get("deletions") or 0) == 0
-    )
-    if not simple:
-        return Decision(number, "skip", note="draft that does not add one entry")
-    if ctx.gh.fetch_pull(number) != head:
-        return Decision(number, "skip", note="draft changed while being read; will retry next run")
-    changes = ctx.gh.changed_files(ctx.base, number)
-    match = validate.ENTRY_PATH_RE.match(changes[0][1]) if len(changes) == 1 else None
-    if len(changes) != 1 or changes[0][0] != "A" or not match:
-        return Decision(number, "skip", note="draft that does not add one entry")
-    path = changes[0][1]
-    entry_id = match.group(1)
-    tree = ctx.gh.tree_entry(number, path)
-    if (tree is None or tree[0] != "100644" or tree[1] != "blob"
-            or ctx.gh.blob_size(tree[2]) > validate.MAX_ENTRY_BYTES):
-        return Decision(number, "skip", note="draft entry could not be read")
-    entry, _ = validate.parse_entry_bytes(ctx.gh.blob(tree[2]))
-    if entry is None or validate.check_entry(entry, entry_id, ctx.settings, ctx.now):
-        return Decision(number, "skip", note="draft entry has problems to fix first")
+    reading = ctx.waiting.read(number)
+    if reading.entry is None:
+        return Decision(number, "skip", note=f"draft {reading.note}")
+    entry_id, entry = reading.entry_id, reading.entry
+    path = f"entries/{entry_id}.json"
     findings = []
     if entry_id in ctx.existing or (ctx.root / path).exists():
         findings.append(review("An entry with this file name already exists."))
@@ -531,7 +626,7 @@ def check_draft(pull: dict, ctx: Context) -> Decision:
     findings += validate.find_duplicates(entry, entry_id, ctx.existing, ctx.settings)
     if not findings:
         return Decision(number, "skip", note="draft, no duplicate found")
-    return Decision(number, "note", entry_id=entry_id, entry=entry, head_sha=head,
+    return Decision(number, "note", entry_id=entry_id, entry=entry, head_sha=reading.head_sha,
                     findings=findings)
 
 
@@ -572,6 +667,8 @@ def apply(decision: Decision, pull: dict, ctx: Context, checks: int = 0) -> bool
                 raise
         ctx.existing[decision.entry_id] = decision.entry
         ctx.accepted_today += 1
+        if ctx.waiting is not None:
+            ctx.waiting.closed(number)
         try:  # the entry is published; tidying up must not hide that
             if LABEL_REVIEW in labels:
                 ctx.gh.remove_label(number, LABEL_REVIEW)
@@ -730,6 +827,7 @@ def run(gh: GitHub, root: Path, dry_run: bool, check_links: bool,
         recently_closed=closed_pulls[:SYNC_WINDOW], dry_run=dry_run,
         accepted_today=accepted_in_last_day(gh, base, now),
         checker=checker if check_links else None,
+        waiting=OpenReports(gh, root, base, settings, now, open_pulls, clock),
     )
 
     # New pull requests first, oldest first. Then the ones already set aside,

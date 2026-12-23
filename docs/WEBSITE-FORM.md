@@ -14,12 +14,19 @@ with its code in `worker/`.
    - a form sent within 5 seconds of the page loading,
    - more than 3 sends a minute from one connection, and
    - more than 30 website reports in a day, all together.
-3. The Worker opens a public GitHub issue with the answers, signed in as the
+3. The Worker looks for the same breach among the reports on the tracker and
+   the form reports still open on GitHub: one with the same link, or the same
+   organisation within 7 days. If it finds one, it shows "This may already be
+   reported" with a link, and sends nothing until the person presses **Send
+   anyway**. It can't see entries in pull requests that didn't come from a form,
+   but the robot compares with those later. If the tracker can't be read at that
+   moment, only the open reports are compared.
+4. The Worker opens a public GitHub issue with the answers, signed in as the
    tracker's own GitHub App. The App can only read and write issues on this
    repository, nothing else.
-4. The visitor sees a link to the issue, where the robot will reply. Reading
+5. The visitor sees a link to the issue, where the robot will reply. Reading
    it needs no account.
-5. From the issue onwards, the report goes through the same steps as one from
+6. From the issue onwards, the report goes through the same steps as one from
    GitHub's form. The "Report form" workflow turns it into a pull request, and
    the robot checks it and holds it for a person. See "Reports from the website
    form" in [MAINTAINING.md](MAINTAINING.md).
@@ -110,6 +117,9 @@ Then delete the `.pem` file from your computer.
 - **The daily limit**: change `DAILY_LIMIT` in `worker/wrangler.jsonc` and
   `max_reports_per_day` under `website_form` in `config/settings.json`, to the
   same number.
+- **How close two dates can be to count as the same breach**: change
+  `WINDOW_DAYS` in `worker/src/duplicates.js` and `duplicate_window_days` under
+  `limits` in `config/settings.json`, to the same number.
 - **The questions**: the questions and their choices must be word for word the
   same in `.github/ISSUE_TEMPLATE/report-a-breach.yml`,
   `worker/src/questions.js` and `tools/tracker/intake.py`. Change all three. The
