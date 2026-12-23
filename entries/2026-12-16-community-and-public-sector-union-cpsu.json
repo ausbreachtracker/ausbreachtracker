@@ -1,0 +1,18 @@
+{
+  "organisation": "Community and Public Sector Union (CPSU)",
+  "parent": "",
+  "sector": "other",
+  "disclosed": "2026-12-16",
+  "occurred": "2026-12-08",
+  "occurred_is": "",
+  "sources": [
+    "https://www.cpsu.org.au/CPSU/Content/Info_pages/Cyber_incident_affecting_the_CPSU.aspx"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers"
+  ],
+  "third_party": "part of a wider cyber incident affecting several unions across Australia",
+  "summary": "It is linked to a vulnerability in the external provider's tool that connects union membership CPSU activated cyber security response plan, acted to secure our systems and engaged external cyber security specialists."
+}
