@@ -1,0 +1,19 @@
+{
+  "organisation": "Walter and Eliza Hall Institute",
+  "parent": "",
+  "sector": "health",
+  "disclosed": "2026-12-23",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.theguardian.com/australia-news/2026/dec/23/several-government-bodies-shut-down-online-services-over-christmas-break-amid-australias-cyber-attack-crisis"
+  ],
+  "data_exposed": [
+    "names",
+    "dates of birth",
+    "health information",
+    "other"
+  ],
+  "third_party": "",
+  "summary": "The Walter and Eliza Hall Institute (WEHI) told volunteer blood donors that someone accessed and copied their records, The Guardian reported. The records included names, dates of birth and contact details, and may include medical conditions and medication records."
+}
