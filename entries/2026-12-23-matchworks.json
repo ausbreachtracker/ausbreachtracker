@@ -1,0 +1,16 @@
+{
+  "organisation": "Matchworks",
+  "parent": "",
+  "sector": "other",
+  "disclosed": "2026-12-23",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.matchworks.com.au/news/data-breach-december-2026/"
+  ],
+  "data_exposed": [
+    "other"
+  ],
+  "third_party": "",
+  "summary": "Matchworks, a Workforce Australia job provider, said files were accessed in a data breach. It is still assessing what information was involved and will contact affected people directly."
+}
