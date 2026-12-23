@@ -1,0 +1,22 @@
+{
+  "organisation": "Priceline Pharmacy",
+  "parent": "Wesfarmers Health",
+  "sector": "retail",
+  "disclosed": "2026-12-23",
+  "occurred": "2026-12-17",
+  "occurred_is": "",
+  "sources": [
+    "https://www.priceline.com.au/newsroom/cyber-security-incident"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers",
+    "home addresses",
+    "dates of birth",
+    "account details",
+    "other"
+  ],
+  "third_party": "",
+  "summary": "Priceline said someone accessed its Pulse Rewards loyalty program on 17 December. Names, contact details, mailing addresses, dates of birth, gender, member numbers and voucher details of a small number of members may be involved. It said no passwords, credit card or personal health information was."
+}
