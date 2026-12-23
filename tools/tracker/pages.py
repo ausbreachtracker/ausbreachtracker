@@ -40,6 +40,10 @@ PREVIEW_IMAGE = "preview.png"
 PREVIEW_ALT = ("The Breach Tracker logo: a shield cracked in two, with a castle battlement "
                "along the top and a seven-pointed star")
 
+# Where people send mistakes and updates. The same address is in site/app.js
+# and site/index.html.
+UPDATE_FORM = "https://report.ausbreachtracker.com/update"
+
 # The same security rules as the main page, site/index.html. A test keeps
 # the two in step.
 SECURITY_RULES = ("default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; "
@@ -159,6 +163,8 @@ def report_card(record: dict, sectors: dict) -> str:
     term = "Sources" if len(record["sources"]) > 1 else "Source"
     lines.append(f'<dt class="facts__link-term">{term}</dt><dd>{links}</dd>')
     lines.append("</dl>")
+    lines.append(f'<p class="entry__page"><a href="{UPDATE_FORM}?report={esc(record["id"])}">'
+                 "Report a mistake or update</a></p>")
     lines.append("</div>")
     lines.append("</article>")
     return "\n".join(lines)
@@ -244,12 +250,11 @@ def page(*, up: str, title: str, description: str, heading: str, intro: str,
     return "\n".join(head + body) + "\n"
 
 
-def footer_links(up: str, here: str, site_url: str, repo_url: str) -> list[tuple[str, str]]:
+def footer_links(up: str, here: str, site_url: str) -> list[tuple[str, str]]:
     links = [("All reports", up), ("Site map", here)]
     if site_url:
         links.append(("RSS feed", f"{up}feed.xml"))
-    if repo_url:
-        links.append(("Report a mistake", f"{repo_url}/issues"))
+    links.append(("Report a mistake", UPDATE_FORM))
     return links
 
 
@@ -260,7 +265,7 @@ def feed_link(settings: dict, site_url: str) -> dict | None:
     return {"title": settings["site"]["title"], "url": f"{site_url}feed.xml"}
 
 
-def report_page(record: dict, settings: dict, site_url: str, repo_url: str) -> str:
+def report_page(record: dict, settings: dict, site_url: str) -> str:
     site = settings["site"]
     written, _ = validate.parse_disclosed(record["disclosed"])
     name = record["organisation"]
@@ -281,13 +286,13 @@ def report_page(record: dict, settings: dict, site_url: str, repo_url: str) -> s
         heading=f"{name} data breach", intro=f"From {site['title']}. {site['tagline']}",
         counts="", top_links=[("All reports", "../../"), ("Site map", "../")],
         main=f'<section class="day">\n{report_card(record, settings["sectors"])}\n</section>',
-        footer_links=footer_links("../../", "../", site_url, repo_url),
+        footer_links=footer_links("../../", "../", site_url),
         preview=preview, listed=record["status"] == "verified",
         feed=feed_link(settings, site_url),
     )
 
 
-def list_page(records: list[dict], settings: dict, site_url: str, repo_url: str) -> str:
+def list_page(records: list[dict], settings: dict, site_url: str) -> str:
     site = settings["site"]
     # Newest first already, so reports with the same name stay newest first.
     ordered = sorted(records, key=lambda record: fold(record["organisation"]))
@@ -313,7 +318,7 @@ def list_page(records: list[dict], settings: dict, site_url: str, repo_url: str)
         counts=f"{count} report{'' if count == 1 else 's'}.",
         top_links=[("All reports, newest first", "../")],
         main='<ul class="sitemap">\n' + "\n".join(items) + "\n</ul>",
-        footer_links=footer_links("../", "./", site_url, repo_url),
+        footer_links=footer_links("../", "./", site_url),
         preview=preview, listed=True, feed=feed_link(settings, site_url),
     )
 
@@ -433,7 +438,7 @@ def chart(rows: list[tuple[str, int]], names_above: bool = False,
     return f'<ol class="{kind}">\n' + "\n".join(items) + "\n</ol>"
 
 
-def stats_page(records: list[dict], settings: dict, site_url: str, repo_url: str,
+def stats_page(records: list[dict], settings: dict, site_url: str,
                now: datetime) -> str:
     site = settings["site"]
     # When the charts were counted, in Sydney time, such as "4:05 pm AEDT".
@@ -505,7 +510,7 @@ def stats_page(records: list[dict], settings: dict, site_url: str, repo_url: str
         counts_more=f"Updated {day_text(counted.date())}, {time_text(counted)}.",
         top_links=[("All reports, newest first", "../")],
         main=main,
-        footer_links=footer_links("../", "../breaches/", site_url, repo_url),
+        footer_links=footer_links("../", "../breaches/", site_url),
         preview=preview, listed=True, feed=feed_link(settings, site_url),
     )
 
@@ -638,7 +643,7 @@ def sitemap(records: list[dict], site_url: str) -> str:
 
 
 def write(out: Path, records: list[dict], settings: dict, site_url: str,
-          repo_url: str, now: datetime) -> None:
+          now: datetime) -> None:
     """Write every page, and the feed, sitemap and robots file when the
     site's address is known."""
     folder = out / "breaches"
@@ -646,12 +651,12 @@ def write(out: Path, records: list[dict], settings: dict, site_url: str,
     for record in records:
         (folder / record["id"]).mkdir()
         (folder / record["id"] / "index.html").write_text(
-            report_page(record, settings, site_url, repo_url), encoding="utf-8")
+            report_page(record, settings, site_url), encoding="utf-8")
     (folder / "index.html").write_text(
-        list_page(records, settings, site_url, repo_url), encoding="utf-8")
+        list_page(records, settings, site_url), encoding="utf-8")
     (out / "stats").mkdir()
     (out / "stats" / "index.html").write_text(
-        stats_page(records, settings, site_url, repo_url, now), encoding="utf-8")
+        stats_page(records, settings, site_url, now), encoding="utf-8")
     (out / "suppliers" / "yotpo").mkdir(parents=True)
     (out / "suppliers" / "yotpo" / "index.html").write_text(
         supplier_page((out / "index.html").read_text(encoding="utf-8"), settings, site_url),

@@ -174,8 +174,9 @@ What you may see:
   pull request that is still open uses the same link, or names the same
   organisation within 7 days. Compare the two, merge the better one and close
   the other.
-- **An issue that is not a report**, such as someone pointing out a mistake.
-  The workflow leaves those alone.
+- **An issue titled "Mistake: ..." or "Update: ..."**, about a report that is
+  already listed. See "Mistakes and updates" below.
+- **Any other issue that is not a report.** The workflow leaves those alone.
 
 The form makes people say what information was leaked. Someone who chooses
 "The notice or article doesn't say" gets an entry with an empty list, which
@@ -214,6 +215,22 @@ turns it into a pull request in the same way. What is different:
 `app_login` under `website_form` must be the GitHub App's name as GitHub shows
 it on the issues it opens, ending in `[bot]`. Only issues opened by that App,
 as a robot account, are treated as website reports.
+
+### Mistakes and updates
+
+Every report has a **Report a mistake or update** link, which opens
+report.ausbreachtracker.com/update. What people send there becomes an issue
+titled "Mistake: ..." or "Update: ...", with a link to the report it is about.
+New information always comes with a public link. A mistake may not.
+
+- Nothing changes by itself. The workflow and the robot leave these issues
+  alone, and there is no pull request at first.
+- Change the entry as under "Correct an entry" or "Add new information to an
+  entry" in "Everyday jobs" below, after checking the source. Put `Closes #N` in
+  the pull request, with the issue's number, and merging it closes the issue.
+- If the source doesn't support it, close the issue and say why there.
+- These have a daily limit of their own, so they never use up the one for new
+  reports. See "Changing things" in [WEBSITE-FORM.md](WEBSITE-FORM.md).
 
 ## Everyday jobs
 

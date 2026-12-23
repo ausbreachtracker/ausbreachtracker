@@ -143,5 +143,12 @@ See [SECURITY.md](SECURITY.md).
 
 ## Fixing a mistake in the tracker
 
-Open an issue and say which entry is wrong and what the source says. Changes to
-existing entries are always made by a person.
+Press **Report a mistake or update** on the report, or open the
+[mistakes and updates page](https://report.ausbreachtracker.com/update) and pick
+it from the list. It needs no account. Use it too when something new comes out
+about a breach that is already listed, such as more kinds of data. New
+information needs a public link. For a mistake, a link is optional.
+
+What you send becomes a public issue on GitHub. If you have a GitHub account, you
+can open an issue yourself instead, and say which entry is wrong and what the
+source says. A person approves every change to an existing entry.

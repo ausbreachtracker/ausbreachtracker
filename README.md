@@ -115,6 +115,10 @@ If you would rather make the submission yourself, the [Breach Submission Guide](
 > [!WARNING]
 > Never upload an email or a screenshot. They show your name and email address, and pull requests are public.
 
+### Reporting a mistake or an update
+
+Every report has a **Report a mistake or update** link. It opens a [page](https://report.ausbreachtracker.com/update) where you can say what is wrong, or what has come out since, such as more kinds of data. It needs no account. New information needs a public link. What you send becomes a public issue on GitHub, and a person approves every change before it appears on the tracker.
+
 ## Who runs this
 
 This tracker is currently run and maintained by a single volunteer, with AI oversight and curation. An AI assistant (Claude) wrote the code and helps find, check and write up the reports.
@@ -126,7 +130,7 @@ This tracker is currently run and maintained by a single volunteer, with AI over
 - The pages load nothing from other websites. Searching and filtering happen on your own device.
 - Links to sources open other websites, which have their own privacy rules. The tracker does not tell them where you came from.
 - Like any website, the company that hosts these pages receives the internet address (IP address) of each device that asks for them, and may log it for security. Depending on its security settings, the host may also set a security cookie of its own to tell visitors from attack traffic.
-- If you report a breach through the website form, your answers are published on GitHub, but nothing about you is: the form asks for no name, email or login, and doesn't pass on your internet address. It sets no cookies, and the tracker's request logs for it are switched off.
+- If you report a breach, a mistake or an update through the website form, your answers are published on GitHub, but nothing about you is: the form asks for no name, email or login, and doesn't pass on your internet address. It sets no cookies, and the tracker's request logs for it are switched off.
 - If you report a breach through GitHub's form instead, you do it with your own GitHub account, and your username is shown publicly on your report.
 
 ## For maintainers and developers

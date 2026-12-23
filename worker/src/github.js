@@ -104,8 +104,9 @@ export class GitHub {
     return this.token;
   }
 
-  /** How many issues `login` opened in the last 24 hours (one page of 100 recent issues). */
-  async issuesInLastDay(login) {
+  /** How many issues `login` opened in the last 24 hours (one page of 100 recent
+   *  issues). `counts` picks which ones, from their text. */
+  async issuesInLastDay(login, counts) {
     const since = new Date((this.now - 24 * 60 * 60) * 1000).toISOString().replace(/\.\d{3}Z$/, "Z");
     const items = await call(
       this.fetcher,
@@ -114,7 +115,8 @@ export class GitHub {
     );
     return items.filter((item) => !item.pull_request
       && String(item.user?.login ?? "").toLowerCase() === login.toLowerCase()
-      && String(item.created_at ?? "") >= since).length;
+      && String(item.created_at ?? "") >= since
+      && counts(item.body)).length;
   }
 
   /** The open issues, newest first (one page of 100). */

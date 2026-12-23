@@ -240,7 +240,7 @@ def build(root: Path, out: Path, repo: str = "", now: datetime | None = None,
         json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
     )
     site_url, address_problem = pages.site_address(settings)
-    pages.write(out, records, settings, site_url, data["site"]["repo_url"], now)
+    pages.write(out, records, settings, site_url, now)
     return {"records": records, "problems": problems, "branch": branch,
             "links_left_out": sorted(left_out), "withheld": withheld,
             "notice_problems": notice_problems, "advice_problem": advice_problem,

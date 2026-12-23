@@ -46,11 +46,11 @@ export function readReport(body) {
   return { organisation, disclosed, sources: pieces.filter(Boolean) };
 }
 
-/** Everything on the tracker, or nothing if it can't be read just now. */
-async function published(fetcher) {
+/** Everything on the tracker, or null if it can't be read just now. */
+export async function published(fetcher) {
   try {
     const response = await fetcher(`${TRACKER_URL}data.json`, { signal: AbortSignal.timeout(PUBLISHED_TIMEOUT_MS) });
-    if (!response.ok) return [];
+    if (!response.ok) return null;
     return (await response.json()).entries
       .filter((entry) => ENTRY_ID_RE.test(entry.id))
       .map((entry) => ({
@@ -60,9 +60,10 @@ async function published(fetcher) {
         organisation: entry.organisation,
         disclosed: entry.disclosed,
         sources: entry.sources.map((source) => source.url),
+        data_exposed: entry.data_exposed ?? [],
       }));
   } catch {
-    return [];
+    return null;
   }
 }
 
@@ -81,7 +82,7 @@ function waiting(issues) {
 /** Reports that may be the same as these answers: [{ key, url, text }]. */
 export async function findDuplicates(answers, github, fetcher) {
   const [onTracker, issues] = await Promise.all([published(fetcher), github.openIssues()]);
-  return [...onTracker, ...waiting(issues)]
+  return [...(onTracker ?? []), ...waiting(issues)]
     .filter((other) => sameReport(answers, other))
     .map(({ key, url, text }) => ({ key, url, text }));
 }

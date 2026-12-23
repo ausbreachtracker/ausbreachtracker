@@ -2,9 +2,14 @@
 // Plain HTML with no JavaScript. Styles, the font and the icon come from the
 // Worker's own public/ folder, so nothing is loaded from another website.
 
-import { QUESTIONS, SECTORS, OCCURRED_KINDS, DATA_TYPES, PRIVACY_LABEL } from "./questions.js";
+import {
+  QUESTIONS, SECTORS, OCCURRED_KINDS, DATA_TYPES, PRIVACY_LABEL,
+  UPDATE_QUESTIONS, UPDATE_KINDS, UPDATE_PRIVACY_LABEL,
+} from "./questions.js";
+import { MAX_CHANGE_LENGTH, UPDATE_DATA_TYPES } from "./update.js";
 
 export const TRACKER_URL = "https://ausbreachtracker.com/";
+const ISSUES_URL = "https://github.com/ausbreachtracker/ausbreachtracker/issues";
 export const GITHUB_FORM_URL =
   "https://github.com/ausbreachtracker/ausbreachtracker/issues/new?template=report-a-breach.yml";
 
@@ -23,7 +28,10 @@ const WIDE = new Set([
 ]);
 
 const REPORT_TAGLINE = "Tell us about a hack or data leak affecting Australians. No account needed, and we don't ask who you are.";
+const UPDATE_TAGLINE = "Tell us what a report on the tracker gets wrong, or what has come out since. No account needed, and we don't ask who you are.";
 const EDIT_TAGLINE = "Change a report you sent, using the edit code you were given.";
+
+const UPDATE_HEADING = "Report a mistake or update";
 
 function shell(title, main, heading = "Report a breach", tagline = REPORT_TAGLINE) {
   return `<!doctype html>
@@ -55,7 +63,7 @@ ${main}
 }
 
 function label(field, id, optional = false) {
-  const text = QUESTIONS[field].replace(/ \(optional\)$/, "");
+  const text = (QUESTIONS[field] ?? UPDATE_QUESTIONS[field]).replace(/ \(optional\)$/, "");
   const extra = optional ? ' <span class="q__opt">(optional)</span>' : "";
   return `<label class="q__label" for="${id}">${escape(text)}${extra}</label>`;
 }
@@ -96,6 +104,13 @@ function select(field, answers, problems, helpText, choices, optional = false) {
   return wrap(problems, field, label(field, field, optional) + help(helpText, `${field}-help`)
     + error(problems, field)
     + `<select id="${field}" name="${field}" aria-describedby="${described(problems, field)}"${optional ? "" : " required"}><option value="">Choose one</option>${options}</select>`);
+}
+
+function checkboxes(field, choices, ticked) {
+  return choices.map((choice) => {
+    const checked = ticked.includes(choice) ? " checked" : "";
+    return `<label${WIDE.has(choice) ? ' class="wide"' : ""}><input type="checkbox" name="${field}" value="${escape(choice)}"${checked}> ${escape(choice)}</label>`;
+  }).join("");
 }
 
 /** The warning above the form when the same breach may already be reported. */
@@ -143,10 +158,7 @@ export function formPage({ stamp, answers = {}, problems = {}, banner = "", dupl
 </div>
 <div class="note note--warn"><p><strong>Never paste an email, a screenshot or anyone's personal details.</strong> Everything you send here is published on GitHub, permanently.</p></div>`;
 
-  const checks = DATA_TYPES.map((choice) => {
-    const checked = given.data_exposed.includes(choice) ? " checked" : "";
-    return `<label${WIDE.has(choice) ? ' class="wide"' : ""}><input type="checkbox" name="data_exposed" value="${escape(choice)}"${checked}> ${escape(choice)}</label>`;
-  }).join("");
+  const checks = checkboxes("data_exposed", DATA_TYPES, given.data_exposed);
 
   const fields = [
     textInput("organisation", given, problems,
@@ -255,4 +267,101 @@ ${codeNote(code)}`
 ${link}
 <p><a href="${TRACKER_URL}"><strong>Back to the tracker</strong></a></p>
 </div>`);
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** "2026-12-17" or "2026-12-17T14:30+11:00" as "17 Dec 2026". */
+function shortDate(disclosed) {
+  const [year, month, day] = disclosed.slice(0, 10).split("-").map(Number);
+  return `${day} ${MONTHS[month - 1]} ${year}`;
+}
+
+/** The report the person came from, or picked. */
+function chosenReport(report) {
+  const listed = report.data_exposed.length ? report.data_exposed.join(", ") : "none";
+  return `<div class="q"><p class="q__label">${escape(UPDATE_QUESTIONS.report)}</p>
+<input type="hidden" name="report" value="${escape(report.key)}">
+<p class="chosen"><a href="${escape(report.url)}" target="_blank" rel="noopener">${escape(report.organisation)}</a>, disclosed ${escape(shortDate(report.disclosed))} (opens in a new tab)<br>Kinds of data listed now: ${escape(listed)}</p>
+<p class="q__help">Not this one? <a href="/update">Pick another report</a>.</p></div>`;
+}
+
+function reportPicker(reports, problems) {
+  const options = [...reports].sort((a, b) => a.organisation.localeCompare(b.organisation, "en-AU"))
+    .map((report) => `<option value="${escape(report.key)}">${escape(report.organisation)} (${escape(shortDate(report.disclosed))})</option>`)
+    .join("");
+  return wrap(problems, "report", label("report", "report")
+    + help("They are in A to Z order, with the date each was disclosed.", "report-help")
+    + error(problems, "report")
+    + `<select id="report" name="report" aria-describedby="${described(problems, "report")}" required><option value="">Choose one</option>${options}</select>`);
+}
+
+/**
+ * The mistakes and updates form. `reports` is everything on the tracker, and
+ * `report` is the one it is about, once that is known.
+ */
+export function updatePage({ stamp, reports = [], report = null, answers = {}, problems = {}, banner = "" }) {
+  const given = { report: "", kind: "", change: "", data_added: [], sources: [], privacy: false, ...answers };
+  const count = Object.keys(problems).length;
+  const top = banner
+    ? `<div class="banner" role="alert">${escape(banner)}</div>`
+    : count
+      ? `<div class="banner" role="alert">Please fix the ${count === 1 ? "point" : `${count} points`} marked below and send again.</div>`
+      : `<div class="intro">
+<p>What you send becomes a public page on GitHub. It is checked against its source, and a person approves every change before it appears on the tracker.</p>
+<p class="alt">Is the breach not listed yet? <a href="/">Report a breach</a> instead.</p>
+<p class="alt">Is something wrong with the website itself? You can <a href="${ISSUES_URL}">open an issue on GitHub</a>, which needs a GitHub account.</p>
+</div>
+<div class="note note--warn"><p><strong>Never paste an email, a screenshot or anyone's personal details.</strong> Everything you send here is published on GitHub, permanently.</p></div>`;
+
+  const kinds = Object.entries(UPDATE_KINDS).map(([kind, text]) =>
+    `<label class="wide"><input type="radio" name="kind" value="${kind}"${given.kind === kind ? " checked" : ""} required> ${escape(text)}</label>`).join("");
+  const fields = [
+    report
+      ? chosenReport(report)
+      : reports.length
+        ? reportPicker(reports, problems)
+        // The list can't be read just now, so what was picked is carried along.
+        : `<input type="hidden" name="report" value="${escape(given.report)}">`,
+    `<fieldset class="q${problems.kind ? " bad" : ""}"${problems.kind ? ' aria-describedby="kind-err"' : ""}><legend>${escape(UPDATE_QUESTIONS.kind)}</legend>`
+      + error(problems, "kind") + `<div class="checks">${kinds}</div></fieldset>`,
+    wrap(problems, "change", label("change", "change")
+      + help(`Say what the report should say, up to ${MAX_CHANGE_LENGTH} characters. No web addresses here.<br><br>Example: "The organisation now says dates of birth were also accessed."`, "change-help")
+      + error(problems, "change")
+      + `<textarea id="change" name="change" rows="5" maxlength="1000" aria-describedby="${described(problems, "change")}" required>${escape(given.change)}</textarea>`),
+    wrap(problems, "sources", label("sources", "sources")
+      + help("Needed for new information. For a mistake, you can leave this blank if the source already on the report shows it. Up to three web addresses, one per line, each starting with https://. Not accepted: a copy of an email, a screenshot, a Facebook or Reddit post, or a shared Google Drive file.", "sources-help")
+      + error(problems, "sources")
+      + `<textarea id="sources" name="sources" rows="3" maxlength="1200" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="${described(problems, "sources")}">${escape(given.sources.join("\n"))}</textarea>`),
+    `<fieldset class="q${problems.data_added ? " bad" : ""}" aria-describedby="${described(problems, "data_added")}"><legend>Extra kinds of data <span class="q__opt">(optional)</span></legend>`
+      + help("Tick any that your link says were taken or exposed and the report doesn't list yet.", "data_added-help")
+      + error(problems, "data_added")
+      + `<div class="checks">${checkboxes("data_added", UPDATE_DATA_TYPES, given.data_added)}</div></fieldset>`,
+    `<div class="q tick${problems.privacy ? " bad" : ""}"><p class="q__label">Before you send</p>${error(problems, "privacy")}`
+      + `<label><input type="checkbox" name="privacy" value="yes"${given.privacy ? " checked" : ""} required> ${escape(UPDATE_PRIVACY_LABEL)}</label></div>`,
+  ].join("\n");
+
+  // With no list there is nothing to send about, unless answers are being kept.
+  const form = reports.length || Object.keys(answers).length ? `
+<form class="report" method="post" action="/update">
+<input type="hidden" name="stamp" value="${escape(stamp)}">
+<div class="hp" aria-hidden="true"><label for="website_url">Leave this empty</label><input type="text" id="website_url" name="website_url" tabindex="-1" autocomplete="off"></div>
+${fields}
+<button type="submit" class="send">Send report</button>
+</form>` : "";
+  return shell(UPDATE_HEADING, top + form, UPDATE_HEADING, UPDATE_TAGLINE);
+}
+
+/** After a mistake or update was sent. `url` is the public issue, or empty when there is none to show. */
+export function updateThanksPage(url) {
+  const link = url
+    ? `<p>It is now a public page on GitHub:</p>
+<a class="issue" href="${escape(url)}">${escape(url.replace(/^https:\/\//, ""))}</a>
+<p>It will be checked against its source, and a person approves any change before it appears on the tracker. You don't need an account to read that page. Keep the link if you want to follow it.</p>`
+    : "<p>A person will check it before anything changes on the tracker.</p>";
+  return shell("Thanks", `<div class="done">
+<h2>Thanks, we've got it.</h2>
+${link}
+<p><a href="${TRACKER_URL}"><strong>Back to the tracker</strong></a></p>
+</div>`, UPDATE_HEADING, UPDATE_TAGLINE);
 }

@@ -52,6 +52,23 @@ export const DATA_TYPES = [
   "The notice or article doesn't say",
 ];
 
+// The mistakes and updates page (/update). These are only on the website form.
+// The link question is worded as above.
+export const UPDATE_QUESTIONS = {
+  report: "Which report is it about?",
+  kind: "Is it a mistake or new information?",
+  change: "What should change?",
+  data_added: "Extra kinds of data (optional)",
+};
+
+export const UPDATE_KINDS = {
+  mistake: "A mistake in the report",
+  update: "New information about the breach",
+};
+
+export const UPDATE_PRIVACY_LABEL =
+  "Nothing I've written includes an email, screenshot or anyone's personal details (including mine).";
+
 export const PRIVACY_HEADING = "Before you submit";
 export const PRIVACY_LABEL =
   "I've included a public link, and nothing I've written includes an email, screenshot or anyone's personal details (including mine).";

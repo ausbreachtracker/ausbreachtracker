@@ -230,6 +230,9 @@
       var ownLink = el("a", "", "Link to this report");
       ownLink.href = up + "breaches/" + entry.id + "/";
       own.appendChild(ownLink);
+      var update = el("a", "", "Report a mistake or update");
+      update.href = REPORT_FORM + "update?report=" + entry.id;
+      own.appendChild(update);
       body.appendChild(own);
     }
     article.appendChild(body);
@@ -623,11 +626,6 @@
 
     var repo = safeLink(site.repo_url);
     var branch = typeof site.branch === "string" && BRANCH.test(site.branch) ? site.branch : "";
-    if (repo) {
-      var mistake = document.getElementById("mistake-link");
-      mistake.href = repo + "/issues";
-      mistake.hidden = false;
-    }
     // The same links go at the top, the bottom and in the side menu.
     var links = [];
     var guide = null;
