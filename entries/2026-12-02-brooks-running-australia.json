@@ -1,0 +1,19 @@
+{
+  "organisation": "Brooks Running Australia",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-02",
+  "occurred": "2026-10-15",
+  "occurred_is": "",
+  "sources": [
+    "https://support.brooksrunning.com.au/hc/en-us/articles/18612199721615-Bazaarvoice-data-security-incident-affecting-Brooks-customer-s-personal-information"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "order history",
+    "other"
+  ],
+  "third_party": "Bazaarvoice",
+  "summary": "Brooks said customers' names, email addresses, city and state, order details and part of their IP address were exposed in a breach at its review provider, Bazaarvoice, from 15 to 22 October. Payment details, phone numbers and delivery addresses were not involved."
+}
