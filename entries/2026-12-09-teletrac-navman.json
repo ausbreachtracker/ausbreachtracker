@@ -1,0 +1,19 @@
+{
+  "organisation": "Teletrac Navman",
+  "parent": "",
+  "sector": "technology",
+  "disclosed": "2026-12-09",
+  "occurred": "2026-06-27",
+  "occurred_is": "",
+  "sources": [
+    "https://www.oaic.gov.au/__data/assets/pdf_file/0028/272674/FOIREQ26-00327-Documents-released.pdf",
+    "https://www.oaic.gov.au/about-the-OAIC/access-our-information/our-foi-disclosure-log"
+  ],
+  "data_exposed": [
+    "names",
+    "identity documents",
+    "other"
+  ],
+  "third_party": "",
+  "summary": "Teletrac Navman, a fleet tracking company, told the privacy regulator that someone accessed a business application from 27 to 29 June and obtained personal data of about 36,700 people in Australia. Names, contact details and driver's licence or ID numbers may be involved."
+}
