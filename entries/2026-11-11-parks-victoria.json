@@ -1,0 +1,19 @@
+{
+  "organisation": "Parks Victoria",
+  "parent": "",
+  "sector": "government",
+  "disclosed": "2026-11-11",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.parks.vic.gov.au/news/2026/11/11/00/56/suspicious-whatsapp-messages-linked-to-booking-system-issue",
+    "https://www.abc.net.au/news/2026-11-12/queensland-parks-booking-system-hacked/107376788"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "other"
+  ],
+  "third_party": "Bookeasy",
+  "summary": "Parks Victoria said names, email addresses and booking information were accessed in a cyber security incident at Bookeasy, its booking provider. Some customers received WhatsApp messages that used their name and booking details. It said no credit card details were accessed."
+}
