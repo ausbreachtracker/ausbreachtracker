@@ -1,0 +1,23 @@
+{
+  "organisation": "Fair Go Finance",
+  "parent": "",
+  "sector": "finance",
+  "disclosed": "2026-12-15",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.fairgofinance.com.au/legal-and-compliance/cyber-incident/"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers",
+    "home addresses",
+    "dates of birth",
+    "identity documents",
+    "financial details",
+    "health information"
+  ],
+  "third_party": "",
+  "summary": "Online lender Fair Go Finance said an outside party accessed systems holding customer information. Contact details, dates of birth, passport, licence, Medicare, bank, salary and loan details may be affected, plus health information from some hardship requests. It found no sign of misuse."
+}
