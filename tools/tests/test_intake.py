@@ -407,6 +407,10 @@ class ActingOnAReport(unittest.TestCase):
         for number in range(100, 100 + limit):
             self.gh.issues.append({"number": number, "created_at": "2026-12-17T20:00:00Z",
                                    "user": {"login": "alice"}})
+        text = (REPO_ROOT / "worker" / "test" / "sample-update.md").read_text(encoding="utf-8")
+        for number in range(2000, 2000 + limit):   # mistakes and updates have their own limit
+            self.gh.issues.append({"number": number, "created_at": "2026-12-17T20:00:00Z",
+                                   "user": {"login": APP}, "body": text})
         self.assertEqual(self.process(author=APP, author_type="Bot"), "opened pull request #40")
 
     def test_blocked_account_waits_for_a_person(self):
@@ -685,6 +689,12 @@ class WebsiteFormIssueText(unittest.TestCase):
         # The form keeps a hidden line at the end, to check an edit code with.
         hidden = f"\n<!-- edit-code-check: {'0' * 64} -->\n"
         self.assertEqual(intake.build_entry(intake.parse_form(text + hidden), SETTINGS), (entry, []))
+
+    def test_a_mistake_or_update_is_not_a_form_report(self):
+        text = (REPO_ROOT / "worker" / "test" / "sample-update.md").read_text(encoding="utf-8")
+        answers = intake.parse_form(text)
+        self.assertFalse(intake.is_form_report(answers))
+        self.assertIn(intake.UPDATE_QUESTION, answers)
 
     def test_the_form_looks_for_the_label_that_closes_editing(self):
         source = (REPO_ROOT / "worker" / "src" / "edit.js").read_text(encoding="utf-8")

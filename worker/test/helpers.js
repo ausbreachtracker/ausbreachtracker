@@ -36,6 +36,7 @@ export function env(overrides = {}) {
     GITHUB_APP_PRIVATE_KEY: PRIVATE_PEM,
     APP_LOGIN: "ausbreachtracker-form[bot]",
     DAILY_LIMIT: "10",
+    UPDATES_DAILY_LIMIT: "10",
     RATE_LIMITER: { limit: async () => ({ success: true }) },
     ...overrides,
   };

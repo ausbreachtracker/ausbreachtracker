@@ -28,7 +28,8 @@ test("only the App's own issues from the last day are counted", async () => {
     { number: 4, created_at: "2026-12-16T01:00:00Z", user: { login: app } },
   ] });
   const github = new GitHub(env(), fetcher, NOW / 1000);
-  assert.equal(await github.issuesInLastDay(app), 1);
+  assert.equal(await github.issuesInLastDay(app, () => true), 1);
+  assert.equal(await github.issuesInLastDay(app, () => false), 0);
   assert.equal(calls[0].url, "https://api.github.com/repos/owner/tracker/installation");
   assert.match(calls[0].headers.Authorization, /^Bearer ey/);
   assert.equal(calls[1].url, "https://api.github.com/app/installations/678/access_tokens");

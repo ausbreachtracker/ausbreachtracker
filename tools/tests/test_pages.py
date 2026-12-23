@@ -60,6 +60,20 @@ class ReportPages(PagesFixture):
                       'target="_blank">abc.net.au</a>', page)
         self.assertIn('<link rel="stylesheet" href="../../style.css">', page)
 
+    def test_every_report_links_to_the_form_for_mistakes_and_updates(self):
+        self.add_two()
+        self.build()
+        for entry_id in (GOOD_ID, OTHER_ID):
+            self.assertIn(f'<a href="{pages.UPDATE_FORM}?report={entry_id}">Report a mistake or update</a>',
+                          self.read("breaches", entry_id, "index.html"))
+        # The main page draws the same link, and every footer has one for any report.
+        form, page = pages.UPDATE_FORM.rsplit("/", 1)
+        script = self.read("app.js")
+        self.assertIn(f'var REPORT_FORM = "{form}/";', script)
+        self.assertIn(f'REPORT_FORM + "{page}?report=" + entry.id', script)
+        for parts in (["index.html"], ["stats", "index.html"], ["breaches", "index.html"]):
+            self.assertIn(f'<a href="{pages.UPDATE_FORM}">Report a mistake</a>', self.read(*parts))
+
     def test_a_report_not_verified_yet_shows_no_summary_and_asks_not_to_be_listed(self):
         self.add_two()
         self.build()
@@ -387,7 +401,7 @@ class StatsPage(PagesFixture):
         self.assertIn("The charts update each time a report is added.</p>", page)
         # Outside daylight saving the time is given as AEST.
         settings = json.loads((self.root / "config" / "settings.json").read_text(encoding="utf-8"))
-        winter = pages.stats_page([], settings, SITE, "", datetime(2026, 6, 20, 5, 5, tzinfo=timezone.utc))
+        winter = pages.stats_page([], settings, SITE, datetime(2026, 6, 20, 5, 5, tzinfo=timezone.utc))
         self.assertIn('<p class="masthead__counts">0 reports. <span class="masthead__more">'
                       'Updated 20 Jun 2026, 3:05 pm AEST.</span></p>',
                       winter)

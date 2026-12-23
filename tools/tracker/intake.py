@@ -79,6 +79,10 @@ QUESTIONS = {
     "third_party": "Did it happen through another company? (optional)",
     "summary": "Short summary in your own words (optional)",
 }
+# A question only the mistakes and updates page asks (worker/src/questions.js).
+# Its issues are about a report that is already listed, so they are left alone
+# here and don't count towards the daily limit on new reports.
+UPDATE_QUESTION = "Is it a mistake or new information?"
 REQUIRED = ("organisation", "sector", "disclosed", "sources")
 
 # The form's plain-language choices, and the tracker's codes for them. The
@@ -370,7 +374,8 @@ def process(report: Report, gh: GitHub, root: Path, now: datetime | None = None)
         # which is only known to work for people's accounts.
         listed = [item for item in gh.list_recent_issues(since)
                   if str((item.get("user") or {}).get("login") or "").lower()
-                  == report.author.lower()]
+                  == report.author.lower()
+                  and UPDATE_QUESTION not in parse_form(str(item.get("body") or ""))]
         limit = settings["website_form"]["max_reports_per_day"]
     else:
         listed = gh.list_issues_by(report.author, since)

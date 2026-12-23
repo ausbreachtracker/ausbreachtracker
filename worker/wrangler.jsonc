@@ -9,8 +9,9 @@
 // "ratelimits": at most 3 sends a minute from one connection, counted by
 //   Cloudflare in each of its locations.
 // "vars": the repository, the GitHub App's name as GitHub shows it on issues,
-//   and the daily limit. Keep APP_LOGIN and DAILY_LIMIT the same as
-//   "website_form" in config/settings.json.
+//   and the daily limits. Keep APP_LOGIN and DAILY_LIMIT the same as
+//   "website_form" in config/settings.json. UPDATES_DAILY_LIMIT is the separate
+//   limit for the mistakes and updates page.
 // Secrets are not in this file. They are added in the Cloudflare dashboard:
 //   GITHUB_APP_ID, GITHUB_APP_PRIVATE_KEY and FORM_SECRET.
 //   See docs/WEBSITE-FORM.md.
@@ -39,6 +40,7 @@
   "vars": {
     "GITHUB_REPO": "ausbreachtracker/ausbreachtracker",
     "APP_LOGIN": "ausbreachtracker-form[bot]",
-    "DAILY_LIMIT": "30"
+    "DAILY_LIMIT": "30",
+    "UPDATES_DAILY_LIMIT": "30"
   }
 }

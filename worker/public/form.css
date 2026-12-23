@@ -130,6 +130,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   cursor: pointer;
 }
 
+.chosen { margin: 0; padding: 0.625rem 0.75rem; border: 2px solid var(--ink); background: var(--field); overflow-wrap: anywhere; }
+
 .done { padding: 1.25rem var(--gutter) 1.5rem; }
 .done h2 { margin: 0 0 0.75rem; font-size: 1.75rem; font-weight: 900; line-height: 1.1; }
 .done p { margin: 0 0 0.875rem; }

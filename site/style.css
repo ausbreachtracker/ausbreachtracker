@@ -518,6 +518,9 @@ main:focus-visible {
 
 /* The link to a report's own page, under its facts. */
 .entry__page {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.5rem;
   margin: 0.25rem 0 0;
   font-size: 0.9375rem;
 }

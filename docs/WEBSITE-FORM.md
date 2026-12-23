@@ -62,6 +62,24 @@ it.
   it was, and the robot says why on the issue.
 - Reports sent before edit codes existed have none.
 
+## Mistakes and updates
+
+report.ausbreachtracker.com/update is for mistakes in, and new information
+about, a report that is already on the tracker. Each report links to it with its
+own name in the address (`?report=2026-01-31-example-shop`), which fills in which
+one it is. Without that, people pick from a list, read from the tracker's
+`data.json`.
+
+- It asks whether it's a mistake or new information, what should change, for up
+  to three links, and which kinds of data to add. New information needs a link.
+- It has the same protections as the report form, and a daily limit of its own.
+- The Worker opens an issue titled "Mistake: ..." or "Update: ...". The "Report
+  form" workflow leaves it alone, so it waits for someone to act on it. See
+  "Mistakes and updates" in [MAINTAINING.md](MAINTAINING.md).
+- There is no edit code. Someone with more to add can send another.
+- If the tracker can't be read at that moment, the page says so and asks people
+  to try again.
+
 ## Setting it up
 
 This is done once, in two dashboards. It needs the robot change that
@@ -144,6 +162,8 @@ Then delete the `.pem` file from your computer.
 - **The daily limit**: change `DAILY_LIMIT` in `worker/wrangler.jsonc` and
   `max_reports_per_day` under `website_form` in `config/settings.json`, to the
   same number.
+- **The daily limit for mistakes and updates**: change `UPDATES_DAILY_LIMIT` in
+  `worker/wrangler.jsonc`.
 - **How close two dates can be to count as the same breach**: change
   `WINDOW_DAYS` in `worker/src/duplicates.js` and `duplicate_window_days` under
   `limits` in `config/settings.json`, to the same number.
@@ -155,7 +175,9 @@ Then delete the `.pem` file from your computer.
   same in `.github/ISSUE_TEMPLATE/report-a-breach.yml`,
   `worker/src/questions.js` and `tools/tracker/intake.py`. Change all three. The
   one exception is the kinds of organisation: `intake.py` reads only the word in
-  brackets at the end of each. The tests check that they match.
+  brackets at the end of each. The tests check that they match. The questions on
+  the mistakes and updates page are only in `worker/src/questions.js`, except
+  that `UPDATE_QUESTION` in `intake.py` must match its `kind` question.
 - **Turning the form off**: in the Cloudflare dashboard, open the Worker, then
   **Settings**, **Domains & Routes**, and remove report.ausbreachtracker.com.
   To stop it sending anything at once, delete the `GITHUB_APP_PRIVATE_KEY`
@@ -167,5 +189,7 @@ Then delete the `.pem` file from your computer.
 
 `cd worker && npm test` runs the Worker's tests with Node's own test runner
 (tested with Node 22; nothing to install). `worker/test/sample-issue.md` is the
-issue text the form writes; the Worker's tests check it is written exactly so,
-and `tools/tests/test_intake.py` checks that `intake.py` reads it.
+issue text the report form writes, and `sample-update.md` is the one the
+mistakes and updates page writes. The Worker's tests check that each is written
+exactly so. `tools/tests/test_intake.py` checks that `intake.py` reads the first
+and leaves the second alone.

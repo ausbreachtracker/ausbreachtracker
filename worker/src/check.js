@@ -26,10 +26,10 @@ const URL_QUERY_RE = /^[A-Za-z0-9\-._~!$&'()*+,;=:@%/?]*$/;
 const EARLIEST_DISCLOSED = "2000-01-01";
 const EARLIEST_OCCURRED = "1990-01-01";
 
-const NO_RESPONSE = "_No response_";
+export const NO_RESPONSE = "_No response_";
 
 /** Several spaces, tabs or line breaks become one space. */
-function tidy(value) {
+export function tidy(value) {
   return String(value ?? "").split(/\s+/u).filter(Boolean).join(" ");
 }
 
@@ -74,6 +74,28 @@ export function comparable(link) {
   const match = /^https:\/\/([^/?#]*)([^?#]*)(\?[^#]*)?/i.exec(link);
   const host = match[1].toLowerCase().replace(/^www\./, "");
   return host + match[2].replace(/\/+$/, "") + (match[3] || "");
+}
+
+/** The first problem with a list of links, or null. An empty list has none. */
+export function linksProblem(links) {
+  if (links.length > MAX_SOURCES) return `Please give at most ${MAX_SOURCES} links.`;
+  const seen = new Set();
+  for (const link of links) {
+    const problem = linkProblem(link);
+    if (problem) return problem;
+    const key = comparable(link);
+    if (seen.has(key)) return "The same link is listed twice.";
+    seen.add(key);
+  }
+  return null;
+}
+
+/** One problem with a piece of free text, or null. `where` names the answer it is in. */
+export function textProblem(text, limit, where) {
+  if (text.length > limit) return `Please keep this under ${limit} characters.`;
+  if (!SUMMARY_RE.test(text)) return "Please use plain sentences with letters, numbers and simple punctuation only.";
+  if (URLISH_RE.test(text)) return `Please leave web addresses out of ${where}. Put them under Public link(s).`;
+  return null;
 }
 
 /**
@@ -132,26 +154,10 @@ export function readForm(form, today) {
   }
   if (!answers.occurred) answers.occurred_is = "";
 
-  if (answers.sources.length === 0) {
-    problems.sources = "Please add at least one public link, starting with https://";
-  } else if (answers.sources.length > MAX_SOURCES) {
-    problems.sources = `Please give at most ${MAX_SOURCES} links.`;
-  } else {
-    const seen = new Set();
-    for (const link of answers.sources) {
-      const problem = linkProblem(link);
-      if (problem) {
-        problems.sources = problem;
-        break;
-      }
-      const key = comparable(link);
-      if (seen.has(key)) {
-        problems.sources = "The same link is listed twice.";
-        break;
-      }
-      seen.add(key);
-    }
-  }
+  const sources = answers.sources.length === 0
+    ? "Please add at least one public link, starting with https://"
+    : linksProblem(answers.sources);
+  if (sources) problems.sources = sources;
 
   if (answers.data_exposed.length === 0) {
     problems.data_exposed = "Please tick at least one box. If the source doesn't say, tick the last box.";
@@ -162,13 +168,8 @@ export function readForm(form, today) {
   answers.data_exposed = DATA_TYPES.filter((choice) => answers.data_exposed.includes(choice));
 
   if (answers.summary) {
-    if (answers.summary.length > MAX_SUMMARY_LENGTH) {
-      problems.summary = `Please keep this under ${MAX_SUMMARY_LENGTH} characters.`;
-    } else if (!SUMMARY_RE.test(answers.summary)) {
-      problems.summary = "Please use plain sentences with letters, numbers and simple punctuation only.";
-    } else if (URLISH_RE.test(answers.summary)) {
-      problems.summary = "Please leave web addresses out of the summary. Put them under Public link(s).";
-    }
+    const summary = textProblem(answers.summary, MAX_SUMMARY_LENGTH, "the summary");
+    if (summary) problems.summary = summary;
   }
 
   if (!answers.privacy) problems.privacy = "Please tick this box to confirm.";
