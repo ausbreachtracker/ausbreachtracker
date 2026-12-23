@@ -48,7 +48,7 @@ test("sending a report shows a code once, and GitHub gets only its fingerprint",
   assert.ok(body.includes(await checkLine(secret)));
   const sent = JSON.stringify(github.calls);
   assert.ok(!sent.includes(secret) && !sent.includes(code));
-  for (const words of ["shown only once", "can't look it up or make a new one", "stops working once the report is verified"]) {
+  for (const words of ["shown only once", "nobody can look it up or work it out again, not even us", "up to 10 times", "stops working once the report is verified"]) {
     assert.ok(text.includes(words), words);
   }
 });

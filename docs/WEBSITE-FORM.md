@@ -149,7 +149,8 @@ Then delete the `.pem` file from your computer.
   `limits` in `config/settings.json`, to the same number.
 - **How many times a report can be edited**: change `MAX_EDITS` in
   `tools/tracker/intake.py`, and the number in the `closed` message in
-  `worker/src/index.js`.
+  `worker/src/index.js`, in `codeNote` in `worker/src/page.js` and in
+  `README.md`.
 - **The questions**: the questions and their choices must be word for word the
   same in `.github/ISSUE_TEMPLATE/report-a-breach.yml`,
   `worker/src/questions.js` and `tools/tracker/intake.py`. Change all three. The

@@ -231,7 +231,8 @@ function codeNote(code) {
 <p class="code">${escape(code)}</p>
 <p>Use it at <a href="/edit">report.ausbreachtracker.com/edit</a> to fix or add something while your report waits to be checked.</p>
 <ul>
-<li><strong>Save it now. It's shown only once.</strong> We can't look it up or make a new one, so it's up to you to keep it.</li>
+<li><strong>Save it now. It's shown only once.</strong> The code is random and we don't keep a copy, so nobody can look it up or work it out again, not even us. It's up to you to keep it.</li>
+<li>You can edit a report up to 10 times.</li>
 <li>Keep it private. Anyone who has it can edit your report.</li>
 <li>It stops working once the report is verified or closed, or someone here changes its wording.</li>
 <li>Editing doesn't erase what you sent before. Anyone can still see the earlier version on GitHub.</li>
