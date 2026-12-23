@@ -157,7 +157,7 @@ class ReportPages(PagesFixture):
         self.assertIn('<a href="breaches/">Site map</a>', main)
         self.assertIn('<a href="feed.xml">RSS feed</a>', main)
         # The link the page script draws on each card, and the folder it leads to.
-        self.assertIn('ownLink.href = "breaches/" + entry.id + "/";', self.read("app.js"))
+        self.assertIn('ownLink.href = up + "breaches/" + entry.id + "/";', self.read("app.js"))
         self.assertTrue((self.out / "breaches" / GOOD_ID / "index.html").is_file())
         # Feed readers look for the feed in the head. The main page names it
         # in full, so it must match the address in settings.json.
@@ -488,34 +488,43 @@ class StatsPage(PagesFixture):
 
 
 class SupplierPage(PagesFixture):
-    def test_the_yotpo_page_lists_only_reports_through_yotpo_newest_first(self):
-        for entry_id, supplier in (("2026-12-10-alpha", "Yotpo"), ("2026-12-11-bravo", "Bazaarvoice"),
-                                   ("2026-12-12-charlie", ""), ("2026-12-13-delta", "Yotpo")):
-            write_entry(self.root, entry_id, good_entry(
-                organisation=entry_id[11:].title(), disclosed=entry_id[:10], third_party=supplier,
-                sources=[f"https://www.abc.net.au/news/{entry_id}"]))
+    def test_the_yotpo_page_is_the_main_page_with_the_search_filled_in(self):
         self.build()
         page = self.read("suppliers", "yotpo", "index.html")
-        self.assertEqual(re.findall(r'<h2 class="entry__name">([^<]+)</h2>', page), ["Delta", "Alpha"])
-        self.assertIn('<p class="masthead__counts">2 reports.</p>', page)
-        self.assertIn('<link rel="stylesheet" href="../../style.css">', page)
-        # The same card as on the report's own page.
-        card = re.search(r"<article .*?</article>",
-                         self.read("breaches", "2026-12-13-delta", "index.html"), re.S).group(0)
-        self.assertIn(card, page)
-
-    def test_the_yotpo_page_is_written_with_no_reports_and_carries_the_same_security_rules(self):
-        self.build()
-        page = self.read("suppliers", "yotpo", "index.html")
-        self.assertIn('<p class="masthead__counts">0 reports.</p>', page)
+        main = self.read("index.html")
+        self.assertIn('<html lang="en-AU" data-up="../../" data-search="yotpo">', page)
+        self.assertNotIn("data-search", main)
+        self.assertNotIn("data-up", main)
+        self.assertEqual(page[page.index("<body>"):].replace('="../../', '="'),
+                         main[main.index("<body>"):])
 
         def rules(text):
             return (re.search(r'http-equiv="Content-Security-Policy" content="([^"]+)"', text).group(1),
                     re.search(r'<meta name="referrer" content="([^"]+)"', text).group(1))
 
-        self.assertEqual(rules(page), rules(self.read("index.html")))
-        self.assertNotIn("<script", page)
+        self.assertEqual(rules(page), rules(main))
         self.assertEqual(re.findall(FEED_LINK, page), [f"{SITE}feed.xml"])
+
+    def test_every_link_on_the_yotpo_page_leads_to_a_file_on_the_site(self):
+        self.build()
+        page = self.read("suppliers", "yotpo", "index.html")
+        links = [link for link in re.findall(r'\b(?:href|src)="([^"]*)"', page)
+                 if not link.startswith(("https:", "#"))]
+        self.assertIn("../../app.js", links)
+        self.assertIn("../../style.css", links)
+        for link in links:
+            target = self.out / "suppliers" / "yotpo" / link
+            if link.endswith("/"):
+                target = target / "index.html"
+            self.assertTrue(target.is_file(), link)
+
+    def test_the_yotpo_page_has_its_own_title_and_link_preview(self):
+        self.build()
+        page = self.read("suppliers", "yotpo", "index.html")
+        self.assertEqual(re.findall(r"<title>([^<]*)</title>", page), ["Yotpo breaches | Breach Tracker"])
+        self.assertEqual(len(re.findall(r'<meta name="description"', page)), 1)
+        self.assertIn('<meta property="og:title" content="Yotpo breaches">', page)
+        self.assertIn(f'<meta property="og:url" content="{SITE}suppliers/yotpo/">', page)
 
     def test_the_menu_links_to_the_yotpo_page(self):
         self.build()

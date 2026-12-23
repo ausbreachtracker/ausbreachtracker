@@ -7,8 +7,8 @@
     for people. It links to each report's page.
   * stats/ : bar charts of the reports by month, day of the week, sector, kind
     of data leaked and supplier, and of how long breaches took to be made public.
-  * suppliers/yotpo/ : every report whose breach came through Yotpo, newest
-    first, with the same cards as the main page.
+  * suppliers/yotpo/ : the main page, opened with "yotpo" in its search and
+    in the compact view, to show the reports whose breach came through Yotpo.
   * feed.xml : the newest reports, and updates to reports, as an RSS feed.
   * sitemap.xml and robots.txt : tell search engines where the pages are.
 
@@ -24,6 +24,7 @@ Every piece of text is escaped before it is written.
 from __future__ import annotations
 
 import html
+import re
 import unicodedata
 from collections import Counter
 from datetime import date, datetime, timezone
@@ -163,6 +164,19 @@ def report_card(record: dict, sectors: dict) -> str:
     return "\n".join(lines)
 
 
+def preview_tags(preview: dict, description: str) -> list[str]:
+    """The lines in a page's head that make up its link preview."""
+    return [
+        f'<meta property="og:type" content="{preview["type"]}">',
+        f'<meta property="og:site_name" content="{esc(preview["site_name"])}">',
+        f'<meta property="og:title" content="{esc(preview["title"])}">',
+        f'<meta property="og:description" content="{esc(description)}">',
+        f'<meta property="og:url" content="{esc(preview["url"])}">',
+        f'<meta property="og:image" content="{esc(preview["image"])}">',
+        f'<meta property="og:image:alt" content="{esc(PREVIEW_ALT)}">',
+    ]
+
+
 def page(*, up: str, title: str, description: str, heading: str, intro: str,
          counts: str, counts_more: str = "", top_links: list[tuple[str, str]], main: str,
          footer_links: list[tuple[str, str]], preview: dict | None,
@@ -191,15 +205,7 @@ def page(*, up: str, title: str, description: str, heading: str, intro: str,
         head.append(f'<link rel="alternate" type="application/rss+xml" '
                     f'title="{esc(feed["title"])}" href="{esc(feed["url"])}">')
     if preview:
-        head += [
-            f'<meta property="og:type" content="{preview["type"]}">',
-            f'<meta property="og:site_name" content="{esc(preview["site_name"])}">',
-            f'<meta property="og:title" content="{esc(preview["title"])}">',
-            f'<meta property="og:description" content="{esc(description)}">',
-            f'<meta property="og:url" content="{esc(preview["url"])}">',
-            f'<meta property="og:image" content="{esc(preview["image"])}">',
-            f'<meta property="og:image:alt" content="{esc(PREVIEW_ALT)}">',
-        ]
+        head += preview_tags(preview, description)
     head += [
         f'<link rel="icon" href="{up}icon.svg" type="image/svg+xml">',
         f'<link rel="preload" href="{up}fonts/overpass-latin-wght-normal.woff2" as="font" '
@@ -504,31 +510,26 @@ def stats_page(records: list[dict], settings: dict, site_url: str, repo_url: str
     )
 
 
-def supplier_page(records: list[dict], settings: dict, site_url: str, repo_url: str) -> str:
-    """Every report whose breach came through Yotpo, newest first, with the
-    same cards as the main page."""
+def supplier_page(main_page: str, settings: dict, site_url: str) -> str:
+    """The main page, opened with "yotpo" in its search and in the compact
+    view. `main_page` is site/index.html. app.js reads the two data-
+    attributes added here and does the rest."""
     site = settings["site"]
-    # Newest first already.
-    reports = [record for record in records if record["third_party"] == "Yotpo"]
-    count = len(reports)
-    preview = None
+    title = "Yotpo breaches"
+    description = f"Every report on {site['title']} where the breach came through Yotpo, newest first."
+    head = [f"<title>{esc(title)} | {esc(site['title'])}</title>",
+            f'<meta name="description" content="{esc(description)}">']
     if site_url:
-        preview = {"type": "website", "site_name": site["title"], "title": "Yotpo breaches",
-                   "url": f"{site_url}suppliers/yotpo/", "image": f"{site_url}{PREVIEW_IMAGE}"}
-    return page(
-        up="../../", title=f"Yotpo breaches | {site['title']}",
-        description=f"Every report on {site['title']} where the breach came through Yotpo, newest first.",
-        heading="Yotpo breaches",
-        intro=(f"Every report on {site['title']} where the breach came through Yotpo, "
-               "an outside supplier, newest first."),
-        counts=f"{count} report{'' if count == 1 else 's'}.",
-        top_links=[("All reports, newest first", "../../")],
-        main=('<section class="day">\n'
-              + "\n".join(report_card(record, settings["sectors"]) for record in reports)
-              + "\n</section>"),
-        footer_links=footer_links("../../", "../../breaches/", site_url, repo_url),
-        preview=preview, listed=True, feed=feed_link(settings, site_url),
-    )
+        head += preview_tags({"type": "website", "site_name": site["title"], "title": title,
+                              "url": f"{site_url}suppliers/yotpo/",
+                              "image": f"{site_url}{PREVIEW_IMAGE}"}, description)
+    # The page sits two folders down, so the main page's own links need to
+    # lead back up. Full addresses and links within the page stay as they are.
+    text = re.sub(r'\b(href|src)="(?!https:|#)', r'\1="../../', main_page)
+    text = text.replace('<html lang="en-AU">',
+                        '<html lang="en-AU" data-up="../../" data-search="yotpo">', 1)
+    return re.sub(r'<title>.*?</title>\s*<meta name="description"[^>]*>',
+                  lambda _: "\n".join(head), text, count=1)
 
 
 def feed_time(value: str) -> datetime:
@@ -653,7 +654,8 @@ def write(out: Path, records: list[dict], settings: dict, site_url: str,
         stats_page(records, settings, site_url, repo_url, now), encoding="utf-8")
     (out / "suppliers" / "yotpo").mkdir(parents=True)
     (out / "suppliers" / "yotpo" / "index.html").write_text(
-        supplier_page(records, settings, site_url, repo_url), encoding="utf-8")
+        supplier_page((out / "index.html").read_text(encoding="utf-8"), settings, site_url),
+        encoding="utf-8")
     if site_url:
         (out / "feed.xml").write_text(feed(records, settings, site_url, now), encoding="utf-8")
         (out / "sitemap.xml").write_text(sitemap(records, site_url), encoding="utf-8")

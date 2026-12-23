@@ -27,11 +27,20 @@
   var state = { data: null, q: "", from: "", to: "", sector: "", status: "", sort: "newest" };
   var feed = document.getElementById("feed");
 
+  // The site builder also writes a copy of this page that opens with a search
+  // filled in (suppliers/yotpo/, see tools/tracker/pages.py). Its <html> tag
+  // holds the search, and the way back to the main page's folder. Both are
+  // empty on the main page.
+  var preset = document.documentElement.getAttribute("data-search") || "";
+  var up = document.documentElement.getAttribute("data-up") || "";
+
   // The compact view: a table with one line per report, and + to open the
   // full report. The page address chooses it (?view=compact), so nothing is
-  // saved in the browser.
+  // saved in the browser. A page with a search filled in starts in the
+  // compact view, and ?view=full gives its full view.
+  var view = new URLSearchParams(window.location.search).get("view");
   var compact = {
-    on: new URLSearchParams(window.location.search).get("view") === "compact",
+    on: preset ? view !== "full" : view === "compact",
     sort: "newest",               // "newest", "oldest" or "az", set by the column headings
     open: Object.create(null)     // the reports opened with +, by id
   };
@@ -219,7 +228,7 @@
     if (typeof entry.id === "string" && ENTRY_ID.test(entry.id)) {
       var own = el("p", "entry__page");
       var ownLink = el("a", "", "Link to this report");
-      ownLink.href = "breaches/" + entry.id + "/";
+      ownLink.href = up + "breaches/" + entry.id + "/";
       own.appendChild(ownLink);
       body.appendChild(own);
     }
@@ -576,6 +585,11 @@
       state.q = ""; state.from = ""; state.to = ""; state.sector = ""; state.status = "";
       draw();
     });
+    if (preset) {
+      q.value = preset;
+      state.q = preset;
+      document.getElementById("finder").open = true;
+    }
     // In the compact view the column headings set the order instead.
     if (compact.on) { sort.closest(".field").hidden = true; }
   }
@@ -586,7 +600,8 @@
     var unverified = entries.filter(function (entry) { return entry.status !== "verified"; }).length;
 
     if (site.title) {
-      document.title = site.title;
+      // A page with a search filled in keeps the title it was written with.
+      if (!preset) { document.title = site.title; }
       document.getElementById("site-title").textContent = site.title;
     }
     document.getElementById("site-tagline").textContent = site.tagline || "";
@@ -644,7 +659,11 @@
     // The switch between the full list and the compact table. It goes at the
     // top only, straight after the Breach Submission Guide.
     var viewLink = el("a", "", compact.on ? "Full View" : "Compact View");
-    viewLink.href = compact.on ? window.location.pathname : "?view=compact";
+    if (preset) {
+      viewLink.href = compact.on ? "?view=full" : window.location.pathname;
+    } else {
+      viewLink.href = compact.on ? window.location.pathname : "?view=compact";
+    }
     links.forEach(function (pair) {
       top.appendChild(pageLink(pair));
       if (pair === guide) { top.appendChild(viewLink); }
@@ -758,7 +777,7 @@
       "The list could not be loaded. Check your connection, then reload the page."));
   }
 
-  fetch("data.json", { cache: "no-cache" })
+  fetch(up + "data.json", { cache: "no-cache" })
     .then(function (response) {
       if (!response.ok) { throw new Error("HTTP " + response.status); }
       return response.json();
