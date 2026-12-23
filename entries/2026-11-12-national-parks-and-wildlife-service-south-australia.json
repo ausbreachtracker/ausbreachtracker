@@ -1,0 +1,18 @@
+{
+  "organisation": "National Parks and Wildlife Service South Australia",
+  "parent": "Department for Environment and Water",
+  "sector": "government",
+  "disclosed": "2026-11-12",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.abc.net.au/news/2026-11-12/queensland-parks-booking-system-hacked/107376788",
+    "https://www.parks.sa.gov.au/cyber-security-incident-update-information-for-customers"
+  ],
+  "data_exposed": [
+    "names",
+    "other"
+  ],
+  "third_party": "Bookeasy",
+  "summary": "South Australia's parks service said customers' names, contact details and booking information were or may have been accessed in an incident at Bookeasy, its booking provider. It contacted people who booked in the past 12 months, and said there was no evidence credit card details were accessed."
+}
