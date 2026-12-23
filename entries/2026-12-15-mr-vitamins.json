@@ -3,18 +3,21 @@
   "parent": "",
   "sector": "retail",
   "disclosed": "2026-12-15",
+  "updated": "2026-12-23",
   "occurred": "2026-12-10",
   "occurred_is": "found",
   "sources": [
-    "https://thenightly.com.au/australia/listed-every-aussie-company-targeted-by-hacks-c-23282109",
-    "https://eftm.com/2026/12/kmart-cyber-breach-yotpo-285255",
-    "https://www.abc.net.au/news/2026-12-17/yotpo-data-breach-hits-major-retailers-kathmandu-ripcurl/107511614"
+    "https://mrvitamins.com.au/pages/notice",
+    "https://www.abc.net.au/news/2026-12-17/yotpo-data-breach-hits-major-retailers-kathmandu-ripcurl/107511614",
+    "https://thenightly.com.au/australia/listed-every-aussie-company-targeted-by-hacks-c-23282109"
   ],
   "data_exposed": [
     "names",
     "email addresses",
-    "phone numbers"
+    "phone numbers",
+    "home addresses",
+    "order history"
   ],
   "third_party": "Yotpo",
-  "summary": "Mr Vitamins is on The Nightly's list of brands affected by the breach at Yotpo, a provider of product reviews and loyalty programs for online stores. The list says customer names, email addresses and phone numbers were exposed."
+  "summary": "Mr Vitamins said data downloaded from Yotpo, which runs its product reviews, may include customer names, email addresses and phone numbers. For some customers it may also include order numbers, product names and postal addresses. Passwords and payment details were not involved."
 }
