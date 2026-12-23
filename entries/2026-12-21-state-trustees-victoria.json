@@ -1,0 +1,16 @@
+{
+  "organisation": "State Trustees Victoria",
+  "parent": "",
+  "sector": "government",
+  "disclosed": "2026-12-21",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.theguardian.com/australia-news/2026/dec/23/several-government-bodies-shut-down-online-services-over-christmas-break-amid-australias-cyber-attack-crisis"
+  ],
+  "data_exposed": [
+    "financial details"
+  ],
+  "third_party": "",
+  "summary": "State Trustees Victoria emailed clients on 21 December about a data breach, The Guardian reported. Its chief executive said limited bank details were affected in a very small number of cases. Usernames, passwords, wills, power of attorney documents and superannuation details were not accessed."
+}
