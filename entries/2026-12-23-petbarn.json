@@ -1,6 +1,6 @@
 {
   "organisation": "Petbarn",
-  "parent": "",
+  "parent": "Greencross Pet Wellness Company",
   "sector": "retail",
   "disclosed": "2026-12-23",
   "occurred": "2026-12-18",
@@ -19,5 +19,5 @@
     "other"
   ],
   "third_party": "",
-  "summary": "Petbarn told customers someone accessed one of its customer databases on 18 and 19 December. It may have held contact and order details, dates of birth, gender, IP addresses and incomplete card or PayPal details. It said full card numbers, security codes and PayPal passwords were not accessed."
+  "summary": "Petbarn told customers someone accessed one of its customer databases on 18 December. The data may include contact and order details, dates of birth, gender, IP addresses and incomplete card or PayPal details. Petbarn said full card numbers were not stored there. It is still investigating."
 }
