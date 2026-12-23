@@ -1,0 +1,23 @@
+{
+  "organisation": "MatchWorks",
+  "parent": "genU (Karingal St Laurence Limited)",
+  "sector": "other",
+  "disclosed": "2026-12-23",
+  "occurred": "2026-12-21",
+  "occurred_is": "about",
+  "sources": [
+    "https://www.matchworks.com.au/news/data-breach-december-2026/"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers",
+    "home addresses",
+    "dates of birth",
+    "financial details",
+    "health information",
+    "employment records"
+  ],
+  "third_party": "",
+  "summary": "more info I found www(dot)ransomware(dot)live/id/bWF0Y2h3b3Jrcy5jb20uYXVAMjAyNyBEYXRhbGVha3M"
+}
