@@ -1,0 +1,18 @@
+{
+  "organisation": "Billini",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-16",
+  "occurred": "2026-12-11",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.billini.com/pages/data-breach-notice"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers"
+  ],
+  "third_party": "Yotpo",
+  "summary": "Billini said Yotpo, a service provider it uses, told it on 11 December that some of its customer data was exposed. Full names, email addresses and mobile numbers may be involved. It said card and other financial details, passwords and transaction histories were not stored on the affected system."
+}
