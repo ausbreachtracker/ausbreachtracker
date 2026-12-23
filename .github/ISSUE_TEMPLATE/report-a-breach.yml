@@ -136,8 +136,9 @@ body:
     attributes:
       label: Short summary in your own words (optional)
       description: |
-        One or two plain sentences, up to 300 characters. No web addresses.
-        Example: "The store said a supplier's system was accessed, exposing customer names, emails and order details. It said no payment details were taken."
+        One or two plain sentences, up to 300 characters. No web addresses. Use the notice's own words for what happened: if it says "accessed", don't write "stolen".
+
+        Example: "Example Co said customer files were accessed in a data breach. It is still working out what information was involved."
   - type: checkboxes
     id: privacy
     attributes:
