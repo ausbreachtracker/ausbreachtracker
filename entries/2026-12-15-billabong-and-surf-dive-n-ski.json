@@ -1,0 +1,20 @@
+{
+  "organisation": "Billabong and Surf Dive 'n Ski",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-15",
+  "occurred": "2026-12-10",
+  "occurred_is": "found",
+  "sources": [
+    "https://billabong.gorgias.help/en-US/yotpo-data-security-incident-9574227"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers",
+    "home addresses",
+    "order history"
+  ],
+  "third_party": "Yotpo",
+  "summary": "Billabong said Yotpo, which runs loyalty services for its Australian online stores, told it on 10 December that someone had downloaded data. Names, emails, phone numbers, postal addresses and some order details may be involved, but not card details or passwords. Surf Dive 'n Ski is also affected."
+}
