@@ -220,7 +220,7 @@ export function savedPage(url) {
 <p>The public page on GitHub shows them now:</p>
 <a class="issue" href="${escape(url)}">${escape(url.replace(/^https:\/\//, ""))}</a>
 <p>They are added to the report waiting to be checked within a few minutes. If they can't be, a note on that page says why.</p>
-<p>Your edit code still works until the report is published or closed, or someone here changes its wording.</p>
+<p>Your edit code still works until the report is published or closed, or a Breach Tracker database maintainer changes its wording.</p>
 <p><a href="${TRACKER_URL}"><strong>Back to the tracker</strong></a></p>
 </div>`, "Edit your report", EDIT_TAGLINE);
 }
@@ -229,12 +229,12 @@ function codeNote(code) {
   return `<div class="note">
 <h2>Your edit code</h2>
 <p class="code">${escape(code)}</p>
-<p>Use it at <a href="/edit">report.ausbreachtracker.com/edit</a> to fix or add something while your report waits to be checked.</p>
+<p>Use it at <a href="/edit">report.ausbreachtracker.com/edit</a> to fix or add something to the report you've just submitted.</p>
 <ul>
 <li><strong>Save it now. It's shown only once.</strong> The code is random and we don't keep a copy, so nobody can look it up or work it out again, not even us. It's up to you to keep it.</li>
 <li>You can edit a report up to 10 times.</li>
 <li>Keep it private. Anyone who has it can edit your report.</li>
-<li>It stops working once the report is verified or closed, or someone here changes its wording.</li>
+<li>It stops working once the report is verified or closed, or a Breach Tracker database maintainer changes its wording.</li>
 <li>Editing doesn't erase what you sent before. Anyone can still see the earlier version on GitHub.</li>
 </ul>
 </div>`;

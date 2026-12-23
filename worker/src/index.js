@@ -51,7 +51,7 @@ export const BANNERS = {
   busy: "Please wait a minute and try again.",
   daily: "We've had a lot of reports today. Please try again tomorrow, or use the GitHub form.",
   wrongCode: "That code doesn't match a report. Please check it and try again.",
-  closed: "This report can't be edited any more. That happens once it is published or closed, once someone here has changed its wording, or after 10 edits. If you have something new to add, please send a new report.",
+  closed: "This report can't be edited any more. That happens once it is published or closed, once a Breach Tracker database maintainer has changed its wording, or after 10 edits. If you have something new to add, please send a new report.",
   notOpened: "Your report couldn't be opened because GitHub didn't answer. Please try again in a few minutes.",
   notSaved: "Your changes weren't saved because GitHub didn't answer. Please try again in a few minutes.",
   github: "Your report wasn't sent because GitHub didn't answer. Please try again in a few minutes.",
