@@ -145,7 +145,7 @@ export function formPage({ stamp, answers = {}, problems = {}, banner = "" }) {
     textInput("third_party", given, problems,
       'Sometimes the breach happens at a supplier, not the organisation itself. Examples: "Yotpo", "Bazaarvoice".', true),
     wrap(problems, "summary", label("summary", "summary", true)
-      + help("One or two plain sentences, up to 300 characters. No web addresses.", "summary-help")
+      + help(`One or two plain sentences, up to 300 characters. No web addresses. Use the notice's own words for what happened: if it says "accessed", don't write "stolen".<br><br>Example: "Example Co said customer files were accessed in a data breach. It is still working out what information was involved."`, "summary-help")
       + error(problems, "summary")
       + `<textarea id="summary" name="summary" rows="4" maxlength="600" aria-describedby="${described(problems, "summary")}">${escape(given.summary)}</textarea>`),
     `<div class="q tick${problems.privacy ? " bad" : ""}"><p class="q__label">Before you send</p>${error(problems, "privacy")}`
