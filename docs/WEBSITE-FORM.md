@@ -25,7 +25,8 @@ with its code in `worker/`.
    tracker's own GitHub App. The App can only read and write issues on this
    repository, nothing else.
 5. The visitor sees a link to the issue, where the robot will reply. Reading
-   it needs no account.
+   it needs no account. They also see an edit code, once (see "Edit codes"
+   below).
 6. From the issue onwards, the report goes through the same steps as one from
    GitHub's form. The "Report form" workflow turns it into a pull request, and
    the robot checks it and holds it for a person. See "Reports from the website
@@ -33,7 +34,33 @@ with its code in `worker/`.
 
 Nothing about the visitor is kept: the form sets no cookies, Cloudflare's
 request logs are switched off for this Worker (`observability` in
-`worker/wrangler.jsonc`), and the issue holds only the answers.
+`worker/wrangler.jsonc`), and the issue holds only the answers and a
+fingerprint of the edit code. The visitor's IP address is not part of the
+report. Cloudflare does see it, as any website's host does: it counts sends from
+each connection with it, and its dashboard may list addresses.
+
+## Edit codes
+
+A person can change a website report while it waits, at
+report.ausbreachtracker.com/edit, with the code they were shown when they sent
+it.
+
+- **The code is random and is not kept.** The issue holds a SHA-256 fingerprint
+  of it, in a hidden line. That can check a code, but nobody can get the code
+  back from it. A lost code can't be looked up or made again. The person has to
+  send a new report.
+- **Saving rewrites the issue.** The "Report form" workflow then puts the new
+  answers in the pull request and leaves a comment there, so you know to check
+  it again. The robot checks it again too. GitHub keeps the earlier text in the
+  issue's edit history, which anyone can read.
+- **A code stops working** when the issue is closed, which happens when the
+  report is merged or its pull request is closed; when anyone else pushes a
+  change to the pull request; or after 10 edits. In the last two cases the issue
+  is labelled `editing-closed`. Remove that label only if the pull request holds
+  no changes but the robot's own. To stop edits to a report yourself, add it.
+- **An edit that can't be added** to the pull request leaves the pull request as
+  it was, and the robot says why on the issue.
+- Reports sent before edit codes existed have none.
 
 ## Setting it up
 
@@ -120,6 +147,10 @@ Then delete the `.pem` file from your computer.
 - **How close two dates can be to count as the same breach**: change
   `WINDOW_DAYS` in `worker/src/duplicates.js` and `duplicate_window_days` under
   `limits` in `config/settings.json`, to the same number.
+- **How many times a report can be edited**: change `MAX_EDITS` in
+  `tools/tracker/intake.py`, and the number in the `closed` message in
+  `worker/src/index.js`, in `codeNote` in `worker/src/page.js` and in
+  `README.md`.
 - **The questions**: the questions and their choices must be word for word the
   same in `.github/ISSUE_TEMPLATE/report-a-breach.yml`,
   `worker/src/questions.js` and `tools/tracker/intake.py`. Change all three. The

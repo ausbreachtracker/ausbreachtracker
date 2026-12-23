@@ -22,7 +22,10 @@ const WIDE = new Set([
   "The notice or article doesn't say",
 ]);
 
-function shell(title, main) {
+const REPORT_TAGLINE = "Tell us about a hack or data leak affecting Australians. No account needed, and we don't ask who you are.";
+const EDIT_TAGLINE = "Change a report you sent, using the edit code you were given.";
+
+function shell(title, main, heading = "Report a breach", tagline = REPORT_TAGLINE) {
   return `<!doctype html>
 <html lang="en-AU">
 <head>
@@ -38,13 +41,13 @@ function shell(title, main) {
 <div class="page">
 <p class="crumb"><a href="${TRACKER_URL}">&larr; Back to the tracker</a></p>
 <header class="masthead">
-<h1>Report a breach</h1>
-<p class="masthead__tagline">Tell us about a hack or data leak affecting Australians. No account needed, and we don't ask who you are.</p>
+<h1>${heading}</h1>
+<p class="masthead__tagline">${tagline}</p>
 </header>
 <main id="main">
 ${main}
 </main>
-<footer class="footer"><p class="footer__note">This page sets no cookies, stores nothing in your browser and loads nothing from other websites.</p></footer>
+<footer class="footer"><p class="footer__note">This page sets no cookies, stores nothing in your browser and loads nothing from other websites. Your report doesn't include your IP address.</p></footer>
 </div>
 </body>
 </html>
@@ -111,8 +114,9 @@ function duplicateWarning(duplicates) {
  * The form. `answers` and `problems` fill it back in after a mistake.
  * `duplicates` are reports that may be the same, to warn about. `seen` are the
  * keys of the ones this person has been warned about, so they are asked once.
+ * `editing` is { code, number, url } when the form changes a report already sent.
  */
-export function formPage({ stamp, answers = {}, problems = {}, banner = "", duplicates = [], seen = [] }) {
+export function formPage({ stamp, answers = {}, problems = {}, banner = "", duplicates = [], seen = [], editing = null }) {
   const given = {
     organisation: "", parent: "", sector: "", disclosed: "", occurred: "", occurred_is: "",
     sources: [], data_exposed: [], third_party: "", summary: "", privacy: false, ...answers,
@@ -124,8 +128,11 @@ export function formPage({ stamp, answers = {}, problems = {}, banner = "", dupl
       ? `<div class="banner" role="alert">${escape(banner)}</div>`
       : count
         ? `<div class="banner" role="alert">Please fix the ${count === 1 ? "point" : `${count} points`} marked below and send again.</div>`
-        : `<div class="intro">
+        : editing
+          ? editIntro(editing)
+          : `<div class="intro">
 <p>Your report becomes a public page on GitHub. A person checks every report sent from this form before it appears on the tracker.</p>
+<p class="alt">Already sent a report and kept your edit code? <a href="/edit">Edit your report</a>.</p>
 <p class="alt">Have a GitHub account? You can also use the <a href="${GITHUB_FORM_URL}">GitHub form</a>.</p>
 </div>
 <div class="note">
@@ -170,23 +177,78 @@ export function formPage({ stamp, answers = {}, problems = {}, banner = "", dupl
       + `<label><input type="checkbox" name="privacy" value="yes"${given.privacy ? " checked" : ""} required> ${escape(PRIVACY_LABEL)}</label></div>`,
   ].join("\n");
 
-  return shell("Report a breach", `${top}
-<form class="report" id="report" method="post" action="/">
-<input type="hidden" name="stamp" value="${escape(stamp)}">
+  const button = editing ? "Save changes" : duplicates.length ? "Send anyway" : "Send report";
+  return shell(editing ? "Edit your report" : "Report a breach", `${top}
+<form class="report" id="report" method="post" action="${editing ? "/edit" : "/"}">
+${editing ? `<input type="hidden" name="save" value="yes">
+<input type="hidden" name="code" value="${escape(editing.code)}">
+` : ""}<input type="hidden" name="stamp" value="${escape(stamp)}">
 <input type="hidden" name="seen" value="${escape(seen.join(" "))}">
 <div class="hp" aria-hidden="true"><label for="website_url">Leave this empty</label><input type="text" id="website_url" name="website_url" tabindex="-1" autocomplete="off"></div>
 ${fields}
-<button type="submit" class="send">${duplicates.length ? "Send anyway" : "Send report"}</button>
-</form>`);
+<button type="submit" class="send">${button}</button>
+</form>`, ...(editing ? ["Edit your report", EDIT_TAGLINE] : []));
 }
 
-/** After a report was sent. `url` is the public issue, or empty when there is none to show. */
-export function thanksPage(url) {
+function editIntro({ number, url }) {
+  return `<div class="intro">
+<p>You're editing <a href="${escape(url)}" target="_blank" rel="noopener">report #${escape(number)}</a> (opens in a new tab). Change what you need, then press <strong>Save changes</strong>.</p>
+</div>
+<div class="note note--warn"><p><strong>Saving doesn't erase what you sent before.</strong> Anyone can still see the earlier version on GitHub. Never paste an email, a screenshot or anyone's personal details.</p></div>`;
+}
+
+/** Where someone types the edit code for a report they sent. */
+export function codePage({ code = "", problem = "" } = {}) {
+  const top = problem ? `<div class="banner" role="alert">${escape(problem)}</div>` : "";
+  return shell("Edit your report", `${top}
+<form class="report report--first" method="post" action="/edit">
+<div class="q"><label class="q__label" for="code">Your edit code</label>
+<p class="q__help" id="code-help">It was shown once, after you sent the report. It starts with the report's number.</p>
+<input type="text" id="code" name="code" maxlength="60" value="${escape(code)}" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-describedby="code-help" required></div>
+<button type="submit" class="send">Open my report</button>
+</form>
+<div class="note">
+<h2>Lost your code?</h2>
+<p>We can't look it up or make a new one, because we don't keep codes or know who sent a report. You can <a href="/">send a new report</a> instead.</p>
+</div>`, "Edit your report", EDIT_TAGLINE);
+}
+
+/** After changes were saved. */
+export function savedPage(url) {
+  return shell("Changes saved", `<div class="done">
+<h2>Your changes are saved.</h2>
+<p>The public page on GitHub shows them now:</p>
+<a class="issue" href="${escape(url)}">${escape(url.replace(/^https:\/\//, ""))}</a>
+<p>They are added to the report waiting to be checked within a few minutes. If they can't be, a note on that page says why.</p>
+<p>Your edit code still works until the report is published or closed, or a Breach Tracker database maintainer changes its wording.</p>
+<p><a href="${TRACKER_URL}"><strong>Back to the tracker</strong></a></p>
+</div>`, "Edit your report", EDIT_TAGLINE);
+}
+
+function codeNote(code) {
+  return `<div class="note">
+<h2>Your edit code</h2>
+<p class="code">${escape(code)}</p>
+<p>Use it at <a href="/edit">report.ausbreachtracker.com/edit</a> to fix or add something to the report you've just submitted.</p>
+<ul>
+<li><strong>Save it now. It's shown only once.</strong> The code is random and we don't keep a copy, so nobody can look it up or work it out again, not even us. It's up to you to keep it.</li>
+<li>You can edit a report up to 10 times.</li>
+<li>Keep it private. Anyone who has it can edit your report.</li>
+<li>It stops working once the report is verified or closed, or a Breach Tracker database maintainer changes its wording.</li>
+<li>Editing doesn't erase what you sent before. Anyone can still see the earlier version on GitHub.</li>
+</ul>
+</div>`;
+}
+
+/** After a report was sent. `url` is the public issue, or empty when there is
+ *  none to show. `code` is the edit code, which is never shown again. */
+export function thanksPage(url, code = "") {
   const link = url
     ? `<p>It is now a public page on GitHub:</p>
 <a class="issue" href="${escape(url)}">${escape(url.replace(/^https:\/\//, ""))}</a>
 <ol class="steps"><li>A robot checks it within about 15 minutes and replies there.</li><li>A person then checks it before it appears on the tracker.</li></ol>
-<p>You don't need an account to read the replies. Keep the link if you want to follow it.</p>`
+<p>You don't need an account to read the replies. Keep the link if you want to follow it.</p>
+${codeNote(code)}`
     : "<p>A person will check it before it appears on the tracker.</p>";
   return shell("Thanks", `<div class="done">
 <h2>Thanks, your report is in.</h2>

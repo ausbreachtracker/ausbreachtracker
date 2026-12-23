@@ -277,6 +277,26 @@ class GitPlumbing(unittest.TestCase):
         with self.assertRaises(GitHubError):
             self.gh.branch_exists("bad name")
 
+    def test_an_edited_report_replaces_its_branch_unless_someone_else_pushed(self):
+        branch, path = "form/issue-12", self.work / "entries" / f"{GOOD_ID}.json"
+        start = git(self.work, "rev-parse", "HEAD").strip()
+        def write(parent, replacing=""):
+            git(self.work, "reset", "-q", "--hard", start)      # each run starts from main
+            path.write_text(json.dumps(good_entry(parent=parent)))
+            self.gh.commit_and_push(branch, f"entries/{GOOD_ID}.json", "Report form", replacing)
+            return git(self.work, "rev-parse", "HEAD").strip()
+        first = write("One")
+        second = write("Two", replacing=first)
+        git(self.author, "fetch", "-q", "origin")
+        self.assertEqual(git(self.author, "rev-parse", f"origin/{branch}").strip(), second)
+        self.assertEqual(git(self.author, "rev-list", "--count", f"{start}..origin/{branch}").strip(), "1")
+        with self.assertRaises(GitHubError):
+            write("Three", replacing=first)                     # the branch has moved on
+        git(self.author, "fetch", "-q", "origin")
+        self.assertEqual(git(self.author, "rev-parse", f"origin/{branch}").strip(), second)
+        with self.assertRaises(GitHubError):
+            write("Four", replacing="main")
+
     def test_interrupted_download_leftovers_are_removed(self):
         pack = self.work / ".git" / "objects" / "pack"
         pack.mkdir(parents=True, exist_ok=True)

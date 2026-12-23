@@ -6,31 +6,37 @@ name: Report form
 #      "Tracker" workflow checks it like any other submission. The person is
 #      told on their issue what happened. Issues that are not form reports
 #      are left alone.
+#      When the website form changes the text of a report it sent, for someone
+#      with an edit code, the same job updates that pull request.
 #   2. When a pull request made that way is closed without being merged, the
 #      report's issue is closed too, with a note pointing at the pull request.
 #      (A merged one closes its issue by itself.)
+#   3. When a person pushes to a pull request that came from the website form,
+#      its issue is labelled "editing-closed", so the sender can't change it.
 #
 # When it runs
-#   - Job 1 whenever an issue is opened, but ONLY when the repository variable
-#     TRACKER_AUTORUN is "on": the same switch as the robot.
-#   - Job 2 whenever a pull request is closed. It does nothing unless the pull
-#     request came from the form. It uses the ordinary pull_request trigger,
-#     not pull_request_target, which GitHub blocks on public repositories by
-#     default. For a pull request from a fork its token is read-only, which is
-#     fine: such a pull request never came from the form, so the job only
-#     reads it and stops.
+#   - Job 1 whenever an issue is opened, or a robot account edits one, but
+#     ONLY when the repository variable TRACKER_AUTORUN is "on": the same
+#     switch as the robot.
+#   - Job 2 whenever a pull request is closed, and job 3 whenever someone pushes
+#     to one. They do nothing unless the pull request came from the form.
+#     GitHub starts no workflow for the pushes this workflow makes itself.
+#     Both use the ordinary pull_request trigger, not pull_request_target,
+#     which GitHub blocks on public repositories by default. For a pull
+#     request from a fork its token is read-only, which is fine: such a pull
+#     request never came from the form, so the job only reads it and stops.
 #
 # Safety notes
-#   - Only main is checked out, in both jobs. Nothing from an issue or a pull
+#   - Only main is checked out, in every job. Nothing from an issue or a pull
 #     request is run: the text goes to tools/tracker/intake.py through the
 #     environment, never on the command line, and is only read as data.
 #   - The action below is pinned to an exact commit, with the version beside.
 
 on:
   issues:
-    types: [opened]
+    types: [opened, edited]
   pull_request:
-    types: [closed]
+    types: [closed, synchronize]
 
 permissions: {}
 
@@ -41,7 +47,9 @@ concurrency:
 jobs:
   intake:
     name: Turn a form report into a pull request
-    if: github.event_name == 'issues' && vars.TRACKER_AUTORUN == 'on'
+    if: >-
+      github.event_name == 'issues' && vars.TRACKER_AUTORUN == 'on' &&
+      (github.event.action == 'opened' || github.event.sender.type == 'Bot')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -59,6 +67,8 @@ jobs:
       - name: Read the form and open a pull request
         env:
           GH_TOKEN: ${{ github.token }}
+          ISSUE_ACTION: ${{ github.event.action }}
+          ISSUE_EDITOR: ${{ github.event.sender.login }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
           ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
           ISSUE_AUTHOR_TYPE: ${{ github.event.issue.user.type }}
@@ -70,7 +80,7 @@ jobs:
 
   close:
     name: Close the report when its pull request is closed
-    if: github.event_name == 'pull_request' && github.event.pull_request.merged == false
+    if: github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == false
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -95,3 +105,32 @@ jobs:
           PYTHONPATH: tools
           PYTHONSAFEPATH: "1"
         run: python3 -m tracker.intake --closed-pull
+
+  lock:
+    name: Close editing when a person changes the pull request
+    if: >-
+      github.event_name == 'pull_request' && github.event.action == 'synchronize' &&
+      startsWith(github.event.pull_request.head.ref, 'form/issue-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Get the main branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Label the report's issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_AUTHOR_TYPE: ${{ github.event.pull_request.user.type }}
+          PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          PR_HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PYTHONPATH: tools
+          PYTHONSAFEPATH: "1"
+        run: python3 -m tracker.intake --changed-pull

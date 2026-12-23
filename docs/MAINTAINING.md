@@ -165,7 +165,8 @@ What you may see:
   is already listed for that date. Read the robot's note on the issue and
   decide. Close the issue when you are done.
 - **A held pull request from the form.** Review it as under "Reviewing a held
-  pull request". The person cannot change this pull request, so fix the file
+  pull request". The person cannot change this pull request themselves (one from
+  the website form can be changed with an edit code, see below), so fix the file
   on its branch yourself if it is nearly right, then merge. Closing the pull
   request without merging closes the issue as well, with a note pointing at
   the pull request, so put your reason on the pull request.
@@ -205,6 +206,10 @@ turns it into a pull request in the same way. What is different:
   person with the note "This report was sent through the website form, without
   a GitHub account". Review it like any held form report and merge it if it is
   right.
+- The person who sent it can change it with an edit code until you merge it,
+  close it or change its wording. The robot comments on the pull request each
+  time, so check it again before merging. See "Edit codes" in
+  [WEBSITE-FORM.md](WEBSITE-FORM.md).
 
 `app_login` under `website_form` must be the GitHub App's name as GitHub shows
 it on the issues it opens, ending in `[bot]`. Only issues opened by that App,
@@ -499,7 +504,7 @@ them altogether, see "Turning the form off" in
 | `tools/tracker/` | The robot and the site builder. Python, with nothing to install. The known-bad-site check also uses the `curl` program. |
 | `tools/tests/` | Checks for the tools. |
 | `.github/workflows/tracker.yml` | Tells GitHub when to run the robot. |
-| `.github/workflows/report-form.yml` | Tells GitHub to turn a form report into a pull request when it arrives, and to close its issue if that pull request is closed without being merged. |
+| `.github/workflows/report-form.yml` | Tells GitHub to turn a form report into a pull request when it arrives, to update that pull request when the sender edits a website report, and to close its issue if that pull request is closed without being merged. |
 | `SECURITY.md` | How to report a security problem privately. |
 | `worker/` | The website report form, a Cloudflare Worker of its own. How it works and how to set it up: [WEBSITE-FORM.md](WEBSITE-FORM.md). |
 

@@ -6,6 +6,10 @@
 //           then turns the issue into a pull request, and the robot holds it
 //           for a person. See docs/MAINTAINING.md, "Reports from the website form".
 //
+//   GET  /edit  asks for the edit code of a report already sent.
+//   POST /edit  opens that report in the form, and saves the changes to its
+//           issue. The workflow then updates the pull request. See edit.js.
+//
 // Before anything reaches GitHub, a report must pass these, in this order:
 //   - a hidden field that people never see is still empty (robots fill it in;
 //     they are shown the thank-you page and nothing is sent),
@@ -21,8 +25,9 @@
 // Nothing about the visitor is kept or passed on: no cookies, no logs (see
 // wrangler.jsonc), and the issue holds only the answers.
 
-import { readForm, issueFor } from "./check.js";
-import { formPage, thanksPage } from "./page.js";
+import { answersFrom, readForm, issueFor } from "./check.js";
+import { checkLine, codeFor, findReport, makeSecret, readCode } from "./edit.js";
+import { codePage, formPage, savedPage, thanksPage } from "./page.js";
 import { makeStamp, checkStamp } from "./stamp.js";
 import { findDuplicates } from "./duplicates.js";
 import { GitHub, GitHubError } from "./github.js";
@@ -45,6 +50,10 @@ export const BANNERS = {
   stale: "This page was open for a long time. Please check your answers and press Send report again.",
   busy: "Please wait a minute and try again.",
   daily: "We've had a lot of reports today. Please try again tomorrow, or use the GitHub form.",
+  wrongCode: "That code doesn't match a report. Please check it and try again.",
+  closed: "This report can't be edited any more. That happens once it is published or closed, once a Breach Tracker database maintainer has changed its wording, or after 10 edits. If you have something new to add, please send a new report.",
+  notOpened: "Your report couldn't be opened because GitHub didn't answer. Please try again in a few minutes.",
+  notSaved: "Your changes weren't saved because GitHub didn't answer. Please try again in a few minutes.",
   github: "Your report wasn't sent because GitHub didn't answer. Please try again in a few minutes.",
 };
 
@@ -57,29 +66,71 @@ export function latestToday(nowMs) {
   return new Date(nowMs + 14 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
 
+/** A connection may send 3 times a minute, counted by Cloudflare. */
+async function sentTooOften(request, env) {
+  const { success } = await env.RATE_LIMITER.limit({ key: request.headers.get("cf-connecting-ip") || "unknown" });
+  return !success;
+}
+
+/** The form a page sent back: { form }, or { problem, status } when it can't be read. */
+async function readBody(request) {
+  if (Number(request.headers.get("content-length") || 0) > MAX_BODY_BYTES) {
+    return { problem: BANNERS.tooBig, status: 413 };
+  }
+  try {
+    return { form: await request.formData() };
+  } catch {
+    return { problem: BANNERS.unreadable, status: 400 };
+  }
+}
+
+/** /edit: open a report with its edit code, then save the changes. */
+async function handleEdit(request, env, { now, fetcher }) {
+  if (request.method !== "POST") return page(codePage());
+  const { form, problem, status: refused } = await readBody(request);
+  if (problem) return page(codePage({ problem }), refused);
+
+  const code = String(form.get("code") ?? "").trim();
+  const saving = form.get("save") === "yes";
+  if (!readCode(code)) return page(codePage({ code, problem: BANNERS.wrongCode }), 422);
+  const { answers, problems } = saving ? readForm(form, latestToday(now)) : { answers: {}, problems: {} };
+  const number = readCode(code).number;
+  const editing = { code, number, url: `https://github.com/${env.GITHUB_REPO}/issues/${number}` };
+  const again = (changes, status) => page(saving
+    ? formPage({ stamp: "", answers, editing, ...changes })
+    : codePage({ code, problem: changes.banner }), status);
+  if (Object.keys(problems).length > 0) return again({ problems }, 422);
+  if (await sentTooOften(request, env)) return again({ banner: BANNERS.busy }, 429);
+
+  const github = new GitHub(env, fetcher, now / 1000);
+  try {
+    const found = await findReport(code, github, env.APP_LOGIN);
+    if (found.problem === "wrong") return page(codePage({ code, problem: BANNERS.wrongCode }), 422);
+    if (found.problem === "closed") return page(codePage({ problem: BANNERS.closed }), 409);
+    if (!saving) return page(formPage({ stamp: "", answers: answersFrom(found.issue.body), editing }));
+    const { title, body } = issueFor(answers, await checkLine(readCode(code).secret));
+    await github.updateIssue(number, title, body);
+    return page(savedPage(editing.url));
+  } catch (err) {
+    if (err instanceof GitHubError) return again({ banner: saving ? BANNERS.notSaved : BANNERS.notOpened }, 502);
+    throw err;
+  }
+}
+
 export async function handle(request, env, { now = Date.now(), fetcher = fetch } = {}) {
   const url = new URL(request.url);
-  if (url.pathname !== "/") {
+  if (url.pathname !== "/" && url.pathname !== "/edit") {
     return new Response("Not found", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } });
   }
-  const seconds = now / 1000;
-  const stamp = await makeStamp(env.FORM_SECRET, seconds);
-  if (request.method === "GET" || request.method === "HEAD") {
-    return page(formPage({ stamp }));
-  }
-  if (request.method !== "POST") {
+  if (!["GET", "HEAD", "POST"].includes(request.method)) {
     return new Response("Method not allowed", { status: 405, headers: { Allow: "GET, HEAD, POST" } });
   }
-
-  if (Number(request.headers.get("content-length") || 0) > MAX_BODY_BYTES) {
-    return page(formPage({ stamp, banner: BANNERS.tooBig }), 413);
-  }
-  let form;
-  try {
-    form = await request.formData();
-  } catch {
-    return page(formPage({ stamp, banner: BANNERS.unreadable }), 400);
-  }
+  if (url.pathname === "/edit") return handleEdit(request, env, { now, fetcher });
+  const seconds = now / 1000;
+  const stamp = await makeStamp(env.FORM_SECRET, seconds);
+  if (request.method !== "POST") return page(formPage({ stamp }));
+  const { form, problem, status } = await readBody(request);
+  if (problem) return page(formPage({ stamp, banner: problem }), status);
 
   if (String(form.get("website_url") ?? "") !== "") {
     return page(thanksPage(""));
@@ -92,8 +143,7 @@ export async function handle(request, env, { now = Date.now(), fetcher = fetch }
   if (timing !== "ok") return page(formPage({ stamp, answers, seen, banner: BANNERS.stale }), 400);
   if (Object.keys(problems).length > 0) return page(formPage({ stamp, answers, problems, seen }), 422);
 
-  const { success } = await env.RATE_LIMITER.limit({ key: request.headers.get("cf-connecting-ip") || "unknown" });
-  if (!success) return page(formPage({ stamp, answers, seen, banner: BANNERS.busy }), 429);
+  if (await sentTooOften(request, env)) return page(formPage({ stamp, answers, seen, banner: BANNERS.busy }), 429);
 
   const github = new GitHub(env, fetcher, seconds);
   try {
@@ -108,9 +158,10 @@ export async function handle(request, env, { now = Date.now(), fetcher = fetch }
         stamp: form.get("stamp"), answers, duplicates, seen: duplicates.map(({ key }) => key),
       }), 409);
     }
-    const { title, body } = issueFor(answers);
+    const secret = makeSecret();
+    const { title, body } = issueFor(answers, await checkLine(secret));
     const issue = await github.openIssue(title, body);
-    return page(thanksPage(issue.url));
+    return page(thanksPage(issue.url, codeFor(issue.number, secret)));
   } catch (err) {
     if (err instanceof GitHubError) return page(formPage({ stamp, answers, seen, banner: BANNERS.github }), 502);
     throw err;

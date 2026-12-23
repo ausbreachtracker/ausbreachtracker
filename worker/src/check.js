@@ -175,8 +175,36 @@ export function readForm(form, today) {
   return { answers, problems };
 }
 
-/** The issue's title and text, laid out the way GitHub writes a form report. */
-export function issueFor(answers) {
+/** The answers in an issue's text by question, or {} when it has none. The first one wins. */
+export function readIssue(body) {
+  const answers = {};
+  const parts = String(body ?? "").replace(/\r\n?/g, "\n").split(/^### (\S.*?)[ \t]*$/m);
+  for (let i = 1; i < parts.length; i += 2) {
+    const answer = parts[i + 1].trim();
+    answers[parts[i]] ??= answer === NO_RESPONSE || answer === "None" ? "" : answer;
+  }
+  return answers;
+}
+
+/** The answers in the text issueFor wrote, as readForm gives them, to fill the form back in.
+ *  The privacy box is left for the person to tick again. */
+export function answersFrom(body) {
+  const issue = readIssue(body);
+  const answers = Object.fromEntries(Object.entries(QUESTIONS).map(([field, question]) => [field, issue[question] ?? ""]));
+  // Some choices contain ", " themselves, so whole choices are taken off the front one by one.
+  let rest = answers.data_exposed;
+  answers.data_exposed = DATA_TYPES.filter((choice) => {
+    if (rest !== choice && !rest.startsWith(`${choice}, `)) return false;
+    rest = rest.slice(choice.length + 2);
+    return true;
+  });
+  answers.sources = answers.sources.split(/\s+/u).filter(Boolean);
+  return answers;
+}
+
+/** The issue's title and text, laid out the way GitHub writes a form report.
+ *  `hidden` is a line kept at the end that GitHub does not show. */
+export function issueFor(answers, hidden = "") {
   const value = {
     organisation: answers.organisation,
     parent: answers.parent,
@@ -196,6 +224,7 @@ export function issueFor(answers) {
     "_Sent through the website form at report.ausbreachtracker.com, without a GitHub account._",
     ...parts,
     `### ${PRIVACY_HEADING}\n\n- [X] ${PRIVACY_LABEL}`,
+    ...(hidden ? [hidden] : []),
   ].join("\n\n") + "\n";
   return { title: `Report: ${answers.organisation}`, body };
 }
