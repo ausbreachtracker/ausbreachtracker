@@ -3,14 +3,17 @@
   "parent": "",
   "sector": "health",
   "disclosed": "2026-12-09",
+  "updated": "2026-12-23",
   "occurred": "",
   "occurred_is": "",
   "sources": [
+    "https://4cyte.com.au/Announcement/",
     "https://www.cyberdaily.au/security/14556-exclusive-4cyte-pathology-investigating-data-breach-hacker-claims-lab-data-exposed"
   ],
   "data_exposed": [
+    "health information",
     "employment records"
   ],
   "third_party": "",
-  "summary": "4Cyte Pathology said unauthorised access affected one contained device and that some staff records may be involved. It said there was no evidence that patient test results were accessed. A group had listed the company on a public leak site and claimed to hold patient and laboratory data."
+  "summary": "4Cyte Pathology said unauthorised access was limited to one device. On 22 December it said limited health information of some patients, as well as some staff records, may have been accessed, but no test results. It is looking into a claim that stolen data was published online."
 }
