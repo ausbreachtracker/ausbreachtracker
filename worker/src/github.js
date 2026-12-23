@@ -5,7 +5,8 @@
 //   1. signs a short-lived token with the App's private key,
 //   2. looks up where the App is installed on the repository, and swaps the
 //      token for an installation token that lasts up to an hour,
-//   3. counts the App's issues in the last day, and opens the new issue.
+//   3. counts the App's issues in the last day, reads the open ones to look for
+//      the same breach, and opens the new issue.
 // Nothing about the person sending the report is passed to GitHub.
 
 const API = "https://api.github.com";
@@ -108,6 +109,16 @@ export class GitHub {
     return items.filter((item) => !item.pull_request
       && String(item.user?.login ?? "").toLowerCase() === login.toLowerCase()
       && String(item.created_at ?? "") >= since).length;
+  }
+
+  /** The open issues, newest first (one page of 100). */
+  async openIssues() {
+    const items = await call(
+      this.fetcher,
+      `/repos/${this.env.GITHUB_REPO}/issues?state=open&sort=created&direction=desc&per_page=100`,
+      await this.installationToken(),
+    );
+    return items.filter((item) => !item.pull_request);
   }
 
   /** Open the issue. Returns { number, url }. */

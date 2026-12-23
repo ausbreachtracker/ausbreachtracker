@@ -41,14 +41,18 @@ export function env(overrides = {}) {
   };
 }
 
-/** A stand-in for GitHub's API that records each call. */
-export function fakeGitHub({ recent = [], fail = false } = {}) {
+/** A stand-in for GitHub's API, and for the tracker's own data, that records each call. */
+export function fakeGitHub({ recent = [], open = [], entries = [], fail = false } = {}) {
   const calls = [];
   const fetcher = async (url, init = {}) => {
     calls.push({ url, method: init.method || "GET", headers: init.headers, body: init.body });
+    if (url === "https://ausbreachtracker.com/data.json") {
+      return entries === null ? new Response("no", { status: 503 }) : Response.json({ entries });
+    }
     if (fail) return new Response("{}", { status: 500 });
     if (url.endsWith("/installation")) return Response.json({ id: 678 });
     if (url.endsWith("/access_tokens")) return Response.json({ token: "installation-token" });
+    if (url.includes("/issues?state=open")) return Response.json(open);
     if (url.includes("/issues?")) return Response.json(recent);
     if (url.endsWith("/issues")) {
       return Response.json({ number: 123, html_url: "https://github.com/owner/tracker/issues/123" });

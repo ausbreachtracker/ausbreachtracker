@@ -42,8 +42,8 @@ from types import SimpleNamespace
 
 from . import validate
 from .github import LOGIN_RE, GitHub, GitHubError
-from .sweep import (INTAKE_MARKER, LABEL_REVIEW, LABELS, WEBSITE_MARKER, intake_of,
-                    parse_time, tidy)
+from .sweep import (INTAKE_MARKER, LABEL_REVIEW, LABELS, MAX_OPEN_LISTED, WEBSITE_MARKER,
+                    OpenReports, intake_of, parse_time, tidy)
 from .validate import FIX, Finding, fix
 
 LABEL_FIX = "needs-fix"
@@ -125,6 +125,7 @@ HELD_WEBSITE_RATE = (
     "Thanks for the report. The website form has sent several reports in the last day, "
     "so this one waits for a person."
 )
+MAY_REPEAT = "This may be the same breach as {numbers}, which {verb} still open.\n\n"
 HELD_EXISTS = (
     "Thanks for the report. The tracker already has an entry for this organisation on "
     "this date. A person will check whether this report adds anything."
@@ -305,6 +306,22 @@ def hold(gh: GitHub, issue: int, text: str) -> None:
     gh.add_label(issue, LABEL_REVIEW)
 
 
+def may_repeat(entry: dict, base: str, gh: GitHub, root: Path, settings: dict,
+               now: datetime) -> str:
+    """A line for the pull request when an open one may be the same report, so
+    it shows at once instead of after the robot's next run. Nothing if that
+    cannot be found out: the robot makes the same comparison later."""
+    try:
+        pulls = gh.list_pulls("open", base, "created", "desc", MAX_OPEN_LISTED)
+        found = OpenReports(gh, root, base, settings, now, pulls).matches(entry)
+    except GitHubError:
+        return ""
+    if not found:
+        return ""
+    numbers = " and ".join(f"#{number}" for number, _ in found)
+    return MAY_REPEAT.format(numbers=numbers, verb="is" if len(found) == 1 else "are")
+
+
 def process(report: Report, gh: GitHub, root: Path, now: datetime | None = None) -> str:
     """Deal with one opened issue. Returns a short note of what was done."""
     now = now or datetime.now(timezone.utc)
@@ -365,19 +382,20 @@ def process(report: Report, gh: GitHub, root: Path, now: datetime | None = None)
     # Otherwise an earlier run pushed the file but could not open the pull
     # request. The branch holds the same answers, so only that step is left.
     base = str(gh.repo_info()["default_branch"])
+    repeat = may_repeat(entry, base, gh, root, settings, now)
     if website:
         body = (
             WEBSITE_MARKER.format(issue=report.issue) + "\n\n"
             f"Sent through the website form, without a GitHub account, in #{report.issue}. "
             "The robot checks it like any other submission, then holds it for a person.\n\n"
-            f"Closes #{report.issue}"
+            f"{repeat}Closes #{report.issue}"
         )
     else:
         body = (
             INTAKE_MARKER.format(submitter=report.author, issue=report.issue) + "\n\n"
             f"Sent through the report form by `{report.author}` in #{report.issue}. "
             "The robot checks it like any other submission.\n\n"
-            f"Closes #{report.issue}"
+            f"{repeat}Closes #{report.issue}"
         )
     pull = gh.create_pull(f"Add {entry_id} (report form)", branch, base, body)
     number = int(pull["number"])

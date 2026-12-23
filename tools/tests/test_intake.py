@@ -207,6 +207,8 @@ class FakeGitHub:
         self.issues = []       # what list_issues_by returns
         self.branches = set()
         self.pulls = {}        # branch -> pull requests GitHub knows for it
+        self.open_pulls = []   # what list_pulls returns
+        self.entries = {}      # pull request number -> the entry it adds
         self.issue_states = {} # number -> "open" or "closed"
         self.next_pull = 40
 
@@ -233,6 +235,29 @@ class FakeGitHub:
 
     def list_recent_issues(self, since):
         return list(self.issues)
+
+    def list_pulls(self, state, base, sort, direction, limit):
+        return list(self.open_pulls)
+
+    # Reading a pull request to compare a new report with it
+    def pull(self, number):
+        return {"head": {"sha": f"{number:040x}"}, "changed_files": 1, "commits": 1,
+                "additions": 16, "deletions": 0}
+
+    def fetch_pull(self, number):
+        return f"{number:040x}"
+
+    def changed_files(self, base, number):
+        return [("A", f"entries/{validate.expected_id(self.entries[number])}.json")]
+
+    def tree_entry(self, number, path):
+        return "100644", "blob", str(number)
+
+    def blob_size(self, object_id):
+        return len(self.blob(object_id))
+
+    def blob(self, object_id):
+        return json.dumps(self.entries[int(object_id)]).encode()
 
     def branch_exists(self, branch):
         return branch in self.branches
@@ -309,6 +334,29 @@ class ActingOnAReport(unittest.TestCase):
                 "head": {"ref": head, "repo": {"full_name": self.gh.repo}}, "body": body}
         ctx = type("Ctx", (), {"gh": self.gh})()
         self.assertEqual(sweep.intake_of(pull, ctx), sweep.Intake("", 12, website=True))
+
+    def test_pull_request_names_an_open_one_for_the_same_breach(self):
+        self.gh.open_pulls = [{"number": 35}, {"number": 33}]
+        self.gh.entries = {35: good_entry(organisation="Other Org", sources=["https://www.abc.net.au/news/x/1"]),
+                           33: good_entry(organisation="SAMPLE Widgets")}
+        for author, author_type in ((APP, "Bot"), ("alice", "User")):
+            self.gh.actions.clear()
+            for path in (self.root / "entries").iterdir():
+                path.unlink()
+            self.assertEqual(self.process(author=author, author_type=author_type),
+                             "opened pull request #40")
+            (_, _, head, _, body), = self.did("create_pull")
+            self.assertIn("This may be the same breach as #33, which is still open.\n\nCloses #12", body)
+            pull = {"user": {"login": "github-actions[bot]", "type": "Bot"},
+                    "head": {"ref": head, "repo": {"full_name": self.gh.repo}}, "body": body}
+            self.assertIsNotNone(sweep.intake_of(pull, type("Ctx", (), {"gh": self.gh})()))
+
+    def test_open_pull_requests_that_cannot_be_listed_do_not_stop_a_report(self):
+        def refused(*args):
+            raise GitHubError("GitHub did not answer")
+        self.gh.list_pulls = refused
+        self.assertEqual(self.process(), "opened pull request #40")
+        self.assertNotIn("may be the same", self.did("create_pull")[0][4])
 
     def test_the_app_is_only_trusted_as_a_robot_account(self):
         outcome = self.process(author=APP, author_type="User")

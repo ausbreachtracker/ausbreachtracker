@@ -621,7 +621,9 @@ class Abuse(SweepCase):
         self.submit(500)
         changed, log = self.sweep()
         self.assertEqual([action[1] for action in self.did("merge")], [500])
-        self.assertEqual(self.gh.downloads, [500], "junk already set aside must not be downloaded")
+        self.assertEqual(self.gh.downloads[0], 500, "the new one comes first")
+        self.assertEqual(len(self.gh.downloads), 1 + sweep.MAX_PENDING_READ,
+                         "junk is only read to compare the new one with it, up to a limit")
         self.assertIn("80 set aside earlier", "\n".join(log))
 
     def test_new_submissions_are_capped_per_run_and_the_rest_wait(self):
@@ -852,6 +854,91 @@ class Abuse(SweepCase):
         self.gh.pull = angry_pull
         changed, log = self.sweep()
         self.assertTrue(all("\n" not in line and "::" not in line for line in log), log)
+
+
+class RepeatsOfWaitingReports(SweepCase):
+    """A report is compared with earlier ones that are still waiting for a person."""
+
+    def waiting(self, number=5, entry=None, path=PATH, **kwargs):
+        """An earlier pull request the robot has already set aside."""
+        kwargs.setdefault("labels", ("needs-review",))
+        self.submit(number, entry=entry, path=path, login="bob", **kwargs)
+        self.gh.existing_comments[number] = [robot_comment(f"{number:040x}")]
+
+    def test_second_report_of_the_same_breach_is_held(self):
+        self.waiting()
+        self.submit()
+        self.assert_held("Pull request #5, which is still open, uses the same source link",
+                         "may be a duplicate")
+
+    def test_same_organisation_with_another_link_is_held(self):
+        self.waiting(entry=good_entry(organisation="SAMPLE widgets", disclosed="2026-12-15",
+                                      sources=["https://www.abc.net.au/news/earlier/3"]),
+                     path="entries/2026-12-15-sample-widgets.json")
+        self.submit()
+        self.assert_held("Pull request #5", "same organisation within a few days")
+
+    def test_website_report_is_flagged_on_its_issue_too(self):
+        self.waiting()
+        self.submit_form(issue=12, body=sweep.WEBSITE_MARKER.format(issue=12))
+        self.sweep()
+        told = {action[1]: action[2] for action in self.did("comment")}
+        self.assertEqual(sorted(told), [7, 12])
+        for text in told.values():
+            self.assertIn("Pull request #5, which is still open", text)
+
+    def test_the_first_report_is_not_held_because_of_a_later_one(self):
+        self.submit(7)
+        self.waiting(9)
+        self.sweep()
+        self.assertEqual([action[1] for action in self.did("merge")], [7])
+
+    def test_a_different_breach_is_not_held(self):
+        self.waiting()
+        self.submit_distinct(7)
+        self.sweep()
+        self.assertEqual([action[1] for action in self.did("merge")], [7])
+
+    def test_a_maintainers_draft_counts_and_a_strangers_does_not(self):
+        for association, merged in (("OWNER", 0), ("NONE", 1)):
+            self.setUp()
+            self.waiting(draft=True, labels=(), association=association)
+            self.submit()
+            self.sweep()
+            self.assertEqual(len(self.did("merge")), merged, association)
+
+    def test_one_published_in_this_run_is_not_called_open(self):
+        self.submit(5, login="bob")
+        self.gh.users["bob"] = {"created_at": "2020-01-01T00:00:00Z"}
+        self.submit(7, entry=good_entry(organisation="Sample Holdings"),
+                    path="entries/2026-12-17-sample-holdings.json")
+        self.sweep()
+        self.assertEqual([action[1] for action in self.did("merge")], [5])
+        self.assertIn(f"already used by the entry `{GOOD_ID}`", self.comment_text())
+        self.assertNotIn("still open", self.comment_text())
+
+    def test_one_that_cannot_be_read_does_not_stop_a_new_report(self):
+        self.waiting(4)
+        self.gh.download_error.add(4)
+        self.waiting(5)
+        del self.gh.files[5]
+        self.submit()
+        self.sweep()
+        self.assertEqual([action[1] for action in self.did("merge")], [7])
+
+    def test_slow_ones_do_not_use_up_the_run(self):
+        for number in (1, 2, 3, 4):
+            self.waiting(number, raw=b"not json")
+        now = [0]
+        self.clock = lambda: now[0]
+        fetch = self.gh.fetch_pull
+        def slow(number):
+            now[0] += sweep.COMPARE_SECONDS + 1
+            return fetch(number)
+        self.gh.fetch_pull = slow
+        self.submit()
+        self.sweep()
+        self.assertEqual(self.gh.downloads, [7, 4])
 
 
 class DraftChecks(SweepCase):
