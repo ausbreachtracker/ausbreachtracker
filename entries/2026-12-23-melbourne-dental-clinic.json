@@ -1,0 +1,15 @@
+{
+  "organisation": "Melbourne Dental Clinic",
+  "parent": "",
+  "sector": "health",
+  "disclosed": "2026-12-23",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.abc.net.au/news/2026-12-24/melbourne-university-dental-clinic-data-breach-victoria/107534284",
+    "https://dental.mthc.com.au/updates/"
+  ],
+  "data_exposed": [],
+  "third_party": "",
+  "summary": "Melbourne Dental Clinic, the University of Melbourne's teaching clinic, said two former employees copied and removed information from its systems without permission. It is still checking what information was involved and who is affected. It said it was not a cyber attack and the breach is contained."
+}
