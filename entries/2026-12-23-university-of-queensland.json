@@ -1,0 +1,14 @@
+{
+  "organisation": "University of Queensland",
+  "parent": "",
+  "sector": "education",
+  "disclosed": "2026-12-23",
+  "occurred": "2026-12-22",
+  "occurred_is": "found",
+  "sources": [
+    "https://about.uq.edu.au/safety-and-security/incident-response"
+  ],
+  "data_exposed": [],
+  "third_party": "",
+  "summary": "The University of Queensland said attackers posing as its IT staff on a Microsoft Teams call got into one staff account and extracted 14,861 records. It is still working out what they contain. It said there is no evidence that other university accounts or systems were affected."
+}
