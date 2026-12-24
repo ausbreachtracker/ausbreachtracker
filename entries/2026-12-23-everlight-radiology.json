@@ -1,0 +1,20 @@
+{
+  "organisation": "Everlight Radiology",
+  "parent": "",
+  "sector": "health",
+  "disclosed": "2026-12-23",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.theage.com.au/national/queensland/tens-of-thousands-of-staff-a-dozen-patients-caught-in-new-data-leaks-20261223-p61okm.html",
+    "https://www.cdsb.qld.gov.au/news/cyber-response"
+  ],
+  "data_exposed": [
+    "names",
+    "home addresses",
+    "dates of birth",
+    "identity documents"
+  ],
+  "third_party": "",
+  "summary": "Everlight Radiology, a provider to several Queensland hospital services, told the Sunshine Coast and Gold Coast services its system was breached. The Queensland Government said names, addresses, dates of birth and Medicare details of 15 patients were involved. Investigations are continuing."
+}
