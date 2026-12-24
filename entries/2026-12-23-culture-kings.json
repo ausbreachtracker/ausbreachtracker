@@ -3,8 +3,8 @@
   "parent": "",
   "sector": "retail",
   "disclosed": "2026-12-23",
-  "occurred": "",
-  "occurred_is": "",
+  "occurred": "2026-12-13",
+  "occurred_is": "found",
   "sources": [
     "https://www.stuff.co.nz/nz-news/361074186/live-metlifecare-confirm-data-breach-latest-round-cyberattacks"
   ],
