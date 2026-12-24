@@ -1,0 +1,22 @@
+{
+  "organisation": "Entertainment Rewards",
+  "parent": "",
+  "sector": "hospitality",
+  "disclosed": "2026-12-24",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.entertainment.com.au/cyber-incident"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers",
+    "home addresses",
+    "dates of birth",
+    "order history",
+    "account details"
+  ],
+  "third_party": "",
+  "summary": "Entertainment Rewards said unauthorised activity on its systems caused its recent outage. Membership and contact details, order history and some dates of birth were impacted. It said there is no evidence payment card details or passwords were."
+}
