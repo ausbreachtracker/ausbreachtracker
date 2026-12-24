@@ -1,0 +1,20 @@
+{
+  "organisation": "Praemium",
+  "parent": "",
+  "sector": "finance",
+  "disclosed": "2026-12-24",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.reuters.com/legal/litigation/australias-praemiums-wealth-management-platform-hit-by-cyberattack-2026-12-23/",
+    "https://app.sharelinktechnologies.com/announcement/asx/d94964b4fa8db8fec644bc085006839b"
+  ],
+  "data_exposed": [
+    "names",
+    "dates of birth",
+    "account details",
+    "other"
+  ],
+  "third_party": "",
+  "summary": "Praemium said there was unauthorised access to a secondary data environment for its Powerwrap platform. Names, contact details, dates of birth and account information may be involved. It said the environment gives no direct access to client funds and found no evidence funds were accessed."
+}
