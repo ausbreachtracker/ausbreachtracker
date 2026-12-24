@@ -1,0 +1,15 @@
+{
+  "organisation": "Ecosa",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-21",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.nzherald.co.nz/nz/cyber-attacks-ecosa-joins-growing-list-of-companies-caught-up-in-hack-of-global-e-commerce-provider-yotpo/NTOPXCJYBVHK3GE7K24JEVX6CY/",
+    "https://thenightly.com.au/australia/listed-every-aussie-company-targeted-by-hacks-c-23282109"
+  ],
+  "data_exposed": [],
+  "third_party": "Yotpo",
+  "summary": "Mattress company Ecosa told customers their data was accessed in the breach at Yotpo, which it uses for product reviews, the NZ Herald reported. The Nightly also lists Ecosa among the Australian brands caught up in it."
+}
