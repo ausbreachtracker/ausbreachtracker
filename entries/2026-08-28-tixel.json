@@ -2,11 +2,12 @@
   "organisation": "Tixel",
   "parent": "",
   "sector": "hospitality",
-  "disclosed": "2026-08-30",
+  "disclosed": "2026-08-28",
   "occurred": "",
   "occurred_is": "",
   "sources": [
-    "https://smbtech.au/news/ticket-resale-platform-tixel-warns-users-of-data-breach-in-metabase-zero-day-attack/"
+    "https://smbtech.au/news/ticket-resale-platform-tixel-warns-users-of-data-breach-in-metabase-zero-day-attack/",
+    "https://7news.com.au/news/second-hand-ticket-marketplace-tixel-confirms-customer-information-stolen-in-data-breach-c-22794366"
   ],
   "data_exposed": [
     "email addresses",
