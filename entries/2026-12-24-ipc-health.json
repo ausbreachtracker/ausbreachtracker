@@ -1,0 +1,14 @@
+{
+  "organisation": "IPC Health",
+  "parent": "",
+  "sector": "health",
+  "disclosed": "2026-12-24",
+  "occurred": "2026-12-10",
+  "occurred_is": "",
+  "sources": [
+    "https://www.ipchealth.com.au/"
+  ],
+  "data_exposed": [],
+  "third_party": "",
+  "summary": "IPC Health, a community health service in Melbourne's west, said there was unauthorised access to its internal information on 10 December and some files containing personal information were downloaded. It said its electronic records and client information systems were not compromised."
+}
