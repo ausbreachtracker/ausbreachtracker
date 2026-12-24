@@ -1,0 +1,18 @@
+{
+  "organisation": "Redcat",
+  "parent": "",
+  "sector": "technology",
+  "disclosed": "2026-12-18",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.smartcompany.com.au/exclusive/redcat-cyber-breach-major-aussie-food-chains-loyalty-programs/"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers"
+  ],
+  "third_party": "",
+  "summary": "Redcat, which runs loyalty programs for hospitality businesses, told customers it detected unauthorised activity in its IT environment in late November, SmartCompany reported. SmartCompany said it was not clear which venues' customers were affected."
+}
