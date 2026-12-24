@@ -1,0 +1,19 @@
+{
+  "organisation": "Culture Kings",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-23",
+  "occurred": "2026-12-13",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.stuff.co.nz/nz-news/361074186/live-metlifecare-confirm-data-breach-latest-round-cyberattacks"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers",
+    "order history"
+  ],
+  "third_party": "Yotpo",
+  "summary": "Culture Kings told customers that someone gained access to the systems of Yotpo, which manages its product reviews, and copied customer information, Stuff reported. It said payment details, passwords and addresses were not accessed."
+}
