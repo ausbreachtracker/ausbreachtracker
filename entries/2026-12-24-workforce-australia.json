@@ -1,0 +1,17 @@
+{
+  "organisation": "Workforce Australia",
+  "parent": "Federal Government",
+  "sector": "government",
+  "disclosed": "2026-12-24",
+  "occurred": "2026-12-24",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.theguardian.com/technology/2026/dec/24/cyber-breach-matchworks-job-services-provider-medical-data-hacked"
+  ],
+  "data_exposed": [
+    "names",
+    "other"
+  ],
+  "third_party": "Matchworks",
+  "summary": "Medical history, employment etc. Bit unclear at the moment."
+}
