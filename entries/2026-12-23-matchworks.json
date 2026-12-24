@@ -3,14 +3,21 @@
   "parent": "",
   "sector": "other",
   "disclosed": "2026-12-23",
+  "updated": "2026-12-24",
   "occurred": "",
   "occurred_is": "",
   "sources": [
-    "https://www.matchworks.com.au/news/data-breach-december-2026/"
+    "https://www.matchworks.com.au/news/data-breach-december-2026/",
+    "https://www.theguardian.com/technology/2026/dec/24/cyber-breach-matchworks-job-services-provider-medical-data-hacked"
   ],
   "data_exposed": [
+    "names",
+    "email addresses",
+    "dates of birth",
+    "identity documents",
+    "health information",
     "other"
   ],
   "third_party": "",
-  "summary": "Matchworks, a Workforce Australia job provider, said files were accessed in a data breach. It is still assessing what information was involved and will contact affected people directly."
+  "summary": "Matchworks, a Workforce Australia job provider, said its files were breached and it has written to affected clients. The Guardian saw a message to one client listing their name, email address, date of birth, government ID, medical and allowance information. The number affected is not known."
 }
