@@ -1,0 +1,19 @@
+{
+  "organisation": "Pace Athletic",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-17",
+  "occurred": "2026-12-12",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.paceathletic.com/pages/security-update"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers",
+    "order history"
+  ],
+  "third_party": "Yotpo",
+  "summary": "Pace Athletic said customer data was downloaded from Yotpo, which runs its rewards program and product reviews. Names, email addresses, phone numbers and order details may be involved. Payment details, passwords, postal addresses and dates of birth were not."
+}
