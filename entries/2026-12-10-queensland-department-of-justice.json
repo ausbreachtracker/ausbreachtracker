@@ -3,6 +3,7 @@
   "parent": "",
   "sector": "government",
   "disclosed": "2026-12-10",
+  "updated": "2026-12-24",
   "occurred": "2026-12-09",
   "occurred_is": "",
   "sources": [
@@ -11,8 +12,11 @@
     "https://statements.qld.gov.au/statements/106626"
   ],
   "data_exposed": [
+    "names",
+    "email addresses",
+    "dates of birth",
     "other"
   ],
   "third_party": "",
-  "summary": "A caller posing as IT staff tricked an employee on 9 December into sharing their screen and log-on details. The Queensland Government said about 11,300 documents were accessed, including court records, and at least 12 hold confidential information about victims or witnesses of crime."
+  "summary": "A caller posing as IT staff got an employee's login details on 9 December. About 11,300 documents were accessed. On 22 December the department said they include liquor licensing records and court records with defendants' names, birth dates and charges. At least 12 involve crime victims or witnesses."
 }
