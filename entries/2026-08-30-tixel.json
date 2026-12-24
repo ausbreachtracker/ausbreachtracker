@@ -1,0 +1,17 @@
+{
+  "organisation": "Tixel",
+  "parent": "",
+  "sector": "hospitality",
+  "disclosed": "2026-08-30",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://smbtech.au/news/ticket-resale-platform-tixel-warns-users-of-data-breach-in-metabase-zero-day-attack/"
+  ],
+  "data_exposed": [
+    "email addresses",
+    "phone numbers"
+  ],
+  "third_party": "Metabase",
+  "summary": "Ticket resale platform Tixel told users their email addresses and mobile numbers may have been accessed through a flaw in Metabase, its analytics provider, SMBtech reported. It said passwords, payment details and purchase history were not involved."
+}
