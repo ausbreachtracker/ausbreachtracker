@@ -1,0 +1,19 @@
+{
+  "organisation": "Fantastic Furniture",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-22",
+  "occurred": "2026-12-13",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.abc.net.au/news/2026-12-24/asx-markets-business-news-live-updates-thursday-24-december/107534058",
+    "https://thenightly.com.au/australia/listed-every-aussie-company-targeted-by-hacks-c-23282109"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "order history"
+  ],
+  "third_party": "Yotpo",
+  "summary": "Fantastic Furniture said an unauthorised third party downloaded some customer information from Yotpo, a review provider it uses. Names, email addresses, order details and products bought may be involved. It said phone numbers, passwords, payment information and its own systems were not affected."
+}
