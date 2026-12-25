@@ -3,7 +3,7 @@
   "parent": "",
   "sector": "other",
   "disclosed": "2026-12-23",
-  "updated": "2026-12-24",
+  "updated": "2026-12-25",
   "occurred": "",
   "occurred_is": "",
   "sources": [
@@ -21,5 +21,5 @@
     "other"
   ],
   "third_party": "",
-  "summary": "Matchworks, a Workforce Australia job provider, said its files were breached and it has written to affected clients. Messages to clients seen by the ABC and The Guardian list names, contact details, dates of birth, Centrelink numbers and medical information. The number affected is not known."
+  "summary": "Matchworks, a Workforce Australia job provider, said hackers downloaded files about its clients. It told the ABC it had contacted 25,000 affected clients. Messages to clients seen by the ABC and The Guardian list names, contact details, birth dates, Centrelink numbers and medical information."
 }
