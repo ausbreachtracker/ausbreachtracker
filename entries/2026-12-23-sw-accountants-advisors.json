@@ -1,0 +1,16 @@
+{
+  "organisation": "SW Accountants & Advisors",
+  "parent": "",
+  "sector": "finance",
+  "disclosed": "2026-12-23",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.sw-au.com/insights/firm-news-insights/sw-responds-to-cyber-incident/"
+  ],
+  "data_exposed": [
+    "tax file numbers"
+  ],
+  "third_party": "",
+  "summary": "SW Accountants & Advisors said someone gained unauthorised access to a single staff account and some tax file numbers were involved. It has told the tax office and the privacy regulator, is still assessing what other information was involved, and will contact affected clients."
+}
