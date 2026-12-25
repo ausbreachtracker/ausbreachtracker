@@ -1,0 +1,17 @@
+{
+  "organisation": "Officeworks",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-25",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.officeworks.com.au/resources/pdfs/media-centre/2026/media_release_fujifilm.pdf"
+  ],
+  "data_exposed": [
+    "email addresses",
+    "phone numbers"
+  ],
+  "third_party": "FUJIFILM Reimagine",
+  "summary": "Officeworks said its photo printing provider, FUJIFILM Reimagine, reported that someone gained unauthorised access to its systems. Some Officeworks customers' email addresses and phone numbers may have been accessed. It said no credit card or other payment details were affected."
+}
