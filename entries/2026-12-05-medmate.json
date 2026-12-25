@@ -1,0 +1,14 @@
+{
+  "organisation": "Medmate",
+  "parent": "",
+  "sector": "health",
+  "disclosed": "2026-12-05",
+  "occurred": "2026-12-02",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.medmate.com.au/"
+  ],
+  "data_exposed": [],
+  "third_party": "",
+  "summary": "Medmate, an online doctor service, said someone may have accessed personal information held on its telehealth platform. It found the incident on 2 December, took the platform offline and is contacting affected people directly. Its notice doesn't say what kinds of information were involved."
+}
