@@ -1,0 +1,20 @@
+{
+  "organisation": "Papinelle",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-24",
+  "occurred": "2026-10-30",
+  "occurred_is": "about",
+  "sources": [
+    "https://www.papinelle.com/pages/faq"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers",
+    "home addresses",
+    "order history"
+  ],
+  "third_party": "Triple Whale",
+  "summary": "Papinelle said someone copied customer records of its Australian online store through Triple Whale, a US data analytics provider, on or about 30 October. They may include names, contact details, addresses and total spend. It said there was no evidence passwords, bank or card details were involved."
+}
