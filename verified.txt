@@ -7,7 +7,7 @@
 # an entry's pull request, or merges an entry's pull request themselves.
 # You can also add or remove lines by hand.
 2026-08-20-quest-apartment-hotels
-2026-10-07-ofx
+2026-10-02-ofx
 2026-10-12-icon-cancer-centre
 2026-10-19-canva
 2026-10-27-rms-cloud
