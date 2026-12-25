@@ -3,18 +3,25 @@
   "parent": "",
   "sector": "finance",
   "disclosed": "2026-10-07",
+  "updated": "2026-12-25",
   "occurred": "",
   "occurred_is": "",
   "sources": [
+    "https://www.ofx.com/en-au/security/cyber-statement-of-notification/",
     "https://www.cyberdaily.au/security/14269-asx-listed-fintech-firm-discloses-cyber-incident-impacting-client-data",
     "https://thenightly.com.au/australia/listed-every-aussie-company-targeted-by-hacks-c-23282109"
   ],
   "data_exposed": [
     "names",
+    "email addresses",
+    "phone numbers",
+    "home addresses",
     "dates of birth",
+    "identity documents",
+    "financial details",
     "account details",
     "other"
   ],
   "third_party": "",
-  "summary": "OFX, a money transfer company, told the ASX of a cyber incident and said it was still assessing how far it went. The Nightly's list says customer logins, dates of birth, security answers and transfer histories were accessed, along with some job applicants' information."
+  "summary": "OFX, a money transfer company, said in a December notice that names, contact details, dates of birth, bank account details, transfer information and secret answers may have been accessed and, for a few people, a government ID number. It found no unauthorised access to client accounts or funds."
 }
