@@ -3,15 +3,18 @@
   "parent": "",
   "sector": "retail",
   "disclosed": "2026-12-24",
+  "updated": "2026-12-25",
   "occurred": "2026-11-10",
   "occurred_is": "",
   "sources": [
     "https://www.abc.net.au/news/2026-12-24/supre-card-details-skimming-attack/107535746",
+    "https://www.bordermail.com.au/story/9414070/card-details-stolen-in-major-hack-on-popular-label/",
     "https://sansec.io/research/quickfetch-supply-chain-attacks"
   ],
   "data_exposed": [
-    "financial details"
+    "financial details",
+    "other"
   ],
   "third_party": "SkyGlue",
-  "summary": "Supré said card-skimming code ran on its online store from 10 November to 24 December, added through SkyGlue, a third-party monitoring tool. The code was built to steal card details. Supré said it had switched off the tool, the site is now secure and affected customers were told."
+  "summary": "Supré said hackers captured payment card details and personal information that customers entered at its online checkout from 10 November to 24 December, through SkyGlue, a website analytics tool. It said 32,462 customers may be affected and all were contacted. The tool is off and the site is secure."
 }
