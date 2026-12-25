@@ -1,0 +1,17 @@
+{
+  "organisation": "Electrolux",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-25",
+  "occurred": "2026-09-06",
+  "occurred_is": "about",
+  "sources": [
+    "https://www.abc.net.au/news/2026-12-25/card-skimming-attack-confirmed-on-electrolux-australia-websites/107537006",
+    "https://ozbreach.com/reports/electrolux-card-skimmer"
+  ],
+  "data_exposed": [
+    "financial details"
+  ],
+  "third_party": "",
+  "summary": "Security firm Dvuln confirmed card-skimming code at the checkouts of Electrolux, Westinghouse, AEG, BeefEater and Unilux online shops. OzBreach found the script in saved pages from 6 September. Electrolux is investigating and has not confirmed whether any customer or card details were taken."
+}
