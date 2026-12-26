@@ -1,0 +1,14 @@
+{
+  "organisation": "The Smith Family",
+  "parent": "",
+  "sector": "other",
+  "disclosed": "2026-12-23",
+  "occurred": "2026-11-20",
+  "occurred_is": "",
+  "sources": [
+    "https://www.thesmithfamily.com.au/donor-support"
+  ],
+  "data_exposed": [],
+  "third_party": "Funraisin",
+  "summary": "The Smith Family said details entered on some of its donation pages may have been accessed in a cyber incident at Funraisin, its fundraising platform, from 20 to 29 November and 3 to 5 December. Funraisin hadn't confirmed whether donor details were taken. Affected supporters were contacted."
+}
