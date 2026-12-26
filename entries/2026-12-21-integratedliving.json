@@ -1,0 +1,14 @@
+{
+  "organisation": "integratedliving",
+  "parent": "",
+  "sector": "health",
+  "disclosed": "2026-12-21",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://integratedliving.org.au/cyber-security-incident-update/"
+  ],
+  "data_exposed": [],
+  "third_party": "",
+  "summary": "integratedliving said someone gained unauthorised access to a single internal account, and that some staff and client information was involved. It did not say what kinds. In its 21 December update it said it expected to contact the people affected within 72 hours."
+}
