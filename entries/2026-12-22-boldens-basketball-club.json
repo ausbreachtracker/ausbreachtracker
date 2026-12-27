@@ -1,0 +1,19 @@
+{
+  "organisation": "Boldens Basketball Club",
+  "parent": "",
+  "sector": "other",
+  "disclosed": "2026-12-22",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://boldensbasketball.com/security-incident-22-12-2026/"
+  ],
+  "data_exposed": [
+    "names",
+    "home addresses",
+    "email addresses",
+    "phone numbers"
+  ],
+  "third_party": "VentraIP",
+  "summary": "Boldens Basketball Club, in Pakenham, Victoria, said a cyber incident at its website host VentraIP may have exposed names, addresses, email addresses and phone numbers. It has not confirmed that any were accessed. It said its website does not store card details."
+}
