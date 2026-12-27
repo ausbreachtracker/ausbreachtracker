@@ -3,20 +3,22 @@
   "parent": "",
   "sector": "retail",
   "disclosed": "2026-12-10",
+  "updated": "2026-12-27",
   "occurred": "2026-12-09",
   "occurred_is": "found",
   "sources": [
     "https://www.bunnings.com.au/data-breach",
     "https://www.bunnings.com.au/media-centre/media-releases/2026/notice-regarding-bunnings-data-breach",
-    "https://www.stuff.co.nz/nz-news/361069707/bunnings-hit-cyber-attack-70000-customers-and-suppliers-affected"
+    "https://www.abc.net.au/news/2026-12-27/bunnings-data-breach-could-be-larger-than-first-thought-emails/107538944"
   ],
   "data_exposed": [
     "names",
     "home addresses",
     "email addresses",
     "phone numbers",
-    "order history"
+    "order history",
+    "account details"
   ],
   "third_party": "",
-  "summary": "Bunnings said it found unauthorised access on 9 December to records of about 70,000 customers and suppliers, through a flaw in website and app accounts. Names, contact and order details were involved. It later found further access to customer data on its e-commerce platforms, from the same cause."
+  "summary": "Bunnings found unauthorised access to records of about 70,000 customers and suppliers, then to its online order systems. On 26 December it began emailing all online customers, saying it couldn't confirm if more were affected. Names, contact and order details and Flybuys numbers may be involved."
 }
