@@ -1,0 +1,22 @@
+{
+  "organisation": "Waterman Group Australia",
+  "parent": "",
+  "sector": "finance",
+  "disclosed": "2026-11-16",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://aus.watermangroup.com/wp-content/uploads/sites/2/2026/11/Waterman-Group-Australia-Cyber-Incident.pdf"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers",
+    "home addresses",
+    "dates of birth",
+    "tax file numbers",
+    "employment records"
+  ],
+  "third_party": "",
+  "summary": "Waterman Group Australia, an engineering consultancy, said someone got into part of its IT systems. It said employees' personal information was likely affected, which may include names, contact details, birth dates, tax file numbers and payroll details. It is still investigating what was involved."
+}
