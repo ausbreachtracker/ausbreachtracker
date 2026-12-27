@@ -1,0 +1,19 @@
+{
+  "organisation": "Nudie Jeans",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-16",
+  "occurred": "2026-12-10",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.theguardian.com/business/2026/dec/18/coles-urges-christmas-grocery-shopping-by-monday-stretched-supply-lines-woolworths-cyber-attacks",
+    "https://www.nudiejeans.com/en-AU/company/security-notice"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "order history"
+  ],
+  "third_party": "Yotpo",
+  "summary": "Nudie Jeans said someone got into the systems of Yotpo, its former reviews provider, and customer information was affected. This includes names and email addresses, and may include purchase details. Passwords, card details, postal addresses and phone numbers were not shared with Yotpo."
+}
