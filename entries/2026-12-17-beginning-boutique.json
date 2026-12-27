@@ -1,0 +1,19 @@
+{
+  "organisation": "Beginning Boutique",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-17",
+  "occurred": "2026-12-10",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.beginningboutique.com.au/pages/data-security-update"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers",
+    "order history"
+  ],
+  "third_party": "Yotpo",
+  "summary": "Beginning Boutique said its provider Yotpo told it on 13 December that someone got into Yotpo's systems and downloaded customer information. Names, email addresses, order details and some phone numbers were involved. Payment details, passwords, ID, birth dates and postal addresses were not."
+}
