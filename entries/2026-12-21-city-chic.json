@@ -1,0 +1,19 @@
+{
+  "organisation": "City Chic",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-21",
+  "occurred": "2026-12-10",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.citychic.com.au/privacy-policy",
+    "https://www.nine.com.au/australia-news/australia-cyberattack-updates-woolworths-supply-levels-christmas-20261221-p61nv5.html"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "order history"
+  ],
+  "third_party": "Yotpo",
+  "summary": "City Chic said someone got into the systems of Yotpo, its former reviews provider, and downloaded some historical customer records. Names, email addresses, order numbers and dates, and products bought may be involved. It said card and bank details, passwords and ID documents were not affected."
+}
