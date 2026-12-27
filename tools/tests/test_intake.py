@@ -164,6 +164,10 @@ class Translating(unittest.TestCase):
         self.assertEqual(entry["third_party"], "Yotpo")
         self.assertEqual(entry["summary"], "One line. Another line.")
 
+    def test_a_form_summary_keeps_the_shorter_limit(self):
+        self.assertEqual(self.build(summary="x" * 300)[1], [])
+        self.assertIn("limit 300 characters", messages(self.build(summary="x" * 301)[1]))
+
     def test_plain_words_for_a_date_in_the_wrong_shape(self):
         entry, problems = self.build(disclosed="17/12/2026")
         self.assertEqual(problems, [])

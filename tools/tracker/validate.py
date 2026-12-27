@@ -28,7 +28,7 @@ MAX_ENTRY_BYTES = 4096
 MAX_NOTICE_BYTES = 6000
 MAX_ID_LENGTH = 90
 MAX_NAME_LENGTH = 80
-MAX_SUMMARY_LENGTH = 300
+MAX_SUMMARY_LENGTH = 600     # over 300 is for large hacks only; the forms keep to 300 (intake.py)
 MAX_URL_LENGTH = 300
 
 REQUIRED_FIELDS = ("organisation", "sector", "disclosed", "sources")

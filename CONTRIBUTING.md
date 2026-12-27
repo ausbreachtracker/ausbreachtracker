@@ -80,7 +80,7 @@ visible in the project's history after it is deleted.
 | `sources` | Yes | One to three links to pages that report this breach. Each must start with `https://` and have no @ sign in it. Use the plain article address, with nothing after a question mark. |
 | `data_exposed` | No | Any of: `names`, `email addresses`, `phone numbers`, `home addresses`, `dates of birth`, `passwords`, `identity documents`, `financial details`, `health information`, `tax file numbers`, `employment records`, `order history`, `account details`, `other`. Use `[]` if the source does not say. An entry with `[]` is not accepted automatically. |
 | `third_party` | No | The outside supplier the breach came through, if the source names one. |
-| `summary` | No | One or two plain sentences, up to 300 characters, with no web addresses. It is only shown once a person has checked the entry. |
+| `summary` | No | One or two plain sentences, up to 300 characters, with no web addresses. Only for a large hack, it can be longer, up to 600 characters. It is only shown once a person has checked the entry. |
 
 Use plain letters, numbers and simple punctuation. Entries with web addresses or
 code in the text lines are not accepted.

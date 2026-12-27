@@ -62,6 +62,7 @@ INTAKE_LABELS = {
     LABEL_EDITING_CLOSED: ("c5def5", "The person who sent this can no longer edit it with their code."),
 }
 MAX_EDITS = 10      # times the sender can change one report
+MAX_SUMMARY_LENGTH = 300   # on either form; an entry itself may have a longer one (validate.py)
 BRANCH = "form/issue-{issue}"
 PULL_TITLE = "Add {entry_id} (report form)"
 
@@ -273,6 +274,13 @@ def read_data_types(answer: str) -> tuple[list[str], list[Finding]]:
     return codes, []
 
 
+def read_summary(answer: str) -> tuple[str, list[Finding]]:
+    summary = " ".join(answer.split())
+    if len(summary) > MAX_SUMMARY_LENGTH:
+        return summary, [fix(f"The summary is too long (limit {MAX_SUMMARY_LENGTH} characters).")]
+    return summary, []
+
+
 def build_entry(answers: dict[str, str], settings: dict) -> tuple[dict, list[Finding]]:
     """An entry built from the answers, and any choice that could not be read."""
     problems: list[Finding] = []
@@ -285,6 +293,8 @@ def build_entry(answers: dict[str, str], settings: dict) -> tuple[dict, list[Fin
     sources, found = read_sources(answer("sources"), settings)
     problems += found
     data_exposed, found = read_data_types(answer("data_exposed"))
+    problems += found
+    summary, found = read_summary(answer("summary"))
     problems += found
     occurred = answer("occurred").strip()
     occurred_is, found = read_occurred_kind(answer("occurred_is")) if occurred else ("", [])
@@ -299,7 +309,7 @@ def build_entry(answers: dict[str, str], settings: dict) -> tuple[dict, list[Fin
         "sources": sources,
         "data_exposed": data_exposed,
         "third_party": clean_name(answer("third_party")),
-        "summary": " ".join(answer("summary").split()),
+        "summary": summary,
     }
     return entry, problems
 

@@ -127,9 +127,10 @@ class EntryForm(unittest.TestCase):
 
     def test_summary_rules(self):
         self.assertEqual(self.check(summary="Customer names and emails were taken."), [])
+        self.assertEqual(self.check(summary="x" * 600), [])
         for value in ("See https://evil.example for more", "visit evil.com now",
                       "<img src=x onerror=alert(1)>", "line one\nline two",
-                      "[link](x)", "x" * 301, "@someone look", 5):
+                      "[link](x)", "x" * 601, "@someone look", 5):
             self.assertTrue(self.check(summary=value), repr(value))
 
     def test_sources_rules(self):
