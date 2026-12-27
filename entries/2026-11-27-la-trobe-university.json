@@ -1,0 +1,18 @@
+{
+  "organisation": "La Trobe University",
+  "parent": "",
+  "sector": "education",
+  "disclosed": "2026-11-27",
+  "occurred": "2026-10-01",
+  "occurred_is": "",
+  "sources": [
+    "https://www.latrobe.edu.au/connect/news/important-information-about-turnitin/"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "other"
+  ],
+  "third_party": "Turnitin",
+  "summary": "La Trobe University said students' names, email addresses, assignment titles and photo location details may be involved in a breach at Turnitin, its assessment software provider. Turnitin said it had no indication that assignments were accessed, and that it holds no government ID or bank details."
+}
