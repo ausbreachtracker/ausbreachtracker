@@ -1,0 +1,18 @@
+{
+  "organisation": "Farmers Pick",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-21",
+  "occurred": "2026-12-10",
+  "occurred_is": "",
+  "sources": [
+    "https://support.farmerspick.com.au/hc/en-us/articles/18847955131023-Customer-data-held-by-third-party-Yotpo"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers"
+  ],
+  "third_party": "Yotpo",
+  "summary": "Farmers Pick said someone downloaded customers' names, email addresses and phone numbers from Yotpo, which it had used for its referral program. Yotpo had copied its customer list in 2025. Delivery addresses, order history and payment details were not involved, and its own systems were not hacked."
+}
