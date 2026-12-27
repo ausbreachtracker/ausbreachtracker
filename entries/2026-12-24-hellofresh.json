@@ -1,0 +1,22 @@
+{
+  "organisation": "HelloFresh",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-24",
+  "occurred": "2026-12-21",
+  "occurred_is": "found",
+  "sources": [
+    "https://assets.ctfassets.net/irplh84t0tdt/5IqvmwH3znoiuCm2Vc7ynj/5ff6ce674dfc5f5de3d575637c4a8c01/Security_Incident_-_Group_Page__3_.pdf",
+    "https://gcmag.com.au/hellofresh-joins-growing-list-of-brands-hit-by-hackers/",
+    "https://www.miragenews.com/hellofresh-confirms-hack-days-after-leak-claims-1800321/"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers",
+    "home addresses",
+    "order history"
+  ],
+  "third_party": "",
+  "summary": "HelloFresh said it found on 21 December that someone had used AI tools to access customer information. It emailed Australian customers on 26 December. Names, addresses, email addresses, phone numbers and order details may be involved. It said passwords and full payment details were not exposed."
+}
