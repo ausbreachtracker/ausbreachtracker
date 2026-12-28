@@ -1,0 +1,14 @@
+{
+  "organisation": "BeautyHeaven",
+  "parent": "Are Media",
+  "sector": "other",
+  "disclosed": "2026-12-10",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.beautyheaven.com.au/forums/topic/beautyheaven-cyber-security-incident/"
+  ],
+  "data_exposed": [],
+  "third_party": "",
+  "summary": "Beauty review website BeautyHeaven apologised to members for a cyber security incident and said it is still investigating. Its post explains how to reset passwords but doesn't say what information was involved. Members on its forum said they got an email saying personal details were taken."
+}
