@@ -3,10 +3,13 @@
   "parent": "",
   "sector": "government",
   "disclosed": "2026-12-08",
+  "updated": "2026-12-28",
   "occurred": "2026-12-04",
   "occurred_is": "found",
   "sources": [
-    "https://auspost.com.au/disruptions-and-updates/domestic-service-updates/cyber-security-incident"
+    "https://auspost.com.au/disruptions-and-updates/domestic-service-updates/cyber-security-incident",
+    "https://auspost.com.au/content/dam/auspost/documents/service-updates/team-member-statement-of-notification.pdf",
+    "https://auspost.com.au/content/dam/auspost/documents/service-updates/customer-statement-of-notification.pdf"
   ],
   "data_exposed": [
     "names",
@@ -14,8 +17,9 @@
     "email addresses",
     "phone numbers",
     "dates of birth",
-    "employment records"
+    "employment records",
+    "other"
   ],
   "third_party": "",
-  "summary": "Australia Post said it identified unauthorised access to customer and team member data on 4 December. For customers it involved names, addresses and email addresses. For current and former team members it also involved phone numbers, dates of birth and, in some cases, employment details."
+  "summary": "Australia Post found unauthorised access to customer and team member data on 4 December. Notices dated 23 December say customer data included names, postal and email addresses, phone numbers and delivery instructions. Records of current and former team members may also include birth dates, gender, nationality, salary, super fund name, emergency contacts and visa details. Australia Post said it found no bank or card details, tax file numbers or identity documents in the data."
 }
