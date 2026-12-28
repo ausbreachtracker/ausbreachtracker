@@ -1,0 +1,20 @@
+{
+  "organisation": "Mocka",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-17",
+  "occurred": "2026-12-10",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.nine.com.au/australia-news/live-updates-woolworths-cyber-attacks-cyber-crisis-continues-at-woolworths-20261217-p61n4v.html",
+    "https://www.chrislynchmedia.com/news-items/bargain-chemist-and-mocka-customers-warned-after-personal-information-stolen-in-cyber-attack/",
+    "https://www.smartcompany.com.au/information-technology/yotpo-breach-exposes-customer-data-for-rip-curl-purebaby-antler-and-more/"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers"
+  ],
+  "third_party": "Yotpo",
+  "summary": "Furniture retailer Mocka emailed customers to say some of their information was accessed in the breach at Yotpo, a provider of product reviews and loyalty programs for online stores. It said names, phone numbers and email addresses were involved, and that no card or banking details were accessed."
+}
