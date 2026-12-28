@@ -1,0 +1,18 @@
+{
+  "organisation": "Contact Group",
+  "parent": "",
+  "sector": "other",
+  "disclosed": "2026-07-31",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.cyberdaily.au/security/13983-exclusive-tasmanias-contact-group-allegedly-suffers-cyber-attack",
+    "https://www.examiner.com.au/story/9342141/tasmanian-building-services-company-suffers-data-breach/"
+  ],
+  "data_exposed": [
+    "home addresses",
+    "identity documents"
+  ],
+  "third_party": "",
+  "summary": "Tasmanian building services company Contact Group confirmed that part of its IT systems was breached. A ransomware group posted files including several Tasmanian drivers' licences and addresses, some believed to belong to employees. The company declined to say how many people were affected."
+}
