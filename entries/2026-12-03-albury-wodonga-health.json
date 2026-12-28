@@ -3,13 +3,15 @@
   "parent": "",
   "sector": "health",
   "disclosed": "2026-12-03",
+  "updated": "2026-12-29",
   "occurred": "2026-12-01",
   "occurred_is": "found",
   "sources": [
+    "https://www.awh.org.au/news/cyber-security-incident-at-albury-wodonga-health-december-11-update/",
     "https://www.awh.org.au/news/cyber-security-incident-at-albury-wodonga-health/",
     "https://www.abc.net.au/news/2026-12-10/monash-ivf-hacker-threatens-data-release/107484078"
   ],
   "data_exposed": [],
   "third_party": "",
-  "summary": "Albury Wodonga Health said it became aware on 1 December of a cyber security incident involving unauthorised access to internal information. It has not said what information was involved or who is affected. An extortion group claimed to hold patient records, which it has not confirmed."
+  "summary": "Albury Wodonga Health found out on 1 December that someone had gained unauthorised access to its internal information. On 11 December it said data relating to it had been published online. It is still investigating what the data is, and will contact people if their information was involved."
 }
