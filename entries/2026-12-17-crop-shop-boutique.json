@@ -1,0 +1,15 @@
+{
+  "organisation": "Crop Shop Boutique",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-17",
+  "occurred": "2026-12-10",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.theguardian.com/business/live/2026/dec/17/australian-cyber-attacks-woolworths-online-shopping-ntwnfb",
+    "https://thenightly.com.au/australia/listed-every-aussie-company-targeted-by-hacks-c-23282109"
+  ],
+  "data_exposed": [],
+  "third_party": "Yotpo",
+  "summary": "Crop Shop Boutique (CSB) revealed on 17 December that its customers were affected by the breach at Yotpo, a provider of product reviews and loyalty programs for online stores, the Guardian reported. The reports do not say which details of its customers were involved."
+}
