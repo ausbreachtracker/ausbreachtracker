@@ -1,0 +1,22 @@
+{
+  "organisation": "HOPR",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-23",
+  "occurred": "2026-10-31",
+  "occurred_is": "found",
+  "sources": [
+    "https://milled.com/drinkhopr.com.au/a-security-update-from-hopr-o8kBCZzthaLAFtC1",
+    "https://www.triplewhale.com/blog/security-incident-update"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers",
+    "home addresses",
+    "order history",
+    "other"
+  ],
+  "third_party": "Triple Whale",
+  "summary": "Hop water brand HOPR told customers some customer information from its online store was downloaded in a breach at Triple Whale, a sales analytics firm. It may include names, contact details, addresses and total spend. Triple Whale found no evidence that passwords, bank or card details were involved."
+}
