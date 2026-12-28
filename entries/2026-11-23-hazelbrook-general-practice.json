@@ -1,0 +1,14 @@
+{
+  "organisation": "Hazelbrook General Practice",
+  "parent": "",
+  "sector": "health",
+  "disclosed": "2026-11-23",
+  "occurred": "2026-11-04",
+  "occurred_is": "",
+  "sources": [
+    "https://www.hazelbrookgp.com.au/hgp-notifiable-data-breach/"
+  ],
+  "data_exposed": [],
+  "third_party": "",
+  "summary": "Hazelbrook General Practice in NSW said an unknown third party got into its reception email mailbox on 4 November. It couldn't determine whether any personal information was accessed or viewed, and notified all patients. Its medical records, booking and payment systems were not affected."
+}
