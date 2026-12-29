@@ -3,20 +3,22 @@
   "parent": "",
   "sector": "health",
   "disclosed": "2026-12-03",
+  "updated": "2026-12-29",
   "occurred": "2026-12-01",
   "occurred_is": "about",
   "sources": [
     "https://www.abc.net.au/news/2026-12-10/monash-ivf-hacker-threatens-data-release/107484078",
     "https://www.abc.net.au/news/2026-12-05/woolworths-warns-of-scam-attacks-after-customers-data-leaked/107465300",
-    "https://thenightly.com.au/australia/listed-every-aussie-company-targeted-by-hacks-c-23282109"
+    "https://www.monashivfgroup.com.au/statement-from-monash-ivf/"
   ],
   "data_exposed": [
     "names",
     "dates of birth",
     "health information",
     "financial details",
-    "identity documents"
+    "identity documents",
+    "other"
   ],
   "third_party": "",
-  "summary": "Monash IVF disclosed a hack in early December. The ABC reported that health and treatment information, dates of birth and bank account details of some patients were compromised. A hacking group later claimed to hold data on more than 18,000 patients and threatened to publish it."
+  "summary": "Monash IVF said some patients' health and treatment data was copied in a hack it found in early December, and 53 patients' bank or card details were affected. On 13 December it said stolen data had been published online. Contact details, birth dates and Medicare numbers may also be involved."
 }
