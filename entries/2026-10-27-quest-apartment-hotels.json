@@ -1,0 +1,19 @@
+{
+  "organisation": "Quest Apartment Hotels",
+  "parent": "The Ascott Limited",
+  "sector": "hospitality",
+  "disclosed": "2026-10-27",
+  "occurred": "2026-10-26",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.questapartments.com.au/about-quest/news/article/rms-data-breach-27th-october-2026",
+    "https://www.questapartments.com.au/about-quest/news/article/rms-data-breach-update"
+  ],
+  "data_exposed": [
+    "names",
+    "identity documents",
+    "other"
+  ],
+  "third_party": "RMS Cloud",
+  "summary": "Quest, part of The Ascott Limited, said guests' names, contact and booking details, and some passport information, were accessed at RMS Cloud, its booking system provider. RMS told it of a second break-in on 18 November. RMS said no card details were exposed. It is separate from Quest's August breach."
+}
