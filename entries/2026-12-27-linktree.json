@@ -1,0 +1,21 @@
+{
+  "organisation": "Linktree",
+  "parent": "",
+  "sector": "technology",
+  "disclosed": "2026-12-27",
+  "occurred": "2026-07-01",
+  "occurred_is": "about",
+  "sources": [
+    "https://cybersixt.com/originals/linktree-data-breach",
+    "https://cypro.co.uk/insights/cyber-bulletins/linktree-data-breach-exposes-intercom-records/"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers",
+    "account details",
+    "other"
+  ],
+  "third_party": "Intercom",
+  "summary": "Linktree emailed users to say someone got into its customer records at Intercom, a messaging provider, in July. Names, emails, phone numbers, location, device and subscription details may be involved. Logins, support chats and card numbers were not. The number of people affected isn't known."
+}
