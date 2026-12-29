@@ -1,0 +1,20 @@
+{
+  "organisation": "Petal & Pup",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-18",
+  "occurred": "2026-12-13",
+  "occurred_is": "found",
+  "sources": [
+    "https://milled.com/petal-and-pup-au/important-update-about-your-personal-information-hGWwQAgXl2H1N5h6",
+    "https://eftm.com/2026/12/kmart-cyber-breach-yotpo-285255"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers",
+    "order history"
+  ],
+  "third_party": "Yotpo",
+  "summary": "Fashion retailer Petal & Pup told customers that names, email addresses, phone numbers and products ordered were copied in a breach at Yotpo, which runs its rewards program and product reviews. It said no payment details, passwords or addresses were accessed, and its own systems were not affected."
+}
