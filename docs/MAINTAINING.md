@@ -308,8 +308,8 @@ Form of the submission:
 
 Sources:
 
-- One to three links, all `https`, with no @ sign in them, all on websites in
-  `config/trusted-sources.txt`.
+- One to four links, all `https`, with no @ sign in them, all on websites in
+  `config/trusted-sources.txt`. The report forms take up to three.
 - Each link is a plain article address. A link with a question mark in it, or
   one that points to a search page, waits for a person. A search page repeats
   whatever was searched for, so it could make any organisation look reported.
