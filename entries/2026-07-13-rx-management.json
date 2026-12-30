@@ -3,10 +3,11 @@
   "parent": "",
   "sector": "health",
   "disclosed": "2026-07-13",
-  "occurred": "",
-  "occurred_is": "",
+  "updated": "2026-12-30",
+  "occurred": "2026-03-19",
+  "occurred_is": "found",
   "sources": [
-    "https://www.cyberdaily.au/security/13447-exclusive-nsw-pharmacy-management-firm-alllegedly-breached-by-inc-ransom",
+    "https://www.spcrowsnest.com.au/",
     "https://www.legislation.gov.au/C2026G00456",
     "https://www.servicesaustralia.gov.au/sites/default/files/2026-07/program-protocol-data-matching-between-services-australia-and-rx-management.pdf"
   ],
@@ -14,8 +15,12 @@
     "names",
     "dates of birth",
     "home addresses",
-    "identity documents"
+    "identity documents",
+    "email addresses",
+    "phone numbers",
+    "health information",
+    "other"
   ],
   "third_party": "",
-  "summary": "Services Australia set up a data matching program for customers hit by a March 2026 breach at Rx Management, which manages pharmacies in NSW, Victoria and South Australia. About 108,957 may be affected. Names, dates of birth, addresses and Medicare or Centrelink numbers were involved."
+  "summary": "Rx Management, which manages pharmacies including Crows Nest Soul Pattinson Chemist in Sydney, found unauthorised network access on 19 March. Patient records may have been accessed, including contact, Medicare and medication details. About 108,957 people may be affected, Services Australia says."
 }
