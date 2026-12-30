@@ -3,7 +3,7 @@
   "parent": "",
   "sector": "health",
   "disclosed": "2026-12-23",
-  "updated": "2026-12-25",
+  "updated": "2026-12-30",
   "occurred": "2026-12-07",
   "occurred_is": "",
   "sources": [
@@ -19,5 +19,5 @@
     "health information"
   ],
   "third_party": "",
-  "summary": "Queensland said names, addresses, birth dates and Medicare details of 15 patients were in a breach at Everlight Radiology. On 24 December, Canberra Health Services said personal and clinical information of some patients scanned at two Canberra hospitals from 2019 to 2025 was also accessed."
+  "summary": "Names, addresses, birth dates and Medicare details of patients from five Queensland health services (Sunshine Coast, Gold Coast, Mackay, Townsville, Darling Downs) were in a breach at Everlight Radiology. Personal and clinical data of some Canberra patients scanned in 2019 to 2025 was also accessed."
 }
