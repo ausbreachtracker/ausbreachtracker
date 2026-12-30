@@ -1,0 +1,14 @@
+{
+  "organisation": "The Calile Hotel",
+  "parent": "",
+  "sector": "hospitality",
+  "disclosed": "2026-10-30",
+  "occurred": "2026-10-28",
+  "occurred_is": "found",
+  "sources": [
+    "https://thecalilehotel.com/notice/"
+  ],
+  "data_exposed": [],
+  "third_party": "",
+  "summary": "The Calile Hotel in Brisbane said a security audit on 28 October found unauthorised access to an external server supporting its loyalty app. It has contacted everyone affected and told the regulator. It didn't say what information was involved. Booking and payment systems were not affected."
+}
