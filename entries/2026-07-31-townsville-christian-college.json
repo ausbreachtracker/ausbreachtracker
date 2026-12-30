@@ -6,13 +6,15 @@
   "occurred": "2026-06-28",
   "occurred_is": "",
   "sources": [
-    "https://www.nickosullivan.id.au/posts/nq-cyber-watch-tcc-ransomware-attack/",
-    "https://digitalforensicsmagazine.com/news-roundup-31st-july-2026/"
+    "https://www.townsvillebulletin.com.au/truecrimeaustralia/police-courts-townsville/townsville-christian-college-hit-by-criminal-ransomware-attack-targeting-sensitive-data/news-story/06f22de126e482a2acb3e05ba9aadda6",
+    "https://www.nickosullivan.id.au/posts/nq-cyber-watch-tcc-ransomware-attack/"
   ],
   "data_exposed": [
+    "names",
     "health information",
-    "financial details"
+    "financial details",
+    "other"
   ],
   "third_party": "",
-  "summary": "Townsville Christian College was hit by a ransomware attack between 28 and 30 June. It said personal, health and financial information may have been viewed. It found no evidence that information was copied in bulk, but could not rule out that some was viewed or taken."
+  "summary": "Townsville Christian College was hit by a ransomware attack between 28 and 30 June. Names, contact details, student and family records, medical information and financial details may be involved. It found no evidence of bulk copying, but could not rule out that some information was viewed or taken."
 }
