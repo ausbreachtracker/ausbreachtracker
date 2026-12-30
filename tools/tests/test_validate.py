@@ -134,10 +134,11 @@ class EntryForm(unittest.TestCase):
             self.assertTrue(self.check(summary=value), repr(value))
 
     def test_sources_rules(self):
+        four = [f"https://www.abc.net.au/{n}" for n in "abcd"]
+        self.assertEqual(self.check(sources=four), [])
         bad_lists = [
             [], "https://www.abc.net.au/a", ["https://www.abc.net.au/a"] * 2,
-            ["https://www.abc.net.au/a", "https://www.abc.net.au/b",
-             "https://www.abc.net.au/c", "https://www.abc.net.au/d"],
+            four + ["https://www.abc.net.au/e"],
             [42],
         ]
         for value in bad_lists:

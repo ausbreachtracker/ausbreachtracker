@@ -10,8 +10,8 @@
 
 import { QUESTIONS, SECTORS, OCCURRED_KINDS, DATA_TYPES, PRIVACY_HEADING, PRIVACY_LABEL } from "./questions.js";
 
-// The same limits and patterns as tools/tracker/validate.py, except the summary's
-// limit, which is the forms' own one in tools/tracker/intake.py.
+// The same limits and patterns as tools/tracker/validate.py, except the limits
+// on the summary and on links, which are the forms' own ones in tools/tracker/intake.py.
 export const MAX_NAME_LENGTH = 80;
 export const MAX_SUMMARY_LENGTH = 300;
 export const MAX_URL_LENGTH = 300;

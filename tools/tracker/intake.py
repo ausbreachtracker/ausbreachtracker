@@ -62,6 +62,7 @@ INTAKE_LABELS = {
     LABEL_EDITING_CLOSED: ("c5def5", "The person who sent this can no longer edit it with their code."),
 }
 MAX_EDITS = 10      # times the sender can change one report
+MAX_SOURCES = 3     # links on either form; an entry itself may have more (max_sources in settings.json)
 MAX_SUMMARY_LENGTH = 300   # on either form; an entry itself may have a longer one (validate.py)
 BRANCH = "form/issue-{issue}"
 PULL_TITLE = "Add {entry_id} (report form)"
@@ -239,15 +240,14 @@ def read_occurred_kind(answer: str) -> tuple[str, list[Finding]]:
     return "", [fix("Pick what the breach date means from the list.")]
 
 
-def read_sources(answer: str, settings: dict) -> tuple[list[str], list[Finding]]:
+def read_sources(answer: str) -> tuple[list[str], list[Finding]]:
     """Links, one per line or separated by spaces. Stray commas and <> are dropped."""
     links = [piece.strip("<>,;") for piece in answer.split()]
     links = [link for link in links if link]
-    limit = settings["limits"]["max_sources"]
     if not links:
         return [], [fix("Add at least one public link, starting with https://")]
-    if len(links) > limit:
-        return links[:limit], [fix(f"Give at most {limit} links.")]
+    if len(links) > MAX_SOURCES:
+        return links[:MAX_SOURCES], [fix(f"Give at most {MAX_SOURCES} links.")]
     return links, []
 
 
@@ -290,7 +290,7 @@ def build_entry(answers: dict[str, str], settings: dict) -> tuple[dict, list[Fin
 
     sector, found = read_sector(answer("sector"), settings)
     problems += found
-    sources, found = read_sources(answer("sources"), settings)
+    sources, found = read_sources(answer("sources"))
     problems += found
     data_exposed, found = read_data_types(answer("data_exposed"))
     problems += found
