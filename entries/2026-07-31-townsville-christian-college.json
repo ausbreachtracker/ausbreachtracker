@@ -1,0 +1,18 @@
+{
+  "organisation": "Townsville Christian College",
+  "parent": "",
+  "sector": "education",
+  "disclosed": "2026-07-31",
+  "occurred": "2026-06-28",
+  "occurred_is": "",
+  "sources": [
+    "https://www.nickosullivan.id.au/posts/nq-cyber-watch-tcc-ransomware-attack/",
+    "https://digitalforensicsmagazine.com/news-roundup-31st-july-2026/"
+  ],
+  "data_exposed": [
+    "health information",
+    "financial details"
+  ],
+  "third_party": "",
+  "summary": "Townsville Christian College was hit by a ransomware attack between 28 and 30 June. It said personal, health and financial information may have been viewed. It found no evidence that information was copied in bulk, but could not rule out that some was viewed or taken."
+}
