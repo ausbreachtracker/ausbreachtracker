@@ -1,0 +1,19 @@
+{
+  "organisation": "CommSec",
+  "parent": "Commonwealth Bank",
+  "sector": "finance",
+  "disclosed": "2026-12-31",
+  "occurred": "2026-11-25",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.abc.net.au/news/2026-12-31/commsec-clients-passport-details-stolen-cyber-attack/107548210",
+    "https://thenightly.com.au/business/australian-passports-drivers-licence-details-and-facial-id-stolen-in-commsec-supplier-hack-c-23356236",
+    "https://www.au10tix.com/blog/security-incident-update/"
+  ],
+  "data_exposed": [
+    "identity documents",
+    "other"
+  ],
+  "third_party": "AU10TIX",
+  "summary": "CommSec said an unauthorised party accessed a small number of customers' personal information at AU10TIX, an ID verification firm used by its international broker. Copies of passports or photo ID and selfies were stolen. Those affected applied for international share trading accounts in November."
+}
