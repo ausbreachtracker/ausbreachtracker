@@ -1,0 +1,15 @@
+{
+  "organisation": "ACT Courts and Tribunal",
+  "parent": "",
+  "sector": "government",
+  "disclosed": "2026-12-21",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.courts.act.gov.au/about-the-courts/news/actct-info-alert",
+    "https://www.canberratimes.com.au/story/9412922/act-investigates-potential-data-breach-linked-to-transcript-provider/"
+  ],
+  "data_exposed": [],
+  "third_party": "Epiq",
+  "summary": "Someone gained access to file servers at Epiq, a transcription provider, that held court files. The courts say transcripts may contain personal information, but it isn't confirmed that any was accessed. Most affected matters are from 2001 to 2008, 2011 and 2013."
+}
