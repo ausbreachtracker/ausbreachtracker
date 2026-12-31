@@ -1,0 +1,17 @@
+{
+  "organisation": "Top Education Group",
+  "parent": "",
+  "sector": "education",
+  "disclosed": "2026-08-24",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://top.edu.au/wp-content/uploads/2026/08/e_01752ann-2026082420260821_2213.pdf",
+    "https://www.cyberdaily.au/security/13994-exclusive-alleged-top-education-group-data-breach-could-impact-thousands"
+  ],
+  "data_exposed": [
+    "other"
+  ],
+  "third_party": "",
+  "summary": "Top Education Group, a private higher education provider, said someone used a staff member's login to get into its student management system. Identity, contact and enrolment information of about 24,934 current, former and prospective students and staff may have been accessed or disclosed."
+}
