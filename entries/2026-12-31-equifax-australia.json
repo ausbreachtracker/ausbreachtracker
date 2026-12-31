@@ -3,8 +3,8 @@
   "parent": "",
   "sector": "finance",
   "disclosed": "2026-12-31",
-  "occurred": "",
-  "occurred_is": "",
+  "occurred": "2026-12-27",
+  "occurred_is": "about",
   "sources": [
     "https://www.abc.net.au/news/2026-12-31/equifax-customers-fraudulent-loan-pepper-money/107546766",
     "https://www.smh.com.au/business/consumer-affairs/three-day-window-fraudsters-breach-loan-provider-to-access-customers-credit-data-20261231-p61phb.html"
@@ -13,6 +13,6 @@
     "financial details",
     "other"
   ],
-  "third_party": "",
-  "summary": "Equifax said someone used a lending customer's login to access individual credit files over three days. At least 10 people were told of attempted $1,000 loans in their names with Pepper Money. Equifax hasn't said how many files were accessed. It found no sign its own systems were compromised."
+  "third_party": "Pepper Money",
+  "summary": "Equifax said someone used a lender's login to access people's credit files over three days in late December. It was Pepper Money's login, and people were told of attempted $1,000 loans in their names. Neither would say how many files were accessed. Both said their systems weren't compromised."
 }
