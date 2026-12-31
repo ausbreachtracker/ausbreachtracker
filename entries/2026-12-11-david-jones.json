@@ -3,17 +3,23 @@
   "parent": "",
   "sector": "retail",
   "disclosed": "2026-12-11",
+  "updated": "2026-12-31",
   "occurred": "",
   "occurred_is": "",
   "sources": [
-    "https://www.sbs.com.au/news/article/cyber-attacks-cause-mass-disruption-worldwide-as-more-australian-companies-breached/aqxajbe94"
+    "https://www.davidjones.com/information/privacy-and-security/cyber-security-notice",
+    "https://www.sbs.com.au/news/article/cyber-attacks-cause-mass-disruption-worldwide-as-more-australian-companies-breached/aqxajbe94",
+    "https://www.itnews.com.au/news/david-jones-customer-information-system-breached-631063"
   ],
   "data_exposed": [
     "names",
+    "email addresses",
+    "phone numbers",
     "home addresses",
     "dates of birth",
+    "order history",
     "other"
   ],
   "third_party": "",
-  "summary": "David Jones said hackers had accessed some shoppers' names, contact details, addresses and dates of birth. As a precaution it suspended in-store redemption of emailed Rewards vouchers and said it would contact those affected. Its later notice about Yotpo, on 16 December, has its own report."
+  "summary": "David Jones said hackers accessed customers' names, email and postal addresses, phone numbers, dates of birth and past purchases, plus Rewards program details. Card details aren't kept in that system. Customers had to reset passwords. Its later notice about Yotpo, on 16 December, has its own report."
 }
