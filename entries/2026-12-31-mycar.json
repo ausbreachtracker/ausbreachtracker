@@ -1,0 +1,18 @@
+{
+  "organisation": "mycar",
+  "parent": "",
+  "sector": "retail",
+  "disclosed": "2026-12-31",
+  "occurred": "2026-12-23",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.mycar.com.au/cyber-incident"
+  ],
+  "data_exposed": [
+    "names",
+    "financial details",
+    "other"
+  ],
+  "third_party": "",
+  "summary": "mycar said that late on 23 December it identified unauthorised access to a limited part of its website and booking platform. Some customers' names, contact details and partial payment card information may have been accessed. It said its website doesn't store full card numbers."
+}
