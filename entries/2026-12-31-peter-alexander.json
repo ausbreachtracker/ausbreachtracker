@@ -1,0 +1,19 @@
+{
+  "organisation": "Peter Alexander",
+  "parent": "Premier Investments",
+  "sector": "retail",
+  "disclosed": "2026-12-31",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://help.peteralexander.com.au/hc/en-au/articles/51551030862733-Data-security-breach-Customer-update",
+    "https://thenightly.com.au/business/peter-alexander-data-breach-exposes-customer-names-and-email-addresses-in-australia-and-new-zealand-c-23356642"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers"
+  ],
+  "third_party": "",
+  "summary": "Peter Alexander said an unauthorised third party accessed systems holding details of customers in Australia and New Zealand: first names, email addresses and, if given, last names and mobile numbers. It said passwords, dates of birth, payment details, addresses and detailed order information were not."
+}
