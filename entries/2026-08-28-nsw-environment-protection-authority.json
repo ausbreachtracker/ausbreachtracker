@@ -1,0 +1,17 @@
+{
+  "organisation": "NSW Environment Protection Authority",
+  "parent": "",
+  "sector": "government",
+  "disclosed": "2026-08-28",
+  "occurred": "2021-04-01",
+  "occurred_is": "about",
+  "sources": [
+    "https://www.epa.nsw.gov.au/About-us/Access-to-information/data-breach-public-notification-register"
+  ],
+  "data_exposed": [
+    "names",
+    "home addresses"
+  ],
+  "third_party": "",
+  "summary": "The NSW EPA said a folder of its mapping data was mistakenly made public from April 2021 to 13 July 2026. It may have included full names and contact addresses. The EPA said no financial or primary identity documents were exposed, and it is contacting affected people where possible."
+}
