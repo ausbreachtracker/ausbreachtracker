@@ -1,0 +1,16 @@
+{
+  "organisation": "NSW Environment Protection Authority",
+  "parent": "",
+  "sector": "government",
+  "disclosed": "2026-09-28",
+  "occurred": "2026-08-06",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.epa.nsw.gov.au/About-us/Access-to-information/data-breach-public-notification-register"
+  ],
+  "data_exposed": [
+    "other"
+  ],
+  "third_party": "",
+  "summary": "The NSW EPA said a problem with guest access in Salesforce may have exposed litter reports made through Report Litter, and contact details of Local Litter Check users. It doesn't know for how long. It said the portal doesn't hold drivers' licences or financial information."
+}
