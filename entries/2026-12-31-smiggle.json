@@ -1,0 +1,19 @@
+{
+  "organisation": "Smiggle",
+  "parent": "Premier Investments",
+  "sector": "retail",
+  "disclosed": "2026-12-31",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://help.smiggle.com.au/hc/en-au/articles/51551246417677-Data-security-breach-Customer-update",
+    "https://thenightly.com.au/business/smiggle-hack-beloved-australian-stationary-brand-attacked-in-data-breach-c-23356439"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers"
+  ],
+  "third_party": "",
+  "summary": "Smiggle said an unauthorised third party accessed systems holding details of customers in Australia and New Zealand: first names, email addresses and, if given, last names and mobile numbers. It said passwords, dates of birth, payment details, addresses and detailed order information were not."
+}
