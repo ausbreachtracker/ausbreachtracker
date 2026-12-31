@@ -1,0 +1,27 @@
+{
+  "organisation": "Access Software Australia",
+  "parent": "The Access Group",
+  "sector": "technology",
+  "disclosed": "2026-12-23",
+  "occurred": "2026-12-17",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.theaccessgroup.com/en-au/products/fasttrack360/cyber-incident-update/",
+    "https://www.theaccessgroup.com/en-au/products/fasttrack360/cyber-incident-update/faq/"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers",
+    "home addresses",
+    "dates of birth",
+    "identity documents",
+    "financial details",
+    "health information",
+    "tax file numbers",
+    "employment records",
+    "other"
+  ],
+  "third_party": "",
+  "summary": "Someone accessed FastTrack360, software recruitment agencies use for hiring and payroll, and downloaded files. The Access Group is still working out whose. They could include job seekers' and workers' contact details, ID documents, bank details, tax file numbers, health documents and police checks."
+}
