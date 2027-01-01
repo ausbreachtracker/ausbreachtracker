@@ -1,0 +1,19 @@
+{
+  "organisation": "Kingfisher Bay Resort",
+  "parent": "",
+  "sector": "hospitality",
+  "disclosed": "2026-12-02",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.kingfisherbay.com/important-update-cybersecurity-incident/"
+  ],
+  "data_exposed": [
+    "names",
+    "phone numbers",
+    "home addresses",
+    "other"
+  ],
+  "third_party": "RMS Cloud",
+  "summary": "Kingfisher Bay Resort said guests' names, phone numbers, addresses and booking details may have been accessed through RMS Cloud, its booking software provider. The notice also covers K'gari Beach Resort and K'gari Explorer Tours. Whether card details were involved is still being investigated."
+}
