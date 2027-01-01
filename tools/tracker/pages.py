@@ -492,7 +492,7 @@ def names_without_reports(records: list[dict], settings: dict) -> str:
     return (
         '<section class="stats" aria-labelledby="not-on-the-tracker">\n'
         '<h2 class="stats__title" id="not-on-the-tracker">'
-        'Well-known names not on the tracker (yet)</h2>\n'
+        "Which Australian companies haven't had a breach<br>(That we know of)?</h2>\n"
         '<div class="stats__warning">\n<p><strong>No report does not mean no breach.</strong></p>\n'
         "<p>This is not a list of safe organisations. It only means this site has no report "
         "about them since July 2026. They may have had a breach we don't know about, or one "
