@@ -49,6 +49,10 @@ visible in the project's history after it is deleted.
 - Some checked entries show the wording of the organisation's notice. Only a
   maintainer adds that, after taking out every personal detail. A pull request
   cannot add it.
+- If an organisation hasn't published a notice and there is little public
+  information, a maintainer may add the wording of an email it sent to people
+  affected, with anything that could identify the recipient taken out. Please
+  don't send us the email itself.
 
 ## Template
 
