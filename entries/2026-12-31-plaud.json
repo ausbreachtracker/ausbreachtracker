@@ -1,0 +1,17 @@
+{
+  "organisation": "Plaud",
+  "parent": "",
+  "sector": "technology",
+  "disclosed": "2026-12-31",
+  "occurred": "2026-12-15",
+  "occurred_is": "found",
+  "sources": [
+    "https://security.plaud.ai/notice",
+    "https://itwire.com/business-it-news/security/pyjamas-pills-and-private-meetings-the-peter-alexander-chemist-warehouse-and-plaud-hacks-carry-australias-breach-wave-into-2027"
+  ],
+  "data_exposed": [
+    "other"
+  ],
+  "third_party": "",
+  "summary": "Plaud, which makes AI voice recorders, said someone accessed some customers' recordings, transcripts and AI summaries in its cloud storage. It hasn't said how many customers or which countries are affected. A journalist at Australian site iTWire said Plaud told them their files were affected."
+}
