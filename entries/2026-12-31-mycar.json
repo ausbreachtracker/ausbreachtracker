@@ -6,7 +6,8 @@
   "occurred": "2026-12-23",
   "occurred_is": "found",
   "sources": [
-    "https://www.mycar.com.au/cyber-incident"
+    "https://www.mycar.com.au/cyber-incident",
+    "https://www.abc.net.au/news/2027-01-01/smiggle-peter-alexander-hacks-customer-data-taken/107549748"
   ],
   "data_exposed": [
     "names",
