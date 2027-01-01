@@ -1,0 +1,22 @@
+{
+  "organisation": "Ignite Travel Group",
+  "parent": "",
+  "sector": "hospitality",
+  "disclosed": "2026-12-17",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://www.ignitetravel.com/customer-notifications/",
+    "https://helpcentre.holidayexclusives.com.au/hc/en-au/articles/18804937357583-Cyber-security-update"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers",
+    "dates of birth",
+    "identity documents",
+    "other"
+  ],
+  "third_party": "",
+  "summary": "Ignite said a hotel supplier's representative had their email account compromised, exposing some ALDI Holidays and MyCruises customer records. These may include names, contact details, birth dates, nationality and passport numbers. It has not detected access to bank or card details."
+}
