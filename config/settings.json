@@ -34,6 +34,64 @@
     "account details",
     "other"
   ],
+  "stats_page": {
+    "law_counter": {
+      "since": "2026-08-31",
+      "url": "https://consultations.ag.gov.au/rights-and-protections/privacy-reform/"
+    },
+    "well_known_names": [
+      {
+        "heading": "Banks and insurers",
+        "names": [
+          {"name": "Bank of Queensland", "also": ["BOQ", "ME Bank", "Virgin Money"]},
+          {"name": "Youi", "also": ["OUTsurance"]}
+        ]
+      },
+      {
+        "heading": "Shops",
+        "names": [
+          {"name": "Akubra", "also": ["R.M. Williams", "RM Williams", "Tattarang"]},
+          {"name": "BCF", "also": ["Supercheap Auto", "Super Retail Group", "Rebel", "Macpac"]},
+          {"name": "Bob Jane T-Marts", "also": ["Bob Jane"]},
+          {"name": "Jaycar"},
+          {"name": "Mecca"},
+          {"name": "R.M. Williams", "also": ["RM Williams", "Akubra", "Tattarang"]},
+          {"name": "Supercheap Auto", "also": ["BCF", "Super Retail Group", "Rebel", "Macpac"]},
+          {"name": "The Reject Shop", "also": ["Reject Shop", "Dollarama"]}
+        ]
+      },
+      {
+        "heading": "Food and drink",
+        "names": [
+          {"name": "Arnott's", "also": ["Arnotts"]},
+          {"name": "Bakers Delight"},
+          {"name": "Bega", "also": ["Vegemite", "Dairy Farmers"]},
+          {"name": "Bundaberg Brewed Drinks", "also": ["Bundaberg Ginger Beer"]},
+          {"name": "Gelato Messina", "also": ["Messina"]},
+          {"name": "Haigh's Chocolates", "also": ["Haigh's"]},
+          {"name": "Sanitarium", "also": ["Weet-Bix"]},
+          {"name": "Zambrero"}
+        ]
+      },
+      {
+        "heading": "Mining and travel",
+        "names": [
+          {"name": "BHP"},
+          {"name": "Melbourne Airport", "also": ["Australia Pacific Airports", "Launceston Airport"]}
+        ]
+      },
+      {
+        "heading": "Sport, culture and community",
+        "names": [
+          {"name": "Cricket Australia", "also": ["Big Bash League"]},
+          {"name": "Hoyts"},
+          {"name": "SBS", "also": ["Special Broadcasting Service"]},
+          {"name": "Sydney Opera House"},
+          {"name": "Taronga Zoo", "also": ["Taronga"]}
+        ]
+      }
+    ]
+  },
   "breach_keywords": [
     "breach",
     "hack",

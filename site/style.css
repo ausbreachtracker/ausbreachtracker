@@ -734,6 +734,65 @@ main:focus-visible {
   font-weight: 800;
 }
 
+/* The days since the draft privacy law was published. */
+.stats__counter {
+  margin: 1rem var(--gutter) 0.75rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.stats__counter strong {
+  display: block;
+  font-size: 5rem;
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+#draft-privacy-law ~ .stats__headline:last-of-type {
+  margin-bottom: 2rem;
+}
+
+/* The well-known names with no report, under a boxed warning. */
+.stats__warning {
+  margin: 1rem var(--gutter) 1.25rem;
+  padding: 1rem;
+  border: 4px solid var(--ink);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.stats__warning p {
+  margin: 0;
+}
+
+.stats__warning strong {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: clamp(1.875rem, 9vw, 2.5rem);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+
+.stats__names {
+  margin: 0.25rem 0 0;
+  padding: 0 var(--gutter);
+  list-style: none;
+}
+
+.stats__names li {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.stats__note--end {
+  margin: 1rem var(--gutter) 2rem;
+}
+
 .chart {
   margin: 0 0 2rem;
   padding: 0 var(--gutter);
