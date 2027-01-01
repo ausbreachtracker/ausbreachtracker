@@ -78,8 +78,8 @@ A short summary, and the wording of the organisation's notice where the tracker 
 reports.
 
 If an organisation hasn't published a notice and there is little public information, a maintainer may add the wording
-of an email it sent to people affected, with anything that could identify the recipient taken out. Please don't send us
-the email itself.
+of an email it sent to people affected, with anything that could identify the recipient taken out. The entry still needs
+a link to a public page. Please don't send us the email itself.
 
 ### Links are checked before they are published
 
