@@ -496,9 +496,9 @@ def names_without_reports(records: list[dict], settings: dict) -> str:
         '<p class="stats__note">These are some of Australia\'s most popular organisations, '
         'not all of them.</p>\n'
         '<div class="stats__warning">\n<p><strong>No report does not mean no breach.</strong></p>\n'
-        "<p>This is not a list of safe organisations. It only means this site has no report "
-        "about them since July 2026. They may have had a breach we don't know about, or one "
-        "before then.</p>\n</div>\n"
+        "<p>This is not a list of safe organisations. It only means we found no public report "
+        "of a breach since 2022. They may have had one we don't know about, or one before "
+        "then.</p>\n</div>\n"
         f"{lists}\n"
         f'<p class="stats__note stats__note--end">{count} name{"" if count == 1 else "s"}, '
         "picked by hand. A name comes off when a report about it is added.</p>\n</section>")
