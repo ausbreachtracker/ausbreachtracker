@@ -430,13 +430,16 @@ class StatsPage(PagesFixture):
     def test_the_law_counter_counts_days_in_sydney_and_goes_when_taken_out(self):
         self.build()
         page = self.read("stats", "index.html")
-        self.assertIn('<strong data-days-since="2026-08-31">109</strong> days since the government '
+        # Screen readers get the whole number, and everyone else a box for each digit.
+        self.assertIn('<strong data-days-since="2026-08-31"><span class="stats__days">109</span>'
+                      '<span class="stats__digits" aria-hidden="true"><span>1</span><span>0</span>'
+                      "<span>9</span></span></strong> days since the government "
                       "published its draft privacy law</p>", page)
         self.assertIn("Published 31 August 2026. Not yet introduced to Parliament.</p>", page)
         # 2 pm UTC on 1 Jan is already 2 Jan in Sydney.
         settings = json.loads((self.root / "config" / "settings.json").read_text(encoding="utf-8"))
         late = pages.stats_page([], settings, SITE, datetime(2027, 1, 1, 14, 0, tzinfo=timezone.utc))
-        self.assertIn('data-days-since="2026-08-31">124</strong>', late)
+        self.assertIn('<span class="stats__days">124</span>', late)
         self.set_stats_page()
         self.build()
         page = self.read("stats", "index.html")
