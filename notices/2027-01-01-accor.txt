@@ -1,0 +1,58 @@
+[Email to customers, as a recipient shared it publicly. Web addresses and an email address have been removed.]
+
+Dear Sir or Madam,
+
+Protecting your personal data is a fundamental priority for Accor and an essential part of the trust you place in us. We continually invest in our technology, security measures, and expertise to safeguard your personal data.
+
+On 29 December 2026, our cybersecurity teams detected that unauthorised access to a limited number of hotel reservations had occurred between 28 and 29 December 2026. Certain personal data associated with your reservation are affected. Team's immediate response enabled us to contain the incident and strengthen our safeguards.
+
+We have disabled the service used by the malevolent third party, strengthened our safeguards and access restrictions, and deployed a fix to prevent further access to personal data through the identified mechanism. Our teams remain actively engaged in safeguarding your personal data.
+
+We have also notified the competent supervisory authority of this personal data breach.
+
+What personal data are affected?
+
+The following personal data are affected, to the extent that they are included in your reservation:
+
+- Identity and contact details: surname, first name, email address, postal address, and telephone number;
+- Identifiers and loyalty programme information: reservation references and identifiers, customer identifiers, ALL loyalty programme membership number, and associated membership status;
+- Stay information: hotel, dates of stay, room type, reservation details, and any loyalty programme benefits used in connection with the reservation;
+- Financial or payment data: amounts, transaction information, card type, and masked card number;
+- Technical data: IP address and transaction identifiers.
+
+No passwords are included in the affected data. Any affected credit card numbers are in masked form only.
+
+What precautions should you take?
+
+These data could be used by fraudsters to send you messages or call you while posing as Accor, ALL, or a hotel. These communications could include accurate details of your reservation, such as the hotel name or the dates of your stay, to make a fraudulent request appear credible.
+
+If you have an upcoming stay, be particularly vigilant if you receive a message asking you to pay an outstanding balance, confirm your payment details, or make an urgent payment to keep your reservation. This practice, known as "phishing", can result in financial loss.
+
+We recommend that you:
+
+- Remain vigilant when receiving unexpected emails, text messages, WhatsApp messages, or calls requesting payment or personal information, even if they refer to accurate details of your reservation.
+- Do not click on links or open attachments in suspicious messages, and never disclose your payment details, password, or verification code in response to such requests.
+- Verify any unusual request directly with your hotel before clicking on a link or making a payment relating to a reservation, using the contact details available on the hotel's official website rather than those provided in the suspicious message.
+- Check your reservations by accessing Accor's official website or the ALL app directly, rather than following a link received in a suspicious message.
+- Contact your bank immediately if you have made a payment or disclosed payment details to a suspicious person and report any unrecognised transactions.
+
+Although no passwords are included in the affected data, always use a different password for each online service. If you have an ALL account, you may also change its password as an additional precaution.
+
+For further guidance on protecting yourself against cyber threats, you may consult the resources published by the authorities in your country, for example:
+
+France: [web address removed];
+Australia: [web address removed];
+United Kingdom: [web address removed];
+Canada: [web address removed].
+
+If you live in another country, you may consult the prevention resources provided by your national cybersecurity authority.
+
+For any further information about this incident, you can contact our data protection team at [email address removed].
+
+We sincerely regret any concern this incident may cause and reaffirm our commitment to safeguarding your personal data.
+
+Thank you for your continued trust in Accor.
+
+Yours faithfully,
+
+The Accor Team
