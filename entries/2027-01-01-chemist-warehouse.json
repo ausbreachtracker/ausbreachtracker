@@ -1,0 +1,19 @@
+{
+  "organisation": "Chemist Warehouse",
+  "parent": "Sigma Healthcare",
+  "sector": "retail",
+  "disclosed": "2027-01-01",
+  "occurred": "2026-12-29",
+  "occurred_is": "found",
+  "sources": [
+    "https://www.sbs.com.au/news/article/chemist-warehouse-cyberattack/84gapj1d2",
+    "https://www.theguardian.com/technology/2027/jan/01/chemist-warehouse-says-customer-data-stolen-in-cyber-attack-as-it-shuts-down-website",
+    "https://www.itnews.com.au/news/chemist-warehouse-finds-breach-of-declined-payments-dataset-631300"
+  ],
+  "data_exposed": [
+    "financial details",
+    "other"
+  ],
+  "third_party": "",
+  "summary": "Chemist Warehouse said the personal information of about 4,300 customers in Australia and New Zealand was illegally accessed. It was in records of declined online payments flagged as potentially fraudulent. They also held the last four digits and expiry dates of the credit cards used. The company said the breach was identified and shut down on 29 December, after being hidden for several weeks. It said no personal health information was accessed and that it will contact each affected customer. It took its website offline until further notice while it improves security."
+}
