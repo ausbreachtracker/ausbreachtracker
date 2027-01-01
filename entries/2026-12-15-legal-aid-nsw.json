@@ -3,6 +3,7 @@
   "parent": "",
   "sector": "government",
   "disclosed": "2026-12-15",
+  "updated": "2027-01-01",
   "occurred": "2026-12-14",
   "occurred_is": "",
   "sources": [
@@ -15,5 +16,5 @@
     "other"
   ],
   "third_party": "",
-  "summary": "Legal Aid NSW said a cyber security incident led to unauthorised access to its documents, and that early investigations indicate some personal information, such as bank details, was in them. Cyber Daily reported that the attack happened on 14 December. Legal Aid NSW is contacting those affected."
+  "summary": "Legal Aid NSW said documents were accessed in a cyber incident, and early checks show some include personal information such as bank details. Cyber Daily put the attack on 14 December. On 31 December Legal Aid NSW said police had told it the documents are now published online."
 }
