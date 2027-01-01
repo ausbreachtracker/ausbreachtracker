@@ -1,0 +1,16 @@
+{
+  "organisation": "Generation Life",
+  "parent": "Generation Development Group",
+  "sector": "finance",
+  "disclosed": "2026-06-24",
+  "occurred": "",
+  "occurred_is": "",
+  "sources": [
+    "https://genlife.com.au/news-and-insights/important-update-24-june-2026",
+    "https://www.financialstandard.com.au/news/generation-life-confirms-personal-information-leaked-in-cyber-incident-179813031",
+    "https://www.cyberdaily.au/security/13814-generation-life-confirms-customers-impacted-in-april-cyber-incident"
+  ],
+  "data_exposed": [],
+  "third_party": "",
+  "summary": "Generation Life confirmed that a limited number of people had personal information affected in a cyber incident it first announced in April. Someone got into part of its system through an outside service provider. It has not said what kinds of information were involved."
+}
