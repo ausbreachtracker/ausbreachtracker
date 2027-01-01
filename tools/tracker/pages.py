@@ -445,16 +445,21 @@ def law_counter(settings: dict, today: date) -> str:
     in Sydney. Nothing once `law_counter` is taken out of settings.json.
 
     The site is only rebuilt when something changes, so counter.js brings the
-    number up to date when the page is opened."""
+    number up to date when the page is opened. Each digit is shown in its own
+    box, and screen readers get the whole number instead."""
     counter = settings.get("stats_page", {}).get("law_counter")
     if not counter:
         return ""
     since = date.fromisoformat(counter["since"])
+    days = str((today - since).days)
+    digits = "".join(f"<span>{digit}</span>" for digit in days)
     return (
         '<section class="stats" aria-labelledby="draft-privacy-law">\n'
         '<h2 class="stats__title" id="draft-privacy-law">Waiting on a privacy law</h2>\n'
         f'<p class="stats__counter"><strong data-days-since="{since.isoformat()}">'
-        f'{(today - since).days}</strong> days since the government published its '
+        f'<span class="stats__days">{days}</span>'
+        f'<span class="stats__digits" aria-hidden="true">{digits}</span></strong> '
+        'days since the government published its '
         'draft privacy law</p>\n'
         f'<p class="stats__headline">Published {day_text(since, long=True)}. '
         'Not yet introduced to Parliament.</p>\n'
