@@ -1,0 +1,23 @@
+{
+  "organisation": "Accor",
+  "parent": "",
+  "sector": "hospitality",
+  "disclosed": "2027-01-01",
+  "occurred": "2026-12-28",
+  "occurred_is": "",
+  "sources": [
+    "https://loyaltylobby.com/2027/01/01/huge-accor-hack-december-28-29-2026/",
+    "https://www.flyertalk.com/forum/accor-all-accor-live-limitless/2227319-databreach-accor-december-2026-a.html"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers",
+    "home addresses",
+    "financial details",
+    "account details",
+    "other"
+  ],
+  "third_party": "",
+  "summary": "Accor told some Accor Live Limitless members that someone accessed a limited number of hotel reservations between 28 and 29 December. These may include names, contact and stay details, membership numbers, IP addresses, card type and masked card numbers. It said no passwords were included."
+}
