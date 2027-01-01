@@ -7,6 +7,8 @@
     for people. It links to each report's page.
   * stats/ : bar charts of the reports by month, day of the week, sector, kind
     of data leaked and supplier, and of how long breaches took to be made public.
+    Below them are the days since the draft privacy law was published, and
+    well-known names with no report here. Both are set in settings.json.
   * suppliers/yotpo/ : the main page, opened with "yotpo" in its search and
     in the compact view, to show the reports whose breach came through Yotpo.
   * feed.xml : the newest reports, and updates to reports, as an RSS feed.
@@ -438,6 +440,68 @@ def chart(rows: list[tuple[str, int]], names_above: bool = False,
     return f'<ol class="{kind}">\n' + "\n".join(items) + "\n</ol>"
 
 
+def law_counter(settings: dict, today: date) -> str:
+    """Days since the government published its draft privacy law, up to today
+    in Sydney. Nothing once `law_counter` is taken out of settings.json.
+
+    The site is only rebuilt when something changes, so counter.js brings the
+    number up to date when the page is opened."""
+    counter = settings.get("stats_page", {}).get("law_counter")
+    if not counter:
+        return ""
+    since = date.fromisoformat(counter["since"])
+    return (
+        '<section class="stats" aria-labelledby="draft-privacy-law">\n'
+        '<h2 class="stats__title" id="draft-privacy-law">Waiting on a privacy law</h2>\n'
+        f'<p class="stats__counter"><strong data-days-since="{since.isoformat()}">'
+        f'{(today - since).days}</strong> days since the government published its '
+        'draft privacy law</p>\n'
+        f'<p class="stats__headline">Published {day_text(since, long=True)}. '
+        'Not yet introduced to Parliament.</p>\n'
+        f'<p class="stats__headline"><a href="{esc(counter["url"])}" '
+        'rel="noopener noreferrer" target="_blank">'
+        "Read the draft on the Attorney-General's Department website</a></p>\n"
+        '<script src="../counter.js" defer></script>\n</section>')
+
+
+def has_report(name: dict, records: list[dict]) -> bool:
+    """Whether any report is about this name, or about one of the owners,
+    sister brands or other spellings in its `also` list. Each is looked for as
+    whole words in a report's organisation, parent and supplier."""
+    wanted = [f" {validate.normalise(term)} " for term in [name["name"], *name.get("also", [])]]
+    return any(term in f" {validate.normalise(record[field])} "
+               for record in records for field in ("organisation", "parent", "third_party")
+               for term in wanted)
+
+
+def names_without_reports(records: list[dict], settings: dict) -> str:
+    """The well-known names in settings.json that no report here is about. A
+    name leaves the list by itself once a report about it is added."""
+    groups = []
+    for group in settings.get("stats_page", {}).get("well_known_names", []):
+        names = [name["name"] for name in group["names"] if not has_report(name, records)]
+        if names:
+            groups.append((group["heading"], names))
+    if not groups:
+        return ""
+    count = sum(len(names) for _, names in groups)
+    lists = "\n".join(
+        f'<h3 class="stats__subtitle">{esc(heading)}</h3>\n<ul class="stats__names">\n'
+        + "\n".join(f"<li>{esc(name)}</li>" for name in names) + "\n</ul>"
+        for heading, names in groups)
+    return (
+        '<section class="stats" aria-labelledby="not-on-the-tracker">\n'
+        '<h2 class="stats__title" id="not-on-the-tracker">'
+        'Well-known names not on the tracker (yet)</h2>\n'
+        '<div class="stats__warning">\n<p><strong>No report does not mean no breach.</strong></p>\n'
+        "<p>This is not a list of safe organisations. It only means this site has no report "
+        "about them since July 2026. They may have had a breach we don't know about, or one "
+        "before then.</p>\n</div>\n"
+        f"{lists}\n"
+        f'<p class="stats__note stats__note--end">{count} name{"" if count == 1 else "s"}, '
+        "picked by hand. A name comes off when a report about it is added.</p>\n</section>")
+
+
 def stats_page(records: list[dict], settings: dict, site_url: str,
                now: datetime) -> str:
     site = settings["site"]
@@ -494,6 +558,9 @@ def stats_page(records: list[dict], settings: dict, site_url: str,
         f'<p class="stats__note">{note}</p>\n{body}\n</section>'
         for key, title, note, body in sections
     )
+    for extra in (law_counter(settings, counted.date()), names_without_reports(records, settings)):
+        if extra:
+            main += "\n" + extra
     preview = None
     if site_url:
         preview = {"type": "website", "site_name": site["title"], "title": "Stats",

@@ -247,6 +247,8 @@ New information always comes with a public link. A mistake may not.
 | Change the site title | Edit `title` or `tagline` in `config/settings.json`. |
 | Change the site's address | Edit `url` in `config/settings.json`. It must be the full `https` address, ending in `/`. The feed, the sitemap and link previews use it, and are left out without it. |
 | Change the advice link | Edit `advice_link` in `config/settings.json`. It needs a short `label` and an `https` `url`. Delete `advice_link` to take the link off the page. |
+| Stop the privacy law counter | Delete `law_counter` under `stats_page` in `config/settings.json`. The stats page then leaves the counter out. Do this once the bill is introduced to Parliament, because the page says it hasn't been. |
+| Change the well-known names on the stats page | Edit `well_known_names` under `stats_page` in `config/settings.json`. A name comes off the page by itself once a report's organisation, parent or supplier includes it, or anything in its `also` list, such as its owner, a sister brand or another spelling. |
 | Show what a notice said | See "Adding the wording of a notice" below. |
 | Change the limits | Edit the numbers under `limits` in `config/settings.json`. |
 | Change the website form's daily limit | Edit `max_reports_per_day` under `website_form` in `config/settings.json`. |
@@ -514,7 +516,7 @@ them altogether, see "Turning the form off" in
 | `config/trusted-sources.txt` | Websites the robot will accept links from. |
 | `config/blocked-users.txt` | Accounts the robot never accepts from. |
 | `config/crude-words.txt` | Words that make a submission wait for a person when one of its names contains them. |
-| `config/settings.json` | Site title and address, advice link, sectors, data types, breach words, limits, and the website form's GitHub App name and daily limit. |
+| `config/settings.json` | Site title and address, advice link, sectors, data types, the stats page's privacy law counter and well-known names, breach words, limits, and the website form's GitHub App name and daily limit. |
 | `site/` | The main web page, and `preview.png`, the picture shown in link previews. `site/fonts/` holds the Overpass typeface and its licence. The report pages, the site map page, the stats page, the Yotpo page, the feed and the sitemap are written by the site builder. |
 | `site/_headers` | For hosting on Cloudflare: the security rules Cloudflare sends with every file. They repeat the rules inside `site/index.html`. |
 | `wrangler.jsonc` | For hosting on Cloudflare: the name of the site there, and which folder holds the built website. |

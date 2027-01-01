@@ -416,8 +416,60 @@ class StatsPage(PagesFixture):
 
         stats = self.read("stats", "index.html")
         self.assertEqual(rules(stats), rules(self.read("index.html")))
-        self.assertNotIn("<script", stats)
+        # The one script only keeps the privacy law counter up to date.
+        self.assertEqual(re.findall(r"<script[^>]*>", stats), ['<script src="../counter.js" defer>'])
         self.assertNotIn("style=", stats)
+
+    def set_stats_page(self, **values):
+        """Put these in place of `stats_page` in the throwaway tracker's settings."""
+        path = self.root / "config" / "settings.json"
+        settings = json.loads(path.read_text(encoding="utf-8"))
+        settings["stats_page"] = values
+        path.write_text(json.dumps(settings), encoding="utf-8")
+
+    def test_the_law_counter_counts_days_in_sydney_and_goes_when_taken_out(self):
+        self.build()
+        page = self.read("stats", "index.html")
+        self.assertIn('<strong data-days-since="2026-08-31">109</strong> days since the government '
+                      "published its draft privacy law</p>", page)
+        self.assertIn("Published 31 August 2026. Not yet introduced to Parliament.</p>", page)
+        # 2 pm UTC on 1 Jan is already 2 Jan in Sydney.
+        settings = json.loads((self.root / "config" / "settings.json").read_text(encoding="utf-8"))
+        late = pages.stats_page([], settings, SITE, datetime(2027, 1, 1, 14, 0, tzinfo=timezone.utc))
+        self.assertIn('data-days-since="2026-08-31">124</strong>', late)
+        self.set_stats_page()
+        self.build()
+        page = self.read("stats", "index.html")
+        for gone in ("draft-privacy-law", "counter.js", "not-on-the-tracker"):
+            self.assertNotIn(gone, page)
+
+    def test_a_well_known_name_comes_off_once_a_report_is_about_it(self):
+        self.set_stats_page(well_known_names=[
+            {"heading": "Shops", "names": [
+                {"name": "Alpha's"}, {"name": "Bravo", "also": ["Big Group"]},
+                {"name": "Charlie", "also": ["Sister Shop"]}, {"name": "Delta"}, {"name": "Echo"}]},
+            {"heading": "Banks", "names": [{"name": "Foxtrot"}]}])
+
+        def names():
+            self.build()
+            return re.findall(r"<li>([^<]+)</li>", self.read("stats", "index.html").split(
+                'id="not-on-the-tracker"')[1].split("</section>")[0])
+
+        self.assertEqual(names(), ["Alpha&#x27;s", "Bravo", "Charlie", "Delta", "Echo", "Foxtrot"])
+        for entry_id, fields in (
+                ("2026-12-01-alpha-australia", {"organisation": "Alpha Australia"}),
+                ("2026-12-02-other-brand", {"organisation": "Other Brand", "parent": "Big Group Ltd"}),
+                ("2026-12-03-sister-shop", {"organisation": "Sister Shop"}),
+                # Only whole words count, so this is not about Delta.
+                ("2026-12-04-deltaville", {"organisation": "Deltaville"}),
+                ("2026-12-05-foxtrot", {"organisation": "Foxtrot"})):
+            write_entry(self.root, entry_id, good_entry(
+                disclosed=entry_id[:10], sources=[f"https://www.abc.net.au/news/{entry_id}"], **fields))
+        self.assertEqual(names(), ["Delta", "Echo"])
+        page = self.read("stats", "index.html")
+        self.assertNotIn(">Banks</h3>", page)
+        self.assertIn("2 names, picked by hand.", page)
+        self.assertIn("<strong>No report does not mean no breach.</strong>", page)
 
     def test_the_menu_links_to_the_stats_page_and_the_header_does_not(self):
         self.build()
