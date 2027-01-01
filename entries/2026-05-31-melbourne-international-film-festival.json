@@ -1,0 +1,21 @@
+{
+  "organisation": "Melbourne International Film Festival",
+  "parent": "",
+  "sector": "hospitality",
+  "disclosed": "2026-05-31",
+  "occurred": "2026-05-29",
+  "occurred_is": "found",
+  "sources": [
+    "https://miff.com.au/storage/assets/2026/06/miff-statement-2-june-2026.pdf",
+    "https://miff.com.au/storage/assets/2026/07/miff-statement-3-july-2026.pdf",
+    "https://www.cyberdaily.au/security/13673-hacked-melbourne-international-film-festival-responding-to-cyber-incidents"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers",
+    "home addresses"
+  ],
+  "third_party": "Ferve",
+  "summary": "MIFF said its ticketing provider, Ferve, was accessed without permission on 29 and 30 May. Names, email addresses, phone numbers and home addresses may be involved, in 26,782 customer records. Customer information was later published online. No card details or MIFF passwords were accessed."
+}
