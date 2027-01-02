@@ -7,8 +7,8 @@
   "occurred": "2026-09-01",
   "occurred_is": "",
   "sources": [
+    "https://www.electrolux.com.au/databreach/",
     "https://www.abc.net.au/news/2026-12-27/electrolux-malicious-code-18000-customers/107538966",
-    "https://www.abc.net.au/news/2026-12-25/card-skimming-attack-confirmed-on-electrolux-australia-websites/107537006",
     "https://ozbreach.com/reports/electrolux-card-skimmer"
   ],
   "data_exposed": [
