@@ -1,0 +1,27 @@
+{
+  "organisation": "Programmed",
+  "parent": "",
+  "sector": "other",
+  "disclosed": "2026-12-30",
+  "occurred": "2026-12-17",
+  "occurred_is": "found",
+  "sources": [
+    "https://programmed.com.au/fasttrack-360-security-update/",
+    "https://www.theaccessgroup.com/en-au/products/fasttrack360/cyber-incident-update/"
+  ],
+  "data_exposed": [
+    "names",
+    "email addresses",
+    "phone numbers",
+    "home addresses",
+    "dates of birth",
+    "identity documents",
+    "financial details",
+    "health information",
+    "tax file numbers",
+    "employment records",
+    "other"
+  ],
+  "third_party": "The Access Group",
+  "summary": "Staffing company Programmed said candidates' and employees' details may be affected by a breach of FastTrack360, software run by The Access Group. They may include ID documents, bank details, tax file numbers and health documents. It hasn't confirmed anyone's data was compromised."
+}
